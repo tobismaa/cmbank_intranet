@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizations - HR HIVE</title>
+    <link rel="stylesheet" href="admin-style.css?v=20260908d">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="admin-sidebar.js?v=20260921-logo"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <style>
+        .modal-lg {
+            max-width: 800px;
+        }
+        .detail-view {
+            display: grid;
+            gap: 20px;
+        }
+        .detail-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+    </style>
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85">
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="content-header">
+                <h1 class="page-title">Organizations Management</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddOrgModal()">&#10133; Add Organization</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <div class="filters-bar">
+                <input type="text" id="searchOrg" placeholder="Search organizations..." class="search-input">
+                <select id="filterStatus" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="trial">Trial</option>
+                    <option value="suspended">Suspended</option>
+                </select>
+                <select id="filterPlan" class="filter-select">
+                    <option value="">All Plans</option>
+                    <option value="basic">Basic</option>
+                    <option value="professional">Professional</option>
+                    <option value="enterprise">Enterprise</option>
+                </select>
+                <button class="btn btn-secondary" onclick="loadOrganizations()">Apply Filters</button>
+            </div>
+
+            <!-- Organizations Table -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Staff Count</th>
+                            <th>Plan</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="organizationsList">
+                        <tr><td colspan="7" class="loading-message">Loading organizations...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="btn btn-secondary" id="prevPage" disabled>Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button class="btn btn-secondary" id="nextPage">Next</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Organization Modal -->
+    <div id="orgModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Organization</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="orgForm">
+                    <input type="hidden" id="orgId">
+                    
+                    <div class="form-group">
+                        <label>Organization Name *</label>
+                        <input type="text" id="orgName" required class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="orgEmail" required class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="orgPhone" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="orgAddress" rows="3" class="form-control"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Plan</label>
+                            <select id="orgPlan" class="form-control">
+                                <option value="basic">Basic (Free)</option>
+                                <option value="professional">Professional (₦50,000/month)</option>
+                                <option value="enterprise">Enterprise (₦100,000/month)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="orgStatus" class="form-control">
+                                <option value="active">Active</option>
+                                <option value="trial">Trial</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h3>HR Admin (Optional)</h3>
+                    <div class="form-group">
+                        <label>Admin Name</label>
+                        <input type="text" id="adminName" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" id="adminEmail" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Admin Password</label>
+                        <input type="password" id="adminPassword" class="form-control">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Save Organization</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Organization Modal -->
+    <div id="viewOrgModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>Organization Details</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="orgDetails">
+                <div class="loading-message">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Staff Modal -->
+    <div id="editStaffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Staff Member</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editStaffForm">
+                    <input type="hidden" id="editStaffId">
+                    <input type="hidden" id="editStaffOrgId">
+                    
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="editStaffName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editStaffEmail" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Role</label>
+                        <input type="text" id="editStaffRole" class="form-control">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Level</label>
+                            <select id="editStaffLevel" class="form-control">
+                                <option value="1">Level 1</option>
+                                <option value="2">Level 2</option>
+                                <option value="3">Level 3</option>
+                                <option value="4">Level 4</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Leave Balance</label>
+                            <input type="number" id="editStaffLeave" class="form-control" value="20">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStaffStatus" class="form-control">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Update Staff</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SUPABASE CONFIGURATION
+        // ============================================
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function createInMemoryStorage() {
+            const store = {};
+            return {
+                getItem: (key) => (key in store ? store[key] : null),
+                setItem: (key, value) => { store[key] = value; },
+                removeItem: (key) => { delete store[key]; }
+            };
+        }
+
+        function createEphemeralAuthClient() {
+            // Avoid "Multiple GoTrueClient instances" warnings by isolating auth storage + key.
+            const randomPart = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+            const storageKey = `sb-lvzlsofjypgwzutnmkuz-auth-token-ephemeral-${randomPart}`;
+
+            return supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                auth: {
+                    autoRefreshToken: false,
+                    persistSession: false,
+                    detectSessionInUrl: false,
+                    storage: createInMemoryStorage(),
+                    storageKey
+                }
+            });
+        }
+
+        function formatSupabaseConnectionError(error) {
+            const message = (error && error.message) ? error.message : String(error);
+            const isFetchFailure = error instanceof TypeError || /failed to fetch/i.test(message);
+            if (!isFetchFailure) return `Error: ${message}`;
+
+            const urlToTest = `${SUPABASE_URL}/auth/v1/health`;
+            return [
+                'Network/SSL error: could not reach Supabase.',
+                'Try these fixes:',
+                `- Open this in your browser: ${urlToTest}`,
+                '- Disable VPN/proxy, and any antivirus "HTTPS scanning".',
+                '- Try Incognito / another browser (Chrome/Edge/Firefox).',
+                '- Windows: Control Panel ? Internet Options ? Content ? Clear SSL state.',
+                `Details: ${message}`
+            ].join('\n');
+        }
+
+        // Pricing plans
+        const planPricing = {
+            basic: 0,
+            professional: 50000,
+            enterprise: 100000
+        };
+
+        let currentPage = 1;
+        let totalCount = 0;
+        const itemsPerPage = 10;
+        let currentOrgId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            await loadUserInfo();
+            await loadOrganizations();
+            if (window.ChatWidget) {
+                try { await window.ChatWidget.initForAdmin({ supabaseClient }); } catch (e) { console.warn('Chat init warning:', e); }
+            }
+            setupEventListeners();
+        });
+
+        // Check authentication
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+        }
+
+        // Load user info
+        async function loadUserInfo() {
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                const { data: admin } = await supabaseClient
+                    .from('admins')
+                    .select('name')
+                    .eq('email', user.email)
+                    .maybeSingle();
+
+                document.getElementById('userInfo').innerHTML = `
+                    <p><strong>${admin?.name || 'Super Admin'}</strong></p>
+                    <p>Super Administrator</p>
+                `;
+            } catch (error) {
+                console.error('Error loading user:', error);
+            }
+        }
+
+        // Load organizations
+        async function loadOrganizations() {
+            try {
+                let query = supabaseClient
+                    .from('organizations')
+                    .select(`
+                        *,
+                        staff:staff(count)
+                    `, { count: 'exact' });
+
+                // Apply filters
+                const status = document.getElementById('filterStatus').value;
+                if (status) query = query.eq('status', status);
+
+                const plan = document.getElementById('filterPlan').value;
+                if (plan) query = query.eq('plan', plan);
+
+                const search = document.getElementById('searchOrg').value;
+                if (search) query = query.ilike('name', `%${search}%`);
+
+                // Pagination
+                const from = (currentPage - 1) * itemsPerPage;
+                const to = from + itemsPerPage - 1;
+
+                const { data, error, count } = await query
+                    .range(from, to)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                totalCount = count || 0;
+                renderOrganizations(data || []);
+                updatePagination();
+
+            } catch (error) {
+                console.error('Error loading organizations:', error);
+                document.getElementById('organizationsList').innerHTML = 
+                    `<tr><td colspan="7" class="error-message">Error loading organizations</td></tr>`;
+            }
+        }
+
+        // Render organizations
+        function renderOrganizations(orgs) {
+            const tbody = document.getElementById('organizationsList');
+            
+            if (orgs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="loading-message">No organizations found</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = orgs.map(org => {
+                const staffCount = org.staff?.[0]?.count || 0;
+                const statusClass = org.status || 'active';
+                
+                return `
+                    <tr>
+                        <td><strong>${org.name}</strong></td>
+                        <td>
+                            ${org.email || 'N/A'}<br>
+                            <small>${org.phone || ''}</small>
+                        </td>
+                        <td>${staffCount}</td>
+                        <td><span class="badge">${org.plan || 'basic'}</span></td>
+                        <td><span class="status ${statusClass}">${org.status || 'active'}</span></td>
+                        <td>${new Date(org.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <button class="action-btn" onclick="viewOrg(${org.id})">&#x1F441;&#xFE0F;</button>
+                            <button class="action-btn" onclick="editOrg(${org.id})">&#x270F;&#xFE0F;</button>
+                            <button class="action-btn" onclick="deleteOrg(${org.id})">&#x1F5D1;&#xFE0F;</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Show add organization modal
+        window.showAddOrgModal = function() {
+            document.getElementById('modalTitle').textContent = 'Add Organization';
+            document.getElementById('orgForm').reset();
+            document.getElementById('orgId').value = '';
+            document.getElementById('orgModal').style.display = 'block';
+        };
+
+        // Edit organization
+        window.editOrg = async function(id) {
+            try {
+                const { data: org, error } = await supabaseClient
+                    .from('organizations')
+                    .select('*')
+                    .eq('id', id)
+                    .single();
+
+                if (error) throw error;
+
+                document.getElementById('modalTitle').textContent = 'Edit Organization';
+                document.getElementById('orgId').value = org.id;
+                document.getElementById('orgName').value = org.name || '';
+                document.getElementById('orgEmail').value = org.email || '';
+                document.getElementById('orgPhone').value = org.phone || '';
+                document.getElementById('orgAddress').value = org.address || '';
+                document.getElementById('orgPlan').value = org.plan || 'basic';
+                document.getElementById('orgStatus').value = org.status || 'active';
+                
+                // Hide admin fields for edit
+                document.querySelector('#orgForm h3').style.display = 'none';
+                document.getElementById('adminName').closest('.form-group').style.display = 'none';
+                document.getElementById('adminEmail').closest('.form-group').style.display = 'none';
+                document.getElementById('adminPassword').closest('.form-group').style.display = 'none';
+
+                document.getElementById('orgModal').style.display = 'block';
+
+            } catch (error) {
+                alert('Error loading organization: ' + error.message);
+            }
+        };
+
+        // View organization
+        window.viewOrg = async function(id) {
+            currentOrgId = id;
+            try {
+                const { data: org, error } = await supabaseClient
+                    .from('organizations')
+                    .select(`
+                        *,
+                        staff(*)
+                    `)
+                    .eq('id', id)
+                    .single();
+
+                if (error) throw error;
+
+                const hrAdmins = org.staff?.filter(s => s.user_type === 'hr') || [];
+                const staff = org.staff?.filter(s => s.user_type === 'staff') || [];
+
+                const modalBody = document.getElementById('orgDetails');
+                modalBody.innerHTML = `
+                    <div class="detail-view">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h2>${org.name}</h2>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h3>Organization Information</h3>
+                            <p><strong>Email:</strong> ${org.email || 'N/A'}</p>
+                            <p><strong>Phone:</strong> ${org.phone || 'N/A'}</p>
+                            <p><strong>Address:</strong> ${org.address || 'N/A'}</p>
+                            <p><strong>Plan:</strong> <span class="badge">${org.plan || 'basic'}</span></p>
+                            <p><strong>Status:</strong> <span class="status ${org.status || 'active'}">${org.status || 'active'}</span></p>
+                            <p><strong>Monthly Revenue:</strong> ?${(planPricing[org.plan] || 0).toLocaleString()}</p>
+                            <p><strong>Joined:</strong> ${new Date(org.created_at).toLocaleDateString()}</p>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>HR Admins (${hrAdmins.length})</h3>
+                            ${hrAdmins.length ? `
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${hrAdmins.map(hr => `
+                                            <tr>
+                                                <td>${hr.name}</td>
+                                                <td>${hr.email}</td>
+                                                <td><span class="status ${hr.status || 'active'}">${hr.status || 'active'}</span></td>
+                                                <td>
+                                                    <button class="action-btn" onclick="editStaff('${hr.id}')">&#x270F;&#xFE0F;</button>
+                                                    <button class="action-btn" onclick="deleteStaff('${hr.id}')">&#x1F5D1;&#xFE0F;</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<p>No HR admins yet</p>'}
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>Staff Members (${staff.length})</h3>
+                            ${staff.length ? `
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Level</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${staff.map(s => `
+                                            <tr>
+                                                <td>${s.name}</td>
+                                                <td>${s.email}</td>
+                                                <td>${s.role || 'N/A'}</td>
+                                                <td>Level ${s.level || 1}</td>
+                                                <td><span class="status ${s.status || 'active'}">${s.status || 'active'}</span></td>
+                                                <td>
+                                                    <button class="action-btn" onclick="editStaff('${s.id}')">&#x270F;&#xFE0F;</button>
+                                                    <button class="action-btn" onclick="deleteStaff('${s.id}')">&#128465;</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<p>No staff members yet</p>'}
+                        </div>
+
+                        <div class="detail-actions">
+                            <button class="btn btn-primary" onclick="editOrg(${org.id})">Edit Organization</button>
+                            <button class="btn btn-danger" onclick="deleteOrg(${org.id})">Delete Organization</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('viewOrgModal').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading organization:', error);
+                alert('Error loading organization details');
+            }
+        };
+
+        // Edit staff
+        window.editStaff = async function(staffId) {
+            try {
+                const { data: staff, error } = await supabaseClient
+                    .from('staff')
+                    .select('*')
+                    .eq('id', staffId)
+                    .single();
+
+                if (error) throw error;
+
+                document.getElementById('editStaffId').value = staff.id;
+                document.getElementById('editStaffOrgId').value = staff.organization_id;
+                document.getElementById('editStaffName').value = staff.name || '';
+                document.getElementById('editStaffEmail').value = staff.email || '';
+                document.getElementById('editStaffRole').value = staff.role || '';
+                document.getElementById('editStaffLevel').value = staff.level || 1;
+                document.getElementById('editStaffLeave').value = staff.leave_balance || 20;
+                document.getElementById('editStaffStatus').value = staff.status || 'active';
+
+                document.getElementById('viewOrgModal').style.display = 'none';
+                document.getElementById('editStaffModal').style.display = 'block';
+
+            } catch (error) {
+                alert('Error loading staff: ' + error.message);
+            }
+        };
+
+        // Delete staff
+        window.deleteStaff = async function(staffId) {
+            const confirmed = await AppDialog.confirm('Are you sure you want to delete this staff member?', {
+                title: 'Delete Staff',
+                okText: 'Delete',
+                tone: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                const { error } = await supabaseClient
+                    .from('staff')
+                    .delete()
+                    .eq('id', staffId);
+
+                if (error) throw error;
+
+                alert('Staff deleted successfully');
+                document.getElementById('viewOrgModal').style.display = 'none';
+                if (currentOrgId) {
+                    viewOrg(currentOrgId);
+                }
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        };
+
+        // Delete organization
+        window.deleteOrg = async function(id) {
+            const confirmed = await AppDialog.confirm('Are you sure you want to delete this organization? This will also delete all staff members.', {
+                title: 'Delete Organization',
+                okText: 'Delete',
+                tone: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                const { error } = await supabaseClient
+                    .from('organizations')
+                    .delete()
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                alert('Organization deleted successfully');
+                document.getElementById('viewOrgModal').style.display = 'none';
+                loadOrganizations();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        };
+
+        // Save organization form
+        document.getElementById('orgForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('orgId').value;
+            const orgData = {
+                name: document.getElementById('orgName').value,
+                email: document.getElementById('orgEmail').value,
+                phone: document.getElementById('orgPhone').value,
+                address: document.getElementById('orgAddress').value,
+                plan: document.getElementById('orgPlan').value,
+                status: document.getElementById('orgStatus').value,
+                updated_at: new Date().toISOString()
+            };
+
+            try {
+                if (id) {
+                    // Update
+                    const { error } = await supabaseClient
+                        .from('organizations')
+                        .update(orgData)
+                        .eq('id', id);
+
+                    if (error) throw error;
+                    alert('Organization updated successfully');
+                } else {
+                    // Create new
+                    orgData.created_at = new Date().toISOString();
+                    orgData.trial_ends_at = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+
+                    const { data: newOrg, error } = await supabaseClient
+                        .from('organizations')
+                        .insert([orgData])
+                        .select();
+
+                    if (error) throw error;
+
+                    // Create HR admin if provided
+                    const adminName = document.getElementById('adminName').value;
+                    const adminEmail = document.getElementById('adminEmail').value;
+                    const adminPassword = document.getElementById('adminPassword').value;
+
+                    if (adminName && adminEmail && adminPassword && newOrg?.[0]) {
+                        // Use a non-persistent auth client so we don't replace the admin's session in this tab.
+                        const { data: authData, error: authError } = await createEphemeralAuthClient().auth.signUp({
+                            email: adminEmail,
+                            password: adminPassword,
+                            options: { data: { name: adminName, user_type: 'hr' } }
+                        });
+
+                        if (authError) {
+                            await supabaseClient.from('organizations').delete().eq('id', newOrg[0].id);
+                            throw authError;
+                        }
+                        if (!authData?.user?.id) {
+                            await supabaseClient.from('organizations').delete().eq('id', newOrg[0].id);
+                            throw new Error('Auth account could not be created for the HR admin.');
+                        }
+
+                        const { error: staffInsertError } = await supabaseClient
+                            .from('staff')
+                            .insert([{
+                                id: authData.user.id,
+                                name: adminName,
+                                email: adminEmail,
+                                password: 'AUTH_MANAGED',
+                                organization_id: newOrg[0].id,
+                                user_type: 'hr',
+                                level: 4,
+                                status: 'active',
+                                created_at: new Date().toISOString()
+                            }]);
+
+                        if (staffInsertError) {
+                            await supabaseClient.from('organizations').delete().eq('id', newOrg[0].id);
+                            throw staffInsertError;
+                        }
+                    }
+
+                    alert('Organization created successfully');
+                }
+
+                document.getElementById('orgModal').style.display = 'none';
+                loadOrganizations();
+
+            } catch (error) {
+                console.error('Organization save error:', error);
+                alert(formatSupabaseConnectionError(error));
+            }
+        });
+
+        // Save edit staff form
+        document.getElementById('editStaffForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const staffId = document.getElementById('editStaffId').value;
+            const orgId = document.getElementById('editStaffOrgId').value;
+
+            const staffData = {
+                name: document.getElementById('editStaffName').value,
+                email: document.getElementById('editStaffEmail').value,
+                role: document.getElementById('editStaffRole').value,
+                level: parseInt(document.getElementById('editStaffLevel').value),
+                leave_balance: parseInt(document.getElementById('editStaffLeave').value),
+                status: document.getElementById('editStaffStatus').value,
+                updated_at: new Date().toISOString()
+            };
+
+            try {
+                const { error } = await supabaseClient
+                    .from('staff')
+                    .update(staffData)
+                    .eq('id', staffId);
+
+                if (error) throw error;
+
+                alert('Staff updated successfully');
+                document.getElementById('editStaffModal').style.display = 'none';
+                if (orgId) {
+                    viewOrg(orgId);
+                }
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Search and filters
+        document.getElementById('searchOrg').addEventListener('input', debounce(loadOrganizations, 500));
+        document.getElementById('filterStatus').addEventListener('change', loadOrganizations);
+        document.getElementById('filterPlan').addEventListener('change', loadOrganizations);
+
+        // Pagination
+        document.getElementById('prevPage').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                loadOrganizations();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', () => {
+            if (currentPage * itemsPerPage < totalCount) {
+                currentPage++;
+                loadOrganizations();
+            }
+        });
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalCount / itemsPerPage);
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages || 1}`;
+        }
+
+        // Debounce helper
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Close modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.stopPropagation();
+                }
+            });
+
+            // Logout
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

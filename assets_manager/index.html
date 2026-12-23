@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260918b">
+    <title>Asset Manager | CMBank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="dashboard-design.css" />
+  <link rel="stylesheet" href="../bank-brand.css?v=20261016-hr-brand"><link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="bank-brand"><img class="cmbank-logo" src="../logo.png" alt="CMBank logo" width="48" height="48"><span>CMBank<small>WORKSPACE</small></span></div>
+        <div class="workspace-label">ASSET MANAGEMENT</div>
+        <nav class="tabs" aria-label="Primary" role="tablist" aria-orientation="vertical">
+          <button id="tab-dashboard" class="tab active" data-tab="dashboard" role="tab" aria-controls="dashboard" aria-selected="true" tabindex="0"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg></span>Dashboard</button>
+          <button id="tab-assets" class="tab " data-tab="assets" role="tab" aria-controls="assets" aria-selected="false" tabindex="-1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10"/></svg></span>Asset register</button>
+          <button id="tab-depreciation" class="tab " data-tab="depreciation" role="tab" aria-controls="depreciation" aria-selected="false" tabindex="-1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14h16 M7 8l5 5 3-3 5 6"/></svg></span>Depreciation</button>
+          <button id="tab-amortization" class="tab " data-tab="amortization" role="tab" aria-controls="amortization" aria-selected="false" tabindex="-1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5 M4 19h16 M8 15l4-4 3 3 5-6"/></svg></span>Amortization</button>
+          <button id="tab-repairs" class="tab " data-tab="repairs" role="tab" aria-controls="repairs" aria-selected="false" tabindex="-1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Repairs</button>
+          <button id="tab-maintenance" class="tab " data-tab="maintenance" role="tab" aria-controls="maintenance" aria-selected="false" tabindex="-1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l4-3 3 3-3 4-4-1-8 11-3-3 10-9z"/></svg></span>Maintenance</button>
+          <button id="tab-disposal" class="tab " data-tab="disposal" role="tab" aria-controls="disposal" aria-selected="false" tabindex="-1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8 M8 8l4-4 4 4 M12 4v12"/></svg></span>Disposal</button>
+          <button id="tab-admin" class="tab super-admin-only" data-tab="admin" role="tab" aria-controls="admin" aria-selected="false" tabindex="-1" hidden><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 4.8 3.4 8 8 9 4.6-1 8-4.2 8-9V7l-8-4Z M9 12l2 2 4-4"/></svg></span>Super Admin</button>
+        </nav>
+        <div class="sidebar-note"><span class="note-symbol" aria-hidden="true">&#9639;</span><strong>Every asset. Accounted for.</strong><p>A clearer picture of what your bank owns.</p></div>
+        <div class="sidebar-footer"><a href="../index.html">&larr; Back to intranet</a><span>CMBank &middot; Asset Manager</span></div>
+      </aside>
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="page-label">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <label class="search"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6"/></svg></span><input id="asset-search" aria-label="Search assets" type="search" placeholder="Search assets, tags, custodians..." /></label>
+          <span id="asset-role-badge" class="role-badge">Staff</span><span class="user-avatar" aria-hidden="true">CM</span><button class="text-button" id="sign-out" type="button">Sign out</button>
+        </div>
+      </header>
+      <main>
+        <p id="app-message" class="error-text" role="alert" hidden></p>
+        <section class="tab-panel active" id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+          <div class="hero-panel">
+            <div><p class="eyebrow">YOUR ASSETS, IN FOCUS</p><h1>Asset overview<span class="heading-dot">.</span></h1><p>A clear view of your assets, their value, and what needs your attention.</p></div>
+            <div class="page-actions"><button class="ghost-button" data-export type="button">&#8595; Export register</button><button class="primary-button" type="button">+ Add Asset</button></div>
+          </div>
+          <div class="overview-banner">
+            <div class="banner-copy"><span class="banner-kicker">THE BIG PICTURE</span><strong>Every asset. Endless possibilities.</strong><p>Bring clarity to your portfolio. Track value, stay ahead of maintenance, and make informed decisions.</p><span class="period-control"><span>WORKSPACE SNAPSHOT</span><strong id="snapshot-date"></strong></span></div>
+            <div class="portfolio-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="orbit-dot"></span>
+              <div class="asset-tile tile-back"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m32 9 22 12v24L32 57 10 45V21L32 9Z M10 21l22 12 22-12 M32 33v24 M21 15l22 12"/></svg></div>
+              <div class="asset-tile tile-front"><span>ASSET PORTFOLIO</span><svg viewBox="0 0 160 70" fill="none"><path d="M2 59 29 45 53 51 81 27 109 33 156 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 59 29 45 53 51 81 27 109 33 156 7V70H2Z" fill="currentColor" opacity=".08"/></svg><div class="art-lines"><i></i><i></i><i></i></div></div>
+              <span class="art-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-8"/></svg></span>
+            </div>
+          </div>
+          <section class="metrics-grid" aria-label="Asset metrics">
+            <article class="metric">
+              <div class="metric-heading"><span>Total assets</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4v10l-8 4-8-4V7l8-4Z M4 7l8 4 8-4 M12 11v10"/></svg></span></div>
+              <strong id="metric-total-assets">0</strong>
+              <small id="metric-total-assets-note">Assets in your register</small>
+            </article>
+            <article class="metric">
+              <div class="metric-heading"><span>Acquisition cost</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18 M7 15h3"/></svg></span></div>
+              <strong id="metric-acquisition-cost">â‚¦0</strong>
+              <small><span id="category-count">Across your asset categories</span></small>
+            </article>
+            <article class="metric">
+              <div class="metric-heading"><span>Net book value</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10 M10 20V4 M16 20v-8 M22 20H2"/></svg></span></div>
+              <strong id="metric-book-value">â‚¦0</strong>
+              <small id="metric-book-value-note">Current carrying value</small>
+            </article>
+            <article class="metric">
+              <div class="metric-heading"><span>Value depreciated</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6 4-4 6 9 M14 17h6v-6"/></svg></span></div>
+              <strong id="metric-depreciation">â‚¦0</strong>
+              <small>Acquisition cost less book value</small>
+            </article>
+          </section>
+
+          <section class="content-grid">
+            <article class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Asset register</p>
+                  <h3>Recently updated assets</h3>
+                </div>
+                <button class="text-button">View all &rarr;</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Tag</th>
+                      <th>Category</th>
+                      <th>Owner</th>
+                      <th>Book value</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-assets-body">
+                    <tr>
+                      <td colspan="6">Loading recent assets...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Alerts</p>
+                  <h3>Needs attention</h3>
+                </div>
+              </div>
+              <ul class="task-list" id="attention-list"><li><span>Loading asset status...</span></li></ul>
+              <div class="attention-footer">Keep your register up to date for a clearer overview.</div>
+            </article>
+          </section>
+          <section class="content-grid breakdown-grid">
+            <article class="panel"><div class="panel-header"><div><p class="eyebrow">PORTFOLIO MIX</p><h3>Assets by category</h3></div><span class="subtle-tag">By acquisition cost</span></div><div id="category-breakdown" class="category-breakdown"><p class="muted">Your portfolio breakdown will appear here.</p></div></article>
+            <article class="register-guide"><span class="eyebrow">A WELL-KEPT REGISTER</span><h3>Good records.<br>Better decisions.</h3><p>Keep purchase details, locations, and custodians together in one place.</p><button class="ghost-button" data-open-register type="button">Explore asset register <span aria-hidden="true">&#9639;</span></button></article>
+          </section>
+        </section>
+
+        <section class="tab-panel" id="assets" role="tabpanel" aria-labelledby="tab-assets">
+          <div class="content-grid asset-register-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Register</p>
+                  <h3>Register a new asset</h3>
+                </div>
+                <button class="primary-button" form="asset-form">Save Asset</button>
+              </div>
+              <form id="asset-form" class="form-grid">
+                <label>Asset type<select name="asset_type" id="asset-type"><option value="tangible">Tangible (depreciated)</option><option value="intangible">Intangible (amortized)</option></select></label>
+                <label>Asset name<input name="name" required maxlength="200" placeholder="e.g. Dell Latitude 7450" /></label>
+                <label>Asset tag<input name="tag" required maxlength="100" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,99}" title="Letters, numbers, hyphens and underscores only" placeholder="IT-2026-0042" /></label>
+                <label>Category<span class="category-field"><select name="category" id="category-select" required><option value="">No categories yet</option></select><button class="ghost-button" id="add-category" type="button">+ Add category</button></span></label>
+                
+                <label data-for="tangible">Location<input name="location" placeholder="Lagos HQ" /></label>
+                <label>Purchase cost<input name="purchase_cost" class="money-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
+                <label data-for="tangible">Useful life (years)<input name="useful_life_years" type="number" min="1" max="100" step="1" value="5" /></label>
+                <label data-for="intangible" hidden>Amortization term (months)<input name="term_months" type="number" min="1" max="600" step="1" value="36" /></label>
+                <label data-for="tangible">Salvage value<input name="salvage_value" class="money-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
+                <label>Purchase date<input name="purchase_date" type="date" /></label>
+                <label>Status<select name="status"><option>Active</option><option>Service due</option><option>Review</option><option>Disposal</option></select></label>
+                                <p id="depr-preview" class="depr-preview" role="status">Enter the purchase cost and date to see depreciation and net book value.</p>
+                <div class="upload-field"><span>Documents &amp; photos</span><div id="asset-doc-rows"></div><button type="button" class="ghost-button add-doc" id="add-asset-doc" title="Add another file">+ Add file</button></div>
+                              </form>
+              <p id="asset-form-message" class="muted form-message">Enter the asset details below to add it to the register.</p>
+            </div>
+
+            <div class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">All assets</p>
+                  <h3>Asset register</h3>
+                </div>
+                <div class="filter-actions">
+                  <button class="ghost-button" id="refresh-assets" type="button">Refresh</button>
+                  <button class="ghost-button" data-export type="button">Download CSV</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Tag</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Custodian</th>
+                      <th>Cost</th>
+                      <th>Book value</th>
+                      <th>Status</th>
+                      <th>Files</th>
+                      <th>Depreciation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assets-table-body">
+                    <tr>
+                      <td colspan="10">Loading asset register...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="depreciation" role="tabpanel" aria-labelledby="tab-depreciation">
+          <div class="depr-cards">
+            <div class="panel"><p class="eyebrow">Total cost</p><h3 id="depr-total-cost">-</h3></div>
+            <div class="panel"><p class="eyebrow">Accumulated depreciation</p><h3 id="depr-total-acc">-</h3></div>
+            <div class="panel"><p class="eyebrow">Net book value</p><h3 id="depr-total-book">-</h3></div>
+            <div class="panel"><p class="eyebrow">Monthly charge</p><h3 id="depr-total-month">-</h3></div>
+          </div>
+          <div class="panel wide">
+            <div class="panel-header">
+              <div><p class="eyebrow">Straight-line, monthly</p><h3>Depreciation schedule</h3></div>
+              <div class="filter-actions"><label class="inline-field">As of <input type="date" id="depr-asof" /></label><button class="ghost-button" id="depr-export" type="button">Download CSV</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Purchase date</th><th>Cost</th><th>Life</th><th>Monthly</th><th>Accumulated</th><th>Net book value</th><th>Status</th></tr></thead><tbody id="depr-body"><tr><td colspan="8">Loading...</td></tr></tbody></table></div>
+            <p class="muted form-message">Click an asset to see its month-by-month schedule.</p>
+          </div>
+          <div class="panel wide" id="depr-detail" hidden><div class="panel-header"><div><p class="eyebrow">Monthly schedule</p><h3 id="depr-detail-title"></h3></div></div><div id="depr-detail-body"></div></div>
+        </section>
+
+        
+
+        <section class="tab-panel" id="amortization" role="tabpanel" aria-labelledby="tab-amortization">
+          <div class="depr-cards">
+            <div class="panel"><p class="eyebrow">Total cost</p><h3 id="am-total-cost">-</h3></div>
+            <div class="panel"><p class="eyebrow">Amortised to date</p><h3 id="am-total-acc">-</h3></div>
+            <div class="panel"><p class="eyebrow">Carrying value</p><h3 id="am-total-book">-</h3></div>
+            <div class="panel"><p class="eyebrow">Monthly charge</p><h3 id="am-total-month">-</h3></div>
+          </div>
+          <div class="panel wide">
+            <div class="panel-header">
+              <div><p class="eyebrow">Straight-line, monthly</p><h3>Amortization schedule</h3></div>
+              <div class="filter-actions"><label class="inline-field">As of <input type="date" id="am-asof" /></label><button class="ghost-button" id="am-export" type="button">Download CSV</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Category</th><th>Start</th><th>Term</th><th>Cost</th><th>Monthly</th><th>Amortised</th><th>Carrying value</th><th></th></tr></thead><tbody id="am-body"><tr><td colspan="9">Loading...</td></tr></tbody></table></div>
+            <p class="muted form-message">Intangible assets are added from the Asset register by choosing the Intangible asset type.</p>
+          </div>
+        </section>
+        <section class="tab-panel" id="repairs" role="tabpanel" aria-labelledby="tab-repairs">
+          <div class="content-grid asset-register-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div><p class="eyebrow">Repairs</p><h3>Record a repair</h3></div>
+                <button class="primary-button" form="repair-form" type="submit">Save repair</button>
+              </div>
+              <form id="repair-form" class="form-grid">
+                <label>Asset<input name="asset" list="repair-asset-list" required autocomplete="off" placeholder="Type to search by name or tag" /></label>
+                <label>Repair date<input name="date" type="date" required /></label>
+                <label>Repair cost<input name="cost" class="money-input" type="text" inputmode="decimal" autocomplete="off" required placeholder="0.00" /></label>
+                <label>Vendor / workshop<input name="vendor" maxlength="150" placeholder="Who did the repair" /></label>
+                <label>What was repaired<input name="description" required maxlength="300" placeholder="Fault and work done" /></label>
+                <div class="upload-field"><span>Documents</span><div id="doc-rows"></div><button type="button" class="ghost-button add-doc" id="add-doc" title="Add another document">+ Add document</button></div>
+              </form>
+              <p id="repair-message" class="muted form-message" role="status">PDF, PNG, JPG or WebP, up to 10 MB each. Documents are stored securely in Backblaze.</p>
+            </div>
+            <div class="panel wide">
+              <div class="panel-header"><div><p class="eyebrow">History</p><h3>Repair records</h3></div><button class="ghost-button" id="refresh-repairs" type="button">Refresh</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Date</th><th>Asset</th><th>Repair</th><th>Vendor</th><th>Cost</th><th>Documents</th></tr></thead><tbody id="repairs-body"><tr><td colspan="6">Loading repairs...</td></tr></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="maintenance" role="tabpanel" aria-labelledby="tab-maintenance">
+          <div class="content-grid asset-register-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div><p class="eyebrow">Maintenance</p><h3>Schedule a service</h3></div>
+                <button class="primary-button" form="service-form" type="submit">Schedule service</button>
+              </div>
+              <form id="service-form" class="form-grid">
+                <label>Asset<input name="asset" list="repair-asset-list" required autocomplete="off" placeholder="Type to search by name or tag" /></label>
+                <label>Service type<select name="type" required><option>Vehicle servicing</option><option>Generator servicing</option><option>Other servicing</option></select></label>
+                <label>Service due date<input name="date" type="date" required /></label>
+                <label>Vendor / workshop<input name="vendor" maxlength="150" /></label>
+                <label>Estimated cost<input name="cost" class="money-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
+                <label>Mileage / running hours<input name="meter" maxlength="60" placeholder="e.g. 45,000 km or 1,200 hrs" /></label>
+                <label>Notes<input name="notes" maxlength="300" /></label>
+              </form>
+              <p id="service-message" class="muted form-message" role="status">Schedule routine servicing for vehicles, generators and other equipment.</p>
+            </div>
+            <div class="panel wide">
+              <div class="panel-header"><div><p class="eyebrow">Schedule</p><h3>Service schedule</h3></div><button class="ghost-button" id="refresh-services" type="button">Refresh</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Due date</th><th>Asset</th><th>Type</th><th>Vendor</th><th>Cost</th><th>Mileage / hours</th><th>Status</th><th></th></tr></thead><tbody id="services-body"><tr><td colspan="8">Loading services...</td></tr></tbody></table></div>
+            </div>
+          </div>
+        </section>
+        <section class="tab-panel" id="disposal" role="tabpanel" aria-labelledby="tab-disposal">
+          <div class="panel">
+            <p class="eyebrow">Approval workflow</p>
+            <h3>Disposal queue</h3>
+            <p class="muted empty-state">No disposal requests. Requests will appear here once the disposal module is enabled.</p>
+          </div>
+        </section>
+
+        
+        <section class="tab-panel super-admin-only" id="admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+          <div class="hero-panel admin-hero">
+            <div><p class="eyebrow">CONTROL CENTRE</p><h1>Super Admin<span class="heading-dot">.</span></h1><p>Manage access, protect the register, and keep the workspace ready for your team.</p></div>
+            <div class="page-actions"><button class="ghost-button" id="refresh-admin-users" type="button">Refresh users</button></div>
+          </div>
+          <section class="metrics-grid admin-metrics" aria-label="Administration metrics">
+            <article class="metric"><div class="metric-heading"><span>Registered users</span><span class="metric-icon" aria-hidden="true">&#9639;</span></div><strong id="admin-user-count">0</strong><small>Firebase accounts</small></article>
+            <article class="metric"><div class="metric-heading"><span>Active access</span><span class="metric-icon" aria-hidden="true">&#9639;</span></div><strong id="admin-active-count">0</strong><small>Approved workspace users</small></article>
+            <article class="metric"><div class="metric-heading"><span>Super admins</span><span class="metric-icon" aria-hidden="true">&#9639;</span></div><strong id="admin-super-count">0</strong><small>Elevated accounts</small></article>
+            <article class="metric"><div class="metric-heading"><span>Register records</span><span class="metric-icon" aria-hidden="true">&#9639;</span></div><strong id="admin-asset-count">0</strong><small>Assets currently visible</small></article>
+          </section>
+          <div class="content-grid admin-grid">
+            <article class="panel">
+              <div class="panel-header"><div><p class="eyebrow">Access provisioning</p><h3>Create or approve user</h3></div></div>
+              <form id="admin-user-form" class="form-grid single">
+                <label>Email address<input name="email" type="email" required autocomplete="email" placeholder="name@cmbank.com" /></label>
+                <label>Temporary password<input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" /></label>
+                <label>Full name<input name="displayName" maxlength="100" autocomplete="name" placeholder="Staff member name" /></label>
+                <label>Role<select name="role"><option value="staff">Staff</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label>
+                <label class="checkbox-line"><input name="active" type="checkbox" checked /> Allow Asset Manager access</label>
+                <label class="checkbox-line"><input name="resetExistingPassword" type="checkbox" /> Reset password if account exists</label>
+                <button class="primary-button" type="submit">Create or approve user</button>
+              </form>
+              <p id="admin-user-message" class="muted form-message">Only super admins can change access.</p>
+            </article>
+            <article class="panel wide">
+              <div class="panel-header"><div><p class="eyebrow">Directory</p><h3>Workspace users</h3></div><span class="subtle-tag">Access control</span></div>
+              <div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Action</th></tr></thead><tbody id="admin-users-body"><tr><td colspan="5">Loading users...</td></tr></tbody></table></div>
+            </article>
+          </div>
+          <div class="panel admin-notice"><p class="eyebrow">Guardrails</p><h3>Keep privileged access small.</h3><p>Suspending a user blocks new sign-ins and removing access prevents register access. Password resets apply immediately.</p></div>
+        </section>
+        <footer class="main-footer"><span>CMBank Asset Manager</span><span>Clarity across the asset lifecycle.</span></footer>
+      </main>
+    </div>
+
+    <datalist id="repair-asset-list"></datalist>
+    <dialog id="schedule-dialog" class="category-dialog schedule-dialog">
+      <h3>Depreciation schedule</h3>
+      <p id="schedule-title" class="muted"></p>
+      <div id="schedule-body"></div>
+      <div class="dialog-actions"><button type="button" class="ghost-button" id="schedule-close">Close</button></div>
+    </dialog>
+    <dialog id="category-dialog" class="category-dialog">
+      <form id="category-form" method="dialog">
+        <h3>Add category</h3>
+        <label>Category name<input name="name" required maxlength="60" autocomplete="off" placeholder="e.g. Office equipment" /></label>
+        <p id="category-message" class="muted form-message" role="status"></p>
+        <div class="dialog-actions"><button class="ghost-button" id="category-cancel" type="button">Cancel</button><button class="primary-button" type="submit">Add category</button></div>
+      </form>
+    </dialog>
+    <dialog id="complete-dialog" class="category-dialog">
+      <form id="complete-form" method="dialog">
+        <h3>Mark service completed</h3>
+        <label>Completed on<input name="completed" type="date" required /></label>
+        <label>Actual cost<input name="cost" class="money-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
+        <label>Next service due (optional)<input name="next" type="date" /></label>
+        <p id="complete-message" class="muted form-message" role="status"></p>
+        <div class="dialog-actions"><button class="ghost-button" id="complete-cancel" type="button">Cancel</button><button class="primary-button" type="submit">Mark completed</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="auth.js?v=20261016-idle-logout"></script>
+    <script type="module" src="admin.js"></script>
+    <script type="module" src="app.js"></script>
+  <script defer src="../app-switcher.js?v=20261016-hr-brand"></script>
+</body>
+</html>

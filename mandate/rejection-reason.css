@@ -1,0 +1,61 @@
+.rejection-reason-dialog {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-height: 80dvh;
+  padding: 22px;
+  border: 1px solid #d8e7d5;
+  border-radius: 14px;
+  color: #193f2b;
+  background: #fff;
+  box-shadow: 0 20px 60px #193f2b33;
+  font-family: 'DM Sans', sans-serif;
+}
+.rejection-reason-dialog::backdrop { background: #102c235e; }
+.rejection-reason-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.rejection-reason-heading h2 { margin: 0; font-size: 18px; }
+.rejection-reason-heading button { border: 0; border-radius: 6px; background: #edf6ec; color: #28563a; width: 32px; height: 32px; font-size: 24px; cursor: pointer; }
+.rejection-reason-customer { font-size: 12px; color: #63756a; overflow-wrap: anywhere; }
+.rejection-reason-content { max-height: 50dvh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
+.rejection-reason-dialog :focus-visible { outline: 2px solid #39834d; outline-offset: 2px; }
+.rejection-picker { margin: 18px 0; }
+.rejection-picker select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #d8e7d5; border-radius: 6px; background: #fff; color: #193f2b; font: inherit; }
+.rejection-picker small { display: block; color: #63756a; }
+.rejection-picker button { padding: 7px 10px; border: 1px solid #c8ddc4; border-radius: 6px; background: #edf6ec; color: #28563a; cursor: pointer; font: inherit; font-size: 12px; }
+.rejection-picker button:disabled { opacity: .6; cursor: wait; }
+.selected-rejection-reasons { padding: 0; list-style: none; }
+.selected-rejection-reasons li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e4ebe1; }
+.selected-rejection-reasons span { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.selected-rejection-reasons button { flex-shrink: 0; }
+#newRejectionReasonFields { margin-top: 12px; }
+#newRejectionReasonFields[hidden] { display: none; }
+#rejectionReasonMessage { font-size: 12px; color: #63756a; }
+.rejection-reason-dialog.rejection-picker { margin: auto; }
+.rejection-reason-dialog.rejection-picker h2 { margin: 0 0 16px; font-size: 18px; }
+.rejection-reason-dialog textarea { box-sizing: border-box; display: block; width: 100%; min-height: 90px; margin: 8px 0 16px; padding: 10px; border: 1px solid #d8e7d5; border-radius: 6px; resize: vertical; font: inherit; }
+.rejection-reason-dialog [role="status"] { font-size: 12px; }
+.rejection-dropdown { margin: 6px 0; border: 1px solid #d8e7d5; border-radius: 6px; background: #fff; }
+.rejection-dropdown summary { padding: 9px 10px; cursor: pointer; font-size: 12px; color: #193f2b; }
+.rejection-options { max-height: 190px; overflow-y: auto; border-top: 1px solid #e4ebe1; padding: 5px; }
+.rejection-options label { display: flex; align-items: flex-start; gap: 8px; padding: 8px; cursor: pointer; font-size: 12px; font-weight: 400; }
+.rejection-options label:hover { background: #f0f6ed; }
+.rejection-options input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: #287445; }
+.rejection-options span { overflow-wrap: anywhere; }
+.rejection-options > button { width: 100%; text-align: left; margin-top: 4px; }
+.rejection-dropdown :focus-visible { outline: 2px solid #39834d; outline-offset: 1px; }
+/* Keep multiple selections compact while retaining the full reason text. */
+.rejection-dropdown summary { padding: 7px 9px; }
+.rejection-options { max-height: 140px; padding: 3px; }
+.rejection-options label { gap: 6px; padding: 5px 7px; font-size: 11px; line-height: 1.4; }
+.rejection-options input { width: 14px; height: 14px; }
+.rejection-options > button { padding: 6px 8px; font-size: 11px; }
+.selected-rejection-reasons { display: flex; flex-wrap: wrap; gap: 4px; max-height: 80px; overflow-y: auto; }
+.selected-rejection-reasons li { max-width: 100%; gap: 6px; padding: 4px 6px; border: 1px solid #d8e7d5; border-radius: 5px; background: #f5f9f3; font-size: 11px; }
+.selected-rejection-reasons button { padding: 2px 4px; font-size: 10px; }
+.rejection-reason-dialog:not(.rejection-picker) { width: min(420px, calc(100vw - 32px)); padding: 18px; }
+.rejection-reason-content { font-size: 12px; line-height: 1.5; white-space: normal; }
+.rejection-reason-list { margin: 0; padding-left: 24px; }
+.rejection-reason-list li { padding: 7px 6px; border-bottom: 1px solid #e4ebe1; white-space: pre-wrap; }
+.rejection-reason-list li::marker { color: #a65449; font-weight: 700; }
+.rejection-reason-list li:last-child { border-bottom: 0; }
+.rejection-additional-note { margin-top: 12px; padding: 10px; border-radius: 6px; background: #f5f9f3; }
+.rejection-additional-note p { margin: 5px 0 0; white-space: pre-wrap; }

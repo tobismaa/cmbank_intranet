@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Management - HR HIVE</title>
+    <link rel="stylesheet" href="hr-style.css?v=20260915">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/ui.js?v=20260910"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="../js/org-theme.js?v=20260711b"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <style>
+        body.hr-dashboard-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff !important;
+            color: #14532d;
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+
+        body.hr-dashboard-reference .dashboard-container.modern {
+            display: block !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        body.hr-dashboard-reference .sidebar,
+        body.hr-dashboard-reference .sidebar-overlay,
+        body.hr-dashboard-reference .sidebar-toggle-btn,
+        body.hr-dashboard-reference .sidebar-refresh-btn {
+            display: none !important;
+        }
+
+        body.hr-dashboard-reference .main-content,
+        body.hr-dashboard-reference.hr-ref-sidebar-shell .dashboard-container.modern .main-content {
+            width: min(100%, 1080px) !important;
+            min-height: 100vh !important;
+            max-height: none !important;
+            margin: 0 auto !important;
+            padding: 0 0 28px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        .hr-staff-layout-dashboard {
+            display: block;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .hr-staff-layout-dashboard .menu-button-ref {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .hr-staff-layout-dashboard .ref-top-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #16a34a, #338d18);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-text {
+            line-height: 1;
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-text span {
+            color: #16a34a;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            min-width: 0;
+            gap: 18px;
+            height: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 2px solid transparent;
+            color: #000000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links a.active {
+            border-bottom-color: #9aae72;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hr-staff-layout-dashboard .ref-icon-circle {
+            position: relative;
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 0;
+            color: #ffffff;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.16);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-icon-circle.blue { background: #233f98; }
+        .hr-staff-layout-dashboard .ref-icon-circle.green { background: #338d18; }
+        .hr-staff-layout-dashboard .ref-icon-circle.yellow { background: #ffbd17; color: #233f98; }
+
+        .hr-staff-layout-dashboard .ref-icon-badge {
+            position: absolute;
+            top: -4px;
+            right: -3px;
+            min-width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ff1d25;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .hr-staff-layout-dashboard .ref-dashboard-wrap {
+            padding: 24px 46px 0;
+        }
+
+        .hr-staff-layout-dashboard .ref-page-title {
+            margin: 0 0 14px;
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-banner {
+            min-height: 80px;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 28px;
+            border-radius: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-banner::after {
+            content: '';
+            position: absolute;
+            top: 48px;
+            right: -18px;
+            width: 165px;
+            height: 46px;
+            border-top: 2px dashed rgba(255,255,255,0.8);
+            border-radius: 50%;
+            transform: rotate(-12deg);
+        }
+
+        .hr-staff-layout-dashboard .ref-hero-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ffbd17;
+            border: 3px solid #ffffff;
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-copy h2 {
+            margin: 0 0 4px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-copy p {
+            display: grid;
+            gap: 2px;
+            margin: 0;
+            color: #ffffff;
+            font-size: 12px;
+        }
+
+        .hr-staff-layout-dashboard .ref-edit-btn {
+            min-width: 100px;
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #ffbd17;
+            color: #000000;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.94);
+            border: 1px solid rgba(25, 95, 62, 0.10);
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(36, 63, 152, 0.12);
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            background: #eef5ff;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .stat-details {
+            min-width: 0;
+        }
+
+        .stat-details h3 {
+            font-size: 11px;
+            color: #6b8f7d;
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #14532d;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #6b8f7d;
+        }
+
+        /* Filters */
+        .filters-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+            color: #14532d;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a307a;
+        }
+
+        .btn-secondary {
+            background: #eef5ff;
+            color: #16a34a;
+        }
+
+        .btn-secondary:hover {
+            background: #dceafa;
+        }
+
+        .btn-success {
+            background: #338d18;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2a7314;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Page Alert */
+        .page-alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid transparent;
+        }
+
+        .page-alert.hidden {
+            display: none;
+        }
+
+        .page-alert.info {
+            background: #eef5ff;
+            border-color: #cfe7ff;
+            color: #1f4b7a;
+        }
+
+        .page-alert.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .page-alert.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .page-alert__close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        .page-alert__close:hover {
+            opacity: 1;
+        }
+
+        /* Table */
+        .table-container {
+            width: 100%;
+            overflow: auto;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.94);
+            border: 1px solid rgba(25, 95, 62, 0.10);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 8px 10px;
+            background: #f8faff;
+            color: #14532d;
+            font-weight: 700;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .data-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #334155;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8faff;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            background: #eef5ff;
+            color: #16a34a;
+            font-weight: 600;
+            transition: background 0.2s ease;
+            margin-right: 3px;
+        }
+
+        .action-btn:hover {
+            background: #dceafa;
+        }
+
+        .loading-message {
+            text-align: center;
+            color: #6b8f7d;
+            padding: 28px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            text-align: center;
+            color: #dc2626;
+            padding: 28px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 10px 0;
+        }
+
+        #pageInfo {
+            font-size: 13px;
+            color: #6b8f7d;
+        }
+
+        /* Section */
+        .recent-section {
+            background: rgba(255,255,255,0.94);
+            border: 1px solid rgba(25, 95, 62, 0.10);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 15px;
+            color: #14532d;
+            font-weight: 700;
+        }
+
+        .section-header h3 {
+            font-size: 13px;
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 0;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        .modal-content.modal-lg {
+            max-width: 900px;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: #14532d;
+            font-size: 17px;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            max-height: 78vh;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #14532d;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(36, 63, 152, 0.12);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-text {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            color: #14532d;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(36, 63, 152, 0.25);
+            border-top-color: #16a34a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .save-level-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            vertical-align: middle;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        #saveLevelBtn:disabled,
+        #saveStaffLevelBtn:disabled {
+            cursor: wait;
+            opacity: 0.75;
+        }
+
+        .modal-spinner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            margin-bottom: 12px;
+        }
+
+        .page-spinner {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .page-spinner .spinner {
+            width: 30px;
+            height: 30px;
+            border-color: rgba(22,163,74,0.22);
+            border-top-color: #16a34a;
+        }
+
+        /* Error modal */
+        .error-details {
+            background: #0b1220;
+            color: #e6edf3;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            overflow: auto;
+            border: 1px solid rgba(255,255,255,0.08);
+            max-height: 200px;
+        }
+
+        .error-kv {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .error-kv .k {
+            color: #7f8c8d;
+        }
+
+        .error-kv .v {
+            color: #dc2626;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        /* Payslip PDF preview */
+        #payslipDetails {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            overflow: auto;
+            max-height: 70vh;
+            padding: 10px;
+        }
+
+        #payslipDetails .payslip-preview {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            font-size: 9px !important;
+        }
+
+        #payslipDetails .payslip-preview * {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        #payslipDetails .payslip-preview > div:nth-child(3) {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+
+        #payslipDetails .payslip-preview > div:nth-child(3) > div {
+            padding: 8px !important;
+        }
+
+        #payslipDetails .payslip-preview table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 8px !important;
+        }
+
+        #payslipDetails .payslip-preview th,
+        #payslipDetails .payslip-preview td {
+            padding: 5px !important;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        #payslipDetails .payslip-preview th:last-child,
+        #payslipDetails .payslip-preview td:last-child {
+            width: 38% !important;
+            white-space: nowrap;
+            text-align: right !important;
+        }
+
+        @media (max-width: 768px) {
+            .hr-staff-layout-dashboard .ref-top-nav {
+                grid-template-columns: 40px minmax(0, 1fr) auto;
+                gap: 10px;
+                padding: 9px 14px;
+            }
+
+            .hr-staff-layout-dashboard .menu-button-ref {
+                display: grid;
+                place-items: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-brand {
+                grid-column: 2;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links {
+                position: absolute;
+                top: 60px;
+                left: 10px;
+                right: 10px;
+                z-index: 1000;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                height: auto;
+                max-height: 0;
+                overflow: hidden;
+                padding: 0;
+                border-radius: 14px;
+                background: #ffffff;
+                box-shadow: none;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(-6px);
+                transition: max-height 220ms ease, padding 220ms ease, opacity 180ms ease, transform 180ms ease;
+            }
+
+            body.sidebar-open .hr-staff-layout-dashboard .ref-top-links {
+                max-height: min(70vh, 520px);
+                overflow-y: auto;
+                padding: 10px;
+                opacity: 1;
+                pointer-events: auto;
+                box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+                transform: translateY(0);
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links a {
+                min-height: 38px;
+                justify-content: center;
+                border: 0;
+                border-radius: 8px;
+                background: #eef5ff;
+                color: #16a34a;
+                font-size: 11px;
+                font-weight: 800;
+                text-align: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links a.active {
+                background: transparent;
+                color: #365a3d;
+                border-bottom: 2px solid #9aae72;
+                border-radius: 0;
+            }
+
+            .hr-staff-layout-dashboard .ref-dashboard-wrap {
+                padding: 16px 14px 24px;
+            }
+
+            .hr-staff-layout-dashboard .ref-profile-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-profile-banner::after {
+                display: none;
+            }
+
+            .hr-staff-layout-dashboard .ref-hero-avatar {
+                margin: 0 auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 9px 10px;
+                gap: 8px;
+                border-radius: 10px;
+            }
+
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 9px;
+                font-size: 18px;
+            }
+
+            .stat-details h3 {
+                font-size: 10px;
+            }
+
+            .stat-value {
+                font-size: 15px;
+            }
+
+            .stat-label {
+                font-size: 9px;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+            }
+
+            .filters-bar .filter-select,
+            .filters-bar .btn {
+                width: 100%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20px auto;
+                max-width: calc(100vw - 20px);
+            }
+
+            #viewPayslipModal .modal-content {
+                width: calc(100vw - 14px);
+                margin: 8px auto;
+            }
+
+            #viewPayslipModal .modal-body {
+                padding: 10px;
+            }
+
+            #payslipDetails {
+                padding: 6px;
+                max-height: 74vh;
+            }
+
+            .data-table {
+                min-width: 700px;
+                font-size: 10px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 6px 8px;
+            }
+
+            .recent-section {
+                padding: 12px 14px;
+            }
+        }
+        /* Match the compact Staff table typography. */
+        .table-container > .data-table {
+            font-size: 11px;
+        }
+        .table-container > .data-table th {
+            font-size: 10px;
+        }
+        .table-container > .data-table td {
+            font-size: 11px;
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <link rel="stylesheet" href="dashboard-design.css?v=20260912">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="workspace-design.css?v=20260918-compact-tables">
+<style>
+#hrWorkspacePage.hr-payroll-page .payroll-subtabs {
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    padding:7px;
+    margin:0 0 18px;
+    border:1px solid #d8e7dd;
+    border-radius:10px;
+    background:#edf4ef;
+}
+#hrWorkspacePage.hr-payroll-page .payroll-subtab {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:38px;
+    padding:8px 14px;
+    border:1px solid transparent;
+    border-radius:8px;
+    background:transparent;
+    color:#3f5a49;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.2;
+    cursor:pointer;
+    box-shadow:none;
+    transition:background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+#hrWorkspacePage.hr-payroll-page .payroll-subtab:hover,
+#hrWorkspacePage.hr-payroll-page .payroll-subtab:focus-visible {
+    background:#ffffff;
+    color:#14532d;
+    border-color:#b9d6c3;
+    box-shadow:0 6px 15px rgba(20,83,45,.10);
+    transform:translateY(-1px);
+    outline:none;
+}
+#hrWorkspacePage.hr-payroll-page .payroll-subtab.active {
+    background:#166534;
+    color:#ffffff;
+    border-color:#166534;
+    box-shadow:0 7px 16px rgba(22,101,52,.22);
+}
+#hrWorkspacePage.hr-payroll-page .payroll-subtab.active:hover,
+#hrWorkspacePage.hr-payroll-page .payroll-subtab.active:focus-visible {
+    background:#14532d;
+    color:#ffffff;
+    border-color:#14532d;
+}
+#hrWorkspacePage.hr-payroll-page .payroll-tab-panel { display:none; }
+#hrWorkspacePage.hr-payroll-page .payroll-tab-panel.active { display:block; }
+@media(max-width:760px) {
+    #hrWorkspacePage.hr-payroll-page .payroll-subtab { flex:1 1 calc(50% - 7px); }
+}
+</style>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85" id="hrWorkspacePage" class="hr-dashboard-reference hr-redesign hr-payroll-page">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <section class="hr-staff-layout-dashboard" aria-label="HR dashboard">
+                <header class="ref-top-nav">
+                    <button class="menu-button-ref" id="dashboardMenuBtn" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+
+                    <a class="ref-top-brand" href="hr-dashboard.html" aria-label="HR HIVE Dashboard"><img class="hr-hive-logo" src="../assets/hr-hive-logo.svg" width="1250" height="355" alt="HR HIVE - Human Intelligence Value and Engagement"></a>
+
+                    <nav class="ref-top-links nav-menu" aria-label="HR navigation">
+                        <a href="hr-dashboard.html">Dashboard</a>
+                        <a href="hr-staff.html">Staff Management</a>
+                        <a href="hr-roles.html">Roles</a>
+                        <a href="hr-leave.html">Leave</a>
+                        <a class="active" href="hr-payroll.html">Payroll</a>
+                        <a href="hr-appraisal.html">Performance</a>
+                    </nav>
+
+                    <div class="ref-top-icons">
+                        <a class="ref-icon-circle blue" href="#" id="topNotificationBtn" aria-label="Notifications" title="Notifications">
+                            &#128276;
+                            <span class="ref-icon-badge" id="topNotificationBadge" style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle green" href="#" data-chat-open="true" aria-label="Messages" title="Messages">
+                            &#128172;
+                            <span class="ref-icon-badge" data-chat-badge style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle yellow" href="#" aria-label="HR profile">
+                            <span>HR</span>
+                        </a>
+                        <a class="ref-icon-circle blue logout-button" href="#" id="logout" aria-label="Logout" title="Logout">Logout</a>
+                    </div>
+                </header>
+
+                <div class="ref-dashboard-wrap">
+                    <section class="ref-profile-banner">
+                        <div class="ref-hero-avatar" id="hrProfileAvatar">HR</div>
+                        <div class="ref-profile-copy">
+                            <h2 id="welcomeHeading">Payroll Management</h2>
+                            <p>
+                                <span id="hrProfileName">HR Administrator</span>
+                                <span id="hrProfileMeta">Manage payroll, levels, and payslips</span>
+                            </p>
+                        </div>
+                        <button class="ref-edit-btn" onclick="showAddLevelModal()">+ Add Level</button>
+                    </section>
+
+                    <!-- Payroll Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">&#128176;</div>
+                            <div class="stat-details">
+                                <h3>Total Payroll</h3>
+                                <p class="stat-value" id="totalPayroll">-</p>
+                                <p class="stat-label">this month</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">&#10133;</div>
+                            <div class="stat-details">
+                                <h3>Total Allowances</h3>
+                                <p class="stat-value" id="totalAllowances">-</p>
+                                <p class="stat-label">this month</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">&#10134;</div>
+                            <div class="stat-details">
+                                <h3>Total Deductions</h3>
+                                <p class="stat-value" id="totalDeductions">-</p>
+                                <p class="stat-label">this month</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">&#128101;</div>
+                            <div class="stat-details">
+                                <h3>Staff Count</h3>
+                                <p class="stat-value" id="staffCount">-</p>
+                                <p class="stat-label">employees</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="filters-bar">
+                        <select id="payrollMonth" class="filter-select">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3" selected>March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <input type="number" id="payrollYear" value="2026" class="filter-select" style="width: 100px;">
+                        <button class="btn btn-primary" id="runPayrollBtn" onclick="runPayroll()">&#9889; Run Payroll</button>
+                        <button class="btn btn-success" onclick="exportPayroll()">&#128229; Export Excel</button>
+                        <button class="btn btn-secondary" onclick="calculateAll()">&#128260; Calculate All</button>
+                    </div>
+
+                    <div id="pageAlert" class="page-alert hidden info" role="status">
+                        <div class="page-alert__message" id="pageAlertMessage"></div>
+                        <button type="button" class="page-alert__close" onclick="hidePageAlert()">&times;</button>
+                    </div>
+
+                    <div class="payroll-subtabs" role="tablist" aria-label="Payroll management sections">
+                        <button type="button" class="payroll-subtab active" data-payroll-tab="staff">Staff Payroll</button>
+                        <button type="button" class="payroll-subtab" data-payroll-tab="levels">Payroll Levels</button>
+                    </div>
+
+                    <!-- Payroll Levels -->
+                    <div class="recent-section levels-section payroll-tab-panel" data-payroll-panel="levels">
+                        <div class="section-header">
+                            <h2>Payroll Levels (Paygroups)</h2>
+                            <button class="btn btn-secondary" onclick="showAddLevelModal()">+ Add Level</button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Level</th>
+                                        <th>Basic Pay</th>
+                                        <th>Items</th>
+                                        <th>Actions</th>
+                                        <th>View</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="levelsList">
+                                    <tr><td colspan="5" class="loading-message">Loading payroll levels...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Staff Payroll Table -->
+                    <div class="recent-section staff-payroll-section payroll-tab-panel active" data-payroll-panel="staff">
+                        <div class="section-header">
+                            <h2>Staff Payroll</h2>
+                        </div>
+                        
+                        <div class="table-container staff-table-container">
+                            <table class="data-table staff-payroll-table">
+                                <thead>
+                                    <tr id="staffPayrollHeaderRow"></tr>
+                                </thead>
+                                <tbody id="payrollList">
+                                    <tr><td colspan="100" class="loading-message">Loading payroll data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination payroll-pagination">
+                        <button class="btn btn-secondary" id="prevPage" disabled>Previous</button>
+                        <span id="pageInfo">Page 1</span>
+                        <button class="btn btn-secondary" id="nextPage">Next</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Error Details Modal -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="errorModalTitle">Error</h2>
+                <span class="close-modal" data-close="errorModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="error-kv">
+                    <div class="k">What happened</div>
+                    <div class="v" id="errorModalWhat">-</div>
+                    <div class="k">Code</div>
+                    <div class="v" id="errorModalCode">-</div>
+                </div>
+                <div class="error-details" id="errorModalDetails"></div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
+                    <button type="button" class="btn btn-secondary" onclick="hideErrorModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Payroll Level Modal -->
+    <div id="levelModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="levelModalTitle">Add Payroll Level</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="levelModalSpinner" class="modal-spinner" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Processing...</p>
+                </div>
+                <form id="levelForm">
+                    <input type="hidden" id="levelId">
+
+                    <div class="form-group">
+                        <label>Level Name *</label>
+                        <input type="text" id="levelName" class="form-control" placeholder="e.g., Senior Executive" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Basic Pay (?) *</label>
+                        <input type="text" inputmode="decimal" id="levelBasicSalary" class="form-control" pattern="-?[0-9,]+([.][0-9]*)?" required>
+                    </div>
+
+                    <div class="form-group">
+                        <p class="form-text" style="color:#6b8f7d; margin: 0;">
+                            Enter NHF, pension and tax amounts manually. NHIS remains calculated automatically at 5% of basic pay.
+                        </p>
+                    </div>
+
+                    <div class="section-header" style="margin-top: 10px;">
+                        <h3 style="margin:0; font-size:14px;">Breakdown Items</h3>
+                        <button type="button" class="btn btn-secondary" id="addLevelItemBtn">+ Add Item</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Type</th>
+                                    <th>Calc</th>
+                                    <th>Amount/%</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="levelItemsBody">
+                                <tr><td colspan="5" class="loading-message">No items yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <datalist id="payrollItemOptions"></datalist>
+                    <div class="form-group" aria-live="polite" style="display:flex; flex-wrap:wrap; gap:24px; margin-top:16px;">
+                        <div>Gross Pay<br><strong id="levelGrossPay">?0.00</strong></div>
+                        <div>Total Deductions (including NHIS)<br><strong id="levelDeductions">?0.00</strong></div>
+                        <div>Net Pay<br><strong id="levelNetPay">?0.00</strong></div>
+                    </div>
+                    <button type="submit" id="saveLevelBtn" class="btn btn-primary btn-block">Save Level</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Staff Payroll Modal -->
+    <div id="editPayrollModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Staff Payroll</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="editPayrollModalSpinner" class="modal-spinner" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Saving...</p>
+                </div>
+                <form id="editPayrollForm">
+                    <input type="hidden" id="editStaffId">
+                    
+                    <div class="form-group">
+                        <label>Employee</label>
+                        <p id="editStaffName" class="form-text"></p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Paygroup / Level</label>
+                        <select id="editPayrollLevel" class="form-control" required>
+                            <option value="">Select level...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Basic Pay (from level)</label>
+                        <input type="text" id="editLevelBasicPay" class="form-control" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="editAccountNumber" class="form-control" placeholder="e.g., 0123456789">
+                    </div>
+
+                    <button type="submit" id="saveStaffLevelBtn" class="btn btn-primary btn-block">Save Level</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Payslip Modal -->
+    <div id="viewPayslipModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Payslip</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="viewPayslipModalSpinner" class="modal-spinner" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Loading...</p>
+                </div>
+                <div id="payslipDetails">
+                    <div class="loading-message">Loading...</div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
+                    <button class="btn btn-primary" id="downloadPayslipBtn">Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Level Modal -->
+    <div id="viewLevelModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="viewLevelTitle">Payroll Level</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="viewLevelModalSpinner" class="modal-spinner" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Loading...</p>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead id="levelViewHeaderRow"></thead>
+                        <tbody id="levelViewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pageSpinner" class="page-spinner" style="display:none;">
+        <div class="spinner"></div>
+        <p>Working...</p>
+    </div>
+
+    <!-- Hidden PDF template -->
+    <div id="hrPayslipPdf" style="display:none;">
+        <div style="padding: 12px; font-family: 'Inter', -apple-system, sans-serif; color: #111; width: 1040px; max-width: 1040px; margin: 0 auto; box-sizing: border-box; font-size: 10px; line-height: 1.25;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <h2 style="margin:0;" id="hrPdfCompany">Company</h2>
+                    <p style="margin:6px 0 0 0; color:#555;">Payslip</p>
+                </div>
+                <div style="text-align:right;">
+                    <p style="margin:0; font-size:12px; color:#555;">Period</p>
+                    <p style="margin:2px 0 0 0; font-weight:700;" id="hrPdfPeriod">-</p>
+                </div>
+            </div>
+
+            <div style="margin-top:16px; padding: 12px; background:#f6f8fa; border-radius: 10px;">
+                <p style="margin:0; font-size:12px; color:#555;">Employee</p>
+                <p style="margin:2px 0 0 0; font-weight:700;" id="hrPdfName">-</p>
+                <p style="margin:4px 0 0 0; font-size:12px; color:#475569;">Employee ID: <span id="hrPdfEmployeeId">-</span></p>
+                <p style="margin:2px 0 0 0; font-size:12px; color:#475569;">Account Number: <span id="hrPdfAccountNumber">-</span></p>
+            </div>
+
+            <div style="margin-top:16px; display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px;">
+                <div style="padding: 12px; border:1px solid #e5e7eb; border-radius:10px;">
+                    <p style="margin:0; font-size:12px; color:#555;">Basic</p>
+                    <p style="margin:6px 0 0 0; font-weight:800;" id="hrPdfBasic">-</p>
+                </div>
+                <div style="padding: 12px; border:1px solid #e5e7eb; border-radius:10px;">
+                    <p style="margin:0; font-size:12px; color:#555;">Allowances</p>
+                    <p style="margin:6px 0 0 0; font-weight:800;" id="hrPdfAllow">-</p>
+                </div>
+                <div style="padding: 12px; border:1px solid #e5e7eb; border-radius:10px;">
+                    <p style="margin:0; font-size:12px; color:#555;">Deductions</p>
+                    <p style="margin:6px 0 0 0; font-weight:800;" id="hrPdfDeduct">-</p>
+                </div>
+                <div style="padding: 12px; border:1px solid #e5e7eb; border-radius:10px; background:#16a34a; color:white;">
+                    <p style="margin:0; font-size:12px; opacity:0.9;">Net Pay</p>
+                    <p style="margin:6px 0 0 0; font-weight:900;" id="hrPdfNet">-</p>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <table style="width:100%; border-collapse: collapse; font-size: 10px; table-layout: fixed;">
+                    <colgroup>
+                        <col style="width: 46%;">
+                        <col style="width: 20%;">
+                        <col style="width: 34%;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; padding: 7px; border-bottom:1px solid #e5e7eb; background:#f6f8fa;">Item</th>
+                            <th style="text-align:left; padding: 7px; border-bottom:1px solid #e5e7eb; background:#f6f8fa;">Type</th>
+                            <th style="text-align:right; padding: 7px; border-bottom:1px solid #e5e7eb; background:#f6f8fa;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hrPdfItems"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="hr-profile.js?v=20260930-shared-access"></script>
+    <script src="hr-sidebar.js?v=20260930-restore-hr-tabs"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentPage = 1;
+        let totalCount = 0;
+        const itemsPerPage = 30;
+        let currentOrg = null;
+        let currentOrgName = '';
+        let payrollLevels = [];
+        let payrollLevelItemsByLevelId = new Map();
+        let staffList = [];
+        let activePayrollTab = 'staff';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            uiPageSpinner?.show('Loading payroll records...');
+            try {
+            await checkAuth();
+            await loadOrgData();
+            await loadPayrollLevels();
+            await loadStaff();
+            await loadPayrollData();
+            setupEventListeners();
+            renderPayrollTabs();
+            } finally {
+                uiPageSpinner?.hide();
+            }
+        });
+
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+        }
+
+        async function loadOrgData() {
+            try {
+                const hrUser = await window.getCurrentHRProfile(supabaseClient);
+
+                if (!hrUser?.organization_id) {
+                    throw new Error('No organization is linked to this HR account. Payroll levels are loaded by organization.');
+                }
+
+                currentOrg = hrUser.organization_id;
+                currentOrgName = hrUser?.organizations?.name || '';
+
+                document.getElementById('hrProfileName').textContent = hrUser.name || 'HR Administrator';
+            } catch (error) {
+                console.error('Error loading org:', error);
+                const tbody = document.getElementById('levelsList');
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="error-message">Cannot load payroll levels: ${escapeHtml(error?.message || error)}</td></tr>`;
+                }
+                showErrorModal(error, 'Error loading organization');
+            }
+        }
+
+        function formatNGN(amount) {
+            const n = Number(amount || 0);
+            return `₦${n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function setPageLoading(isLoading, message = 'Working...') {
+            const el = document.getElementById('pageSpinner');
+            if (!el) return;
+            el.style.display = isLoading ? 'flex' : 'none';
+            const p = el.querySelector('p');
+            if (p) p.textContent = message;
+        }
+
+        let pageAlertTimer = null;
+        function hidePageAlert() {
+            const el = document.getElementById('pageAlert');
+            if (!el) return;
+            el.classList.add('hidden');
+            if (pageAlertTimer) {
+                clearTimeout(pageAlertTimer);
+                pageAlertTimer = null;
+            }
+        }
+
+        function showPageAlert(kind, message, { autoHideMs = 0 } = {}) {
+            const el = document.getElementById('pageAlert');
+            const msg = document.getElementById('pageAlertMessage');
+            if (!el || !msg) return;
+
+            if (pageAlertTimer) {
+                clearTimeout(pageAlertTimer);
+                pageAlertTimer = null;
+            }
+
+            el.classList.remove('hidden', 'info', 'success', 'error');
+            el.classList.add(kind || 'info');
+            msg.textContent = message || '';
+
+            if (autoHideMs && autoHideMs > 0) {
+                pageAlertTimer = setTimeout(() => hidePageAlert(), autoHideMs);
+            }
+        }
+
+        function hideErrorModal() {
+            const modal = document.getElementById('errorModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function formatHrSupabaseError(err) {
+            const rawMessage = err?.message || err?.error_description || String(err);
+            const code = err?.code || err?.status || '';
+            const details = err?.details || '';
+            const hint = err?.hint || '';
+
+            const messageLower = String(rawMessage || '').toLowerCase();
+            const isFetchFailure = err instanceof TypeError || /failed to fetch/i.test(messageLower) || /connection_closed/i.test(messageLower) || /ssl/i.test(messageLower);
+            if (isFetchFailure) {
+                return {
+                    what: 'Network/SSL error: could not reach Supabase',
+                    code: 'NETWORK',
+                    details: `Raw: ${rawMessage}`
+                };
+            }
+
+            if (String(code) === '23505' || /duplicate key value/i.test(rawMessage)) {
+                return {
+                    what: 'Duplicate data exists',
+                    code: String(code || '23505'),
+                    details: 'A record with the same unique value already exists.'
+                };
+            }
+
+            return {
+                what: 'Request failed',
+                code: String(code || '-'),
+                details: rawMessage
+            };
+        }
+
+        function showErrorModal(err, fallbackWhat = 'Request failed') {
+            const modal = document.getElementById('errorModal');
+            if (!modal) return;
+            const formatted = formatHrSupabaseError(err);
+            document.getElementById('errorModalTitle').textContent = 'Error';
+            document.getElementById('errorModalWhat').textContent = formatted.what || fallbackWhat;
+            document.getElementById('errorModalCode').textContent = formatted.code || '-';
+            document.getElementById('errorModalDetails').textContent = formatted.details || (err?.message || String(err));
+            modal.style.display = 'block';
+        }
+
+        function populateLevelSelects() {
+            const select = document.getElementById('editPayrollLevel');
+            if (!select) return;
+            select.innerHTML = '<option value="">Select level...</option>' + payrollLevels
+                .map(l => `<option value="${l.id}">${l.name}</option>`)
+                .join('');
+        }
+
+        async function loadPayrollLevels() {
+            const tbody = document.getElementById('levelsList');
+            if (!currentOrg) {
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="error-message">Cannot load payroll levels: HR organization was not detected.</td></tr>';
+                }
+                return;
+            }
+
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="loading-message">Loading payroll levels...</td></tr>';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('payroll_levels')
+                    .select('*')
+                    .eq('organization_id', currentOrg)
+                    .order('name');
+
+                if (error) throw error;
+
+                payrollLevels = data || [];
+                await loadPayrollLevelItems();
+                renderLevels();
+                populateLevelSelects();
+
+                if (!payrollLevels.length) {
+                    const { count, error: countError } = await supabaseClient
+                        .from('payroll_levels')
+                        .select('id', { count: 'exact', head: true });
+
+                    if (!countError && count > 0 && tbody) {
+                        const { data: visibleLevels } = await supabaseClient
+                            .from('payroll_levels')
+                            .select('organization_id')
+                            .limit(20);
+                        const visibleOrgIds = [...new Set((visibleLevels || []).map(level => level.organization_id ?? 'blank'))];
+                        const orgHint = visibleOrgIds.length
+                            ? ` Visible payroll level organization_id value(s): ${escapeHtml(visibleOrgIds.join(', '))}.`
+                            : '';
+                        tbody.innerHTML = `<tr><td colspan="5" class="loading-message">No payroll levels found for your HR organization ID ${escapeHtml(currentOrg)}.${orgHint} Update the saved level to this organization_id or log in with the matching HR organization.</td></tr>`;
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error loading payroll levels:', error);
+                if (tbody) {
+                    const details = String(error?.message || error || 'Unknown error');
+                    tbody.innerHTML = `<tr><td colspan="5" class="error-message">Error loading payroll levels: ${escapeHtml(details)}</td></tr>`;
+                }
+                showErrorModal(error, 'Error loading payroll levels');
+            }
+        }
+
+        async function loadPayrollLevelItems() {
+            payrollLevelItemsByLevelId = new Map();
+            const ids = (payrollLevels || []).map(l => l.id);
+            if (!ids.length) return;
+
+            // Sort locally so this filtered Firestore query needs no composite index.
+            const { data, error } = await supabaseClient
+                .from('payroll_level_items')
+                .select('*')
+                .in('payroll_level_id', ids);
+
+            if (error) {
+                console.error('Error loading payroll level items:', error.code, error.message, error);
+                throw error;
+            }
+
+            (data || []).sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+            (data || []).forEach(item => {
+                const list = payrollLevelItemsByLevelId.get(item.payroll_level_id) || [];
+                list.push(item);
+                payrollLevelItemsByLevelId.set(item.payroll_level_id, list);
+            });
+        }
+
+        function renderLevels() {
+            const tbody = document.getElementById('levelsList');
+            if (!tbody) return;
+
+            if (!payrollLevels.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading-message">No payroll levels created yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = payrollLevels.map(level => {
+                const items = payrollLevelItemsByLevelId.get(level.id) || [];
+                return `
+                    <tr>
+                        <td><strong>${level.name}</strong></td>
+                        <td>${formatNGN(level.basic_salary || 0)}</td>
+                        <td>${items.length}</td>
+                        <td>
+                            <button class="action-btn" onclick="editLevel(${escapeHtml(JSON.stringify(level.id))})">✎</button>
+                            <button class="action-btn" onclick="deleteLevel(${escapeHtml(JSON.stringify(level.id))})">🗑</button>
+                        </td>
+                        <td><button class="action-btn" onclick="viewLevel(${escapeHtml(JSON.stringify(level.id))})">👁</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getAllItemColumns() {
+            const map = new Map();
+
+            payrollLevels.forEach(level => {
+                const items = payrollLevelItemsByLevelId.get(level.id) || [];
+                items.forEach(it => {
+                    const name = String(it.name || '').trim();
+                    if (!name) return;
+                    const key = name.toLowerCase();
+                    if (!map.has(key)) {
+                        map.set(key, { key, name, type: it.type });
+                    }
+                });
+            });
+
+            const cols = Array.from(map.values());
+            cols.sort((a, b) => a.name.localeCompare(b.name));
+            return cols;
+        }
+
+        function renderStaffHeader() {
+            const row = document.getElementById('staffPayrollHeaderRow');
+            if (!row) return;
+            const cols = getAllItemColumns();
+
+            row.innerHTML = `
+                <th>S/N</th>
+                <th>Staff No</th>
+                <th>Name</th>
+                <th>Paygroup</th>
+                <th>Basic Pay</th>
+                ${cols.map(c => `<th>${c.name}</th>`).join('')}
+                <th>Gross Pay</th>
+                <th>NHF</th>
+                <th>Pension</th>
+                <th>Tax</th>
+                <th>Net Pay</th>
+                <th>Status</th>
+                <th>Account</th>
+                <th>Actions</th>
+            `;
+        }
+
+        const defaultPayrollItemNames = [
+            'HOUSING ALLOWANCE', 'CHILD EDUCATION', 'TRANSPORT', 'ENTERTAINMENT',
+            'UTILITY', 'DOMESTIC', 'WARDROBE', 'BASIC CLEANER', 'BASIC INTERN',
+            'BASIC SECURITY', 'NHF', 'PENSION', 'TAX'
+        ];
+
+        function isManualDeduction(name) {
+            return ['nhf', 'pension', 'tax', 'paye'].includes(String(name || '').trim().toLowerCase());
+        }
+
+        function payrollItemAmount(item, basic) {
+            return !isManualDeduction(item.name) && item.amount_type === 'percentage'
+                ? basic * (parseFloat(item.percentage || 0) / 100)
+                : parseFloat(item.amount || 0);
+        }
+
+        function computePayrollFromLevel(level, items) {
+            const basic = parseFloat(level?.basic_salary || 0);
+            const byItem = {};
+            let allowances = 0;
+            let deductions = 0;
+
+            (items || []).forEach(it => {
+                const name = String(it.name || '').trim();
+                if (!name) return;
+
+                const amount = payrollItemAmount(it, basic);
+
+                const key = name.toLowerCase();
+                byItem[key] = (byItem[key] || 0) + amount;
+
+                if (!isManualDeduction(name) && it.type === 'allowance') allowances += amount;
+                else deductions += amount;
+            });
+
+            const grossPay = basic + allowances;
+            const tax = (byItem.tax || 0) + (byItem.paye || 0);
+            const nhisMonthly = Math.max(0, basic) * 0.05;
+            const netPay = grossPay - deductions - nhisMonthly;
+
+            return {
+                basic,
+                allowances,
+                deductions,
+                grossPay,
+                tax,
+                pensionMonthly: byItem.pension || 0,
+                nhfMonthly: byItem.nhf || 0,
+                nhisMonthly,
+                netPay,
+                byItem
+            };
+        }
+
+        async function loadStaff() {
+            if (!currentOrg) return;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('staff')
+                    .select('*')
+                    .eq('organization_id', currentOrg);
+
+                if (error) throw error;
+                staffList = (data || []);
+            } catch (error) {
+                console.error('Error loading staff:', error);
+                showErrorModal(error, 'Error loading staff');
+            }
+        }
+
+        function computePayrollForStaff(staff) {
+            const levelId = staff.payroll_level_id;
+            const level = staff.payroll_level || payrollLevels.find(l => String(l.id) === String(levelId));
+            const itemsDef = levelId ? (payrollLevelItemsByLevelId.get(Number(levelId)) || payrollLevelItemsByLevelId.get(levelId) || []) : [];
+
+            const computedFromLevel = computePayrollFromLevel(level || { basic_salary: staff.salary || 0 }, itemsDef);
+            const basic = computedFromLevel.basic;
+            const grossPay = computedFromLevel.grossPay;
+            const tax = computedFromLevel.tax;
+            const netPay = computedFromLevel.netPay;
+
+            const lineItems = (itemsDef || []).map(it => {
+                const amount = payrollItemAmount(it, basic);
+
+                return {
+                    name: it.name,
+                    type: isManualDeduction(it.name) ? 'deduction' : it.type,
+                    calculation: !isManualDeduction(it.name) && it.amount_type === 'percentage' ? `${parseFloat(it.percentage || 0)}% of basic` : 'Fixed',
+                    amount
+                };
+            });
+
+
+            return {
+                paygroup: level?.name || '—',
+                basic,
+                grossPay,
+                tax,
+                netPay,
+                byItem: computedFromLevel.byItem,
+                lineItems,
+                pensionMonthly: computedFromLevel.pensionMonthly,
+                nhfMonthly: computedFromLevel.nhfMonthly,
+                nhisMonthly: computedFromLevel.nhisMonthly,
+                deductionsTotal: (computedFromLevel.deductions + computedFromLevel.nhisMonthly),
+                allowancesTotal: computedFromLevel.allowances
+            };
+        }
+
+        async function loadPayrollData() {
+            if (!currentOrg) return;
+
+            try {
+                await loadPayrollLevels();
+                await loadStaff();
+                await refreshRunPayrollAvailability();
+
+                const staff = staffList || [];
+
+                let totalPayroll = 0;
+                let totalAllowances = 0;
+                let totalDeductions = 0;
+
+                staff.forEach(s => {
+                    const p = computePayrollForStaff(s);
+                    totalPayroll += p.netPay;
+                    totalAllowances += p.allowancesTotal;
+                    totalDeductions += p.deductionsTotal;
+                });
+
+                document.getElementById('totalPayroll').textContent = formatNGN(totalPayroll);
+                document.getElementById('totalAllowances').textContent = formatNGN(totalAllowances);
+                document.getElementById('totalDeductions').textContent = formatNGN(totalDeductions);
+                document.getElementById('staffCount').textContent = staff.length;
+
+                renderPayrollList(staff);
+
+            } catch (error) {
+                console.error('Error loading payroll data:', error);
+            }
+        }
+
+        async function refreshRunPayrollAvailability() {
+            const runBtn = document.getElementById('runPayrollBtn');
+            if (!runBtn || !currentOrg) return false;
+
+            const month = parseInt(document.getElementById('payrollMonth').value, 10);
+            const year = parseInt(document.getElementById('payrollYear').value, 10);
+
+            try {
+                const { count, error } = await supabaseClient
+                    .from('payslips')
+                    .select('staff_id', { count: 'exact', head: true })
+                    .eq('organization_id', currentOrg)
+                    .eq('year', year)
+                    .eq('month', month);
+
+                if (error) throw error;
+
+                const alreadyRun = Number(count || 0) > 0;
+                runBtn.disabled = alreadyRun;
+                runBtn.textContent = alreadyRun ? '✓ Payroll Already Run' : '⚡ Run Payroll';
+                return alreadyRun;
+            } catch (err) {
+                console.warn('Payroll run-state check failed:', err);
+                runBtn.disabled = false;
+                runBtn.textContent = '⚡ Run Payroll';
+                return false;
+            }
+        }
+
+        function renderPayrollList(staff) {
+            const tbody = document.getElementById('payrollList');
+            renderStaffHeader();
+            
+            if (staff.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="100" class="loading-message">No staff found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = staff.map(s => {
+                const p = computePayrollForStaff(s);
+                const parts = String(s.name || '').trim().split(/\s+/).filter(Boolean);
+                const surname = s.surname || (parts.length > 1 ? parts[parts.length - 1] : (parts[0] || ''));
+                const otherNames = s.other_names || (parts.length > 1 ? parts.slice(0, -1).join(' ') : '');
+                const fullName = [otherNames, surname].filter(Boolean).join(' ').trim() || s.name || '';
+                const staffNumber = s.staff_number || s.employee_id || '';
+
+                return `
+                    <tr>
+                        <td>${(staff.indexOf(s) + 1)}</td>
+                        <td>${staffNumber || '—'}</td>
+                        <td>${fullName || '—'}</td>
+                        <td>${p.paygroup}</td>
+                        <td>${formatNGN(p.basic)}</td>
+                        ${getAllItemColumns().map(col => `<td>${formatNGN(p.byItem[col.key] || 0)}</td>`).join('')}
+                        <td>${formatNGN(p.grossPay)}</td>
+                        <td>${formatNGN(p.nhfMonthly)}</td>
+                        <td>${formatNGN(p.pensionMonthly)}</td>
+                        <td>${formatNGN(p.tax)}</td>
+                        <td><strong>${formatNGN(p.netPay)}</strong></td>
+                        <td><span class="status ${s.status}">${s.status}</span></td>
+                        <td>${s.account_number || '—'}</td>
+                        <td>
+                            <button class="action-btn" onclick="editStaffPayroll('${s.id}')">✎</button>
+                            <button class="action-btn" onclick="viewPayslip('${s.id}')">📄</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function clearLevelItemsTable() {
+            const tbody = document.getElementById('levelItemsBody');
+            tbody.innerHTML = '<tr><td colspan="5" class="loading-message">No items yet</td></tr>';
+        }
+
+        function addLevelItemRow(item = {}) {
+            const tbody = document.getElementById('levelItemsBody');
+            if (!tbody) return;
+
+            if (tbody.querySelector('.loading-message')) tbody.innerHTML = '';
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" class="form-control level-item-name" list="payrollItemOptions" placeholder="Select or enter an item" value="${escapeHtml(item.name || '')}" style="width:100%;"></td>
+                <td>
+                    <select class="form-control level-item-type" style="width:100%;">
+                        <option value="allowance" ${item.type === 'allowance' ? 'selected' : ''}>Allowance</option>
+                        <option value="deduction" ${item.type === 'deduction' ? 'selected' : ''}>Deduction</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control level-item-amount-type" style="width:100%;">
+                        <option value="fixed" ${item.amount_type === 'fixed' ? 'selected' : ''}>Fixed</option>
+                        <option value="percentage" ${item.amount_type === 'percentage' ? 'selected' : ''}>%</option>
+                    </select>
+                </td>
+                <td style="display:flex; gap: 8px;">
+                    <input type="text" inputmode="decimal" class="form-control level-item-amount" placeholder="0.00" pattern="-?[0-9,]+([.][0-9]*)?" value="${escapeHtml(formatPayrollInput(item.amount ?? 0, true))}" style="width:140px;">
+                    <input type="number" class="form-control level-item-percentage" placeholder="%" min="0" max="100" step="any" value="${item.percentage ?? ''}" style="width:70px;">
+                </td>
+                <td><button type="button" class="action-btn" title="Remove">🗑</button></td>
+            `;
+
+            const nameInput = row.querySelector('.level-item-name');
+            const typeSelect = row.querySelector('.level-item-type');
+            const amountTypeSelect = row.querySelector('.level-item-amount-type');
+            const amountInput = row.querySelector('.level-item-amount');
+            const percentInput = row.querySelector('.level-item-percentage');
+
+            function syncInputs() {
+                const manual = isManualDeduction(nameInput.value);
+                if (manual) {
+                    typeSelect.value = 'deduction';
+                    amountTypeSelect.value = 'fixed';
+                }
+                typeSelect.disabled = manual;
+                amountTypeSelect.disabled = manual;
+                const t = amountTypeSelect.value;
+                if (t === 'percentage') {
+                    percentInput.disabled = false;
+                    amountInput.disabled = true;
+                    amountInput.value = '';
+                } else {
+                    amountInput.disabled = false;
+                    percentInput.disabled = true;
+                    percentInput.value = '';
+                }
+            }
+
+            nameInput.addEventListener('input', syncInputs);
+            amountTypeSelect.addEventListener('change', syncInputs);
+            syncInputs();
+
+            row.querySelector('button').addEventListener('click', () => {
+                row.remove();
+                if (!tbody.children.length) clearLevelItemsTable();
+                updateLevelTotals();
+            });
+
+            tbody.appendChild(row);
+            updateLevelTotals();
+        }
+
+        function showAddLevelModal() {
+            document.getElementById('levelModalTitle').textContent = 'Add Payroll Level';
+            document.getElementById('levelId').value = '';
+            document.getElementById('levelName').value = '';
+            document.getElementById('levelBasicSalary').value = '0.00';
+            clearLevelItemsTable();
+            defaultPayrollItemNames.forEach(name => addLevelItemRow({ name, type: isManualDeduction(name) ? 'deduction' : 'allowance', amount_type: 'fixed' }));
+            updateLevelTotals();
+            document.getElementById('levelModal').style.display = 'block';
+        }
+
+        async function editLevel(id) {
+            const level = payrollLevels.find(l => String(l.id) === String(id));
+            if (!level) return;
+
+            document.getElementById('levelModalTitle').textContent = 'Edit Payroll Level';
+            document.getElementById('levelId').value = level.id;
+            document.getElementById('levelName').value = level.name;
+            document.getElementById('levelBasicSalary').value = formatPayrollInput(level.basic_salary || 0, true);
+
+            const items = payrollLevelItemsByLevelId.get(level.id) || [];
+            clearLevelItemsTable();
+            items.forEach(it => addLevelItemRow(it));
+            const existingNames = new Set(items.map(item => String(item.name || '').trim().replace(/\s+/g, ' ').toUpperCase()));
+            if (existingNames.has('PAYE')) existingNames.add('TAX');
+            defaultPayrollItemNames.filter(name => !existingNames.has(name)).forEach(name => {
+                addLevelItemRow({ name, type: isManualDeduction(name) ? 'deduction' : 'allowance', amount_type: 'fixed' });
+            });
+            updateLevelTotals();
+
+            document.getElementById('levelModal').style.display = 'block';
+        }
+
+        function viewLevel(id) {
+            const level = payrollLevels.find(l => String(l.id) === String(id));
+            if (!level) {
+                showErrorModal(new Error('Payroll level was not found. Reload the page and try again.'), 'Payroll level not found');
+                return;
+            }
+
+            const items = payrollLevelItemsByLevelId.get(level.id) || payrollLevelItemsByLevelId.get(String(level.id)) || [];
+            const computed = computePayrollFromLevel(level, items);
+            const header = document.getElementById('levelViewHeaderRow');
+            const body = document.getElementById('levelViewBody');
+            const title = document.getElementById('viewLevelTitle');
+            const modal = document.getElementById('viewLevelModal');
+
+            if (!header || !body || !title || !modal) return;
+
+            title.textContent = `${level.name || 'Payroll Level'} Breakdown`;
+            header.innerHTML = `
+                <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Calculation</th>
+                    <th>Amount</th>
+                </tr>
+            `;
+
+            const itemRows = (items || []).map(item => {
+                const type = isManualDeduction(item.name) || item.type === 'deduction' ? 'Deduction' : 'Allowance';
+                const amount = payrollItemAmount(item, computed.basic);
+                const calculation = !isManualDeduction(item.name) && item.amount_type === 'percentage'
+                    ? `${parseFloat(item.percentage || 0)}% of basic`
+                    : 'Fixed';
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(item.name || '-')}</td>
+                        <td>${escapeHtml(type)}</td>
+                        <td>${escapeHtml(calculation)}</td>
+                        <td>${formatNGN(amount)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            body.innerHTML = `
+                <tr>
+                    <td><strong>Basic Salary</strong></td>
+                    <td>Earning</td>
+                    <td>Base pay</td>
+                    <td><strong>${formatNGN(computed.basic)}</strong></td>
+                </tr>
+                ${itemRows || '<tr><td colspan="4" class="loading-message">No allowance or deduction items added yet.</td></tr>'}
+                <tr>
+                    <td>NHIS</td>
+                    <td>Statutory Deduction</td>
+                    <td>5% annual basic / 12</td>
+                    <td>${formatNGN(computed.nhisMonthly)}</td>
+                </tr>
+                <tr>
+                    <td><strong>Gross Pay</strong></td>
+                    <td>Total</td>
+                    <td>Basic + allowances</td>
+                    <td><strong>${formatNGN(computed.grossPay)}</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Net Pay</strong></td>
+                    <td>Total</td>
+                    <td>Gross - deductions</td>
+                    <td><strong>${formatNGN(computed.netPay)}</strong></td>
+                </tr>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        async function deleteLevel(id) {
+            const confirmed = await AppDialog.confirm('Delete this payroll level?', {
+                title: 'Delete Payroll Level',
+                okText: 'Delete',
+                tone: 'danger'
+            });
+            if (!confirmed) return;
+            try {
+                const { error } = await supabaseClient.from('payroll_levels').delete().eq('id', id);
+                if (error) throw error;
+                await loadPayrollLevels();
+                await loadPayrollData();
+            } catch (err) {
+                showErrorModal(err, 'Error deleting level');
+            }
+        }
+
+        async function editStaffPayroll(staffId) {
+            const staff = staffList.find(s => s.id === staffId);
+            if (!staff) return;
+
+            document.getElementById('editStaffId').value = staff.id;
+            document.getElementById('editStaffName').textContent = staff.name;
+
+            populateLevelSelects();
+
+            const select = document.getElementById('editPayrollLevel');
+            const basicEl = document.getElementById('editLevelBasicPay');
+            select.value = staff.payroll_level_id ? String(staff.payroll_level_id) : '';
+            document.getElementById('editAccountNumber').value = staff.account_number || '';
+
+            function updateBasic() {
+                const level = payrollLevels.find(l => String(l.id) === String(select.value));
+                basicEl.value = level ? formatNGN(level.basic_salary || 0) : '';
+            }
+
+            select.onchange = updateBasic;
+            updateBasic();
+
+            document.getElementById('editPayrollModal').style.display = 'block';
+        }
+
+        async function viewPayslip(staffId) {
+            const month = parseInt(document.getElementById('payrollMonth').value);
+            const year = parseInt(document.getElementById('payrollYear').value);
+
+            const staff = staffList.find(s => s.id === staffId);
+            if (!staff) return;
+
+            document.getElementById('payslipDetails').innerHTML = '<div class="loading-message">Loading...</div>';
+            document.getElementById('viewPayslipModal').style.display = 'block';
+
+            try {
+                const { data: slip, error } = await supabaseClient
+                    .from('payslips')
+                    .select('*')
+                    .eq('staff_id', staffId)
+                    .eq('year', year)
+                    .eq('month', month)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (!slip) {
+                    document.getElementById('payslipDetails').innerHTML = '<div class="loading-message">No payslip found. Click "Run Payroll" first.</div>';
+                    return;
+                }
+
+                const items = Array.isArray(slip.line_items) ? slip.line_items : [];
+
+                document.getElementById('hrPdfPeriod').textContent = `${month}/${year}`;
+                document.getElementById('hrPdfCompany').textContent = currentOrgName || 'Company';
+                document.getElementById('hrPdfName').textContent = staff.name;
+                document.getElementById('hrPdfEmployeeId').textContent = staff.employee_id || staff.staff_number || 'N/A';
+                document.getElementById('hrPdfAccountNumber').textContent = staff.account_number || 'N/A';
+                document.getElementById('hrPdfBasic').textContent = formatNGN(slip.basic_salary);
+                document.getElementById('hrPdfAllow').textContent = formatNGN(slip.allowances_total);
+                document.getElementById('hrPdfDeduct').textContent = formatNGN(slip.deductions_total);
+                document.getElementById('hrPdfNet').textContent = formatNGN(slip.net_pay);
+                document.getElementById('hrPdfItems').innerHTML = items.map(i => `
+                    <tr>
+                        <td style="padding: 6px; border-bottom:1px solid #f0f0f0; font-size:10px; word-break:break-word;"><strong>${escapeHtml(i.name || '-')}</strong></td>
+                        <td style="padding: 6px; border-bottom:1px solid #f0f0f0; font-size:10px; word-break:break-word;">${escapeHtml(i.type || '-')}</td>
+                        <td style="padding: 6px; border-bottom:1px solid #f0f0f0; text-align:right; font-size:10px; white-space:nowrap;">${formatNGN(i.amount)}</td>
+                    </tr>
+                `).join('');
+
+                const payslipDetails = document.getElementById('payslipDetails');
+                if (payslipDetails) {
+                    payslipDetails.innerHTML = '';
+                    payslipDetails.style.border = '1px solid #e2e8f0';
+                    payslipDetails.style.borderRadius = '12px';
+                    payslipDetails.style.background = '#fff';
+                    payslipDetails.style.overflow = 'auto';
+                    payslipDetails.style.maxHeight = '70vh';
+                    payslipDetails.style.padding = '10px';
+
+                    const src = document.querySelector('#hrPayslipPdf > div');
+                    if (src) {
+                        const clone = src.cloneNode(true);
+                        clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                        clone.classList.add('payslip-preview');
+                        clone.style.width = '100%';
+                        clone.style.maxWidth = '100%';
+                        clone.style.minWidth = '0';
+                        clone.style.zoom = '1';
+                        clone.style.margin = '0 auto';
+                        payslipDetails.appendChild(clone);
+                    }
+                }
+
+                document.getElementById('downloadPayslipBtn').onclick = async () => {
+                    if (typeof html2pdf !== 'function') {
+                        showErrorModal(new Error('PDF library failed to load.'), 'PDF generation failed');
+                        return;
+                    }
+                    const src = document.querySelector('#hrPayslipPdf > div');
+                    if (!src) return;
+
+                    const clone = src.cloneNode(true);
+                    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                    clone.style.position = 'relative';
+                    clone.style.display = 'block';
+                    clone.style.width = '1040px';
+                    clone.style.maxWidth = '1040px';
+                    clone.style.margin = '0';
+                    clone.style.background = '#ffffff';
+                    clone.style.pointerEvents = 'none';
+
+                    const host = document.createElement('div');
+                    host.id = 'hrPayslipPdfHost';
+                    host.style.position = 'fixed';
+                    host.style.left = '0';
+                    host.style.top = '0';
+                    host.style.zIndex = '10000';
+                    host.style.width = '1100px';
+                    host.style.minHeight = '100vh';
+                    host.style.background = '#ffffff';
+                    host.style.overflow = 'visible';
+                    host.style.padding = '16px';
+                    host.style.pointerEvents = 'none';
+                    host.appendChild(clone);
+                    document.body.appendChild(host);
+
+                    try {
+                        const filename = `Payslip-${staff.name}-${month}-${year}.pdf`;
+                        await new Promise(requestAnimationFrame);
+                        await new Promise(requestAnimationFrame);
+                        const worker = html2pdf().set({
+                            margin: 6,
+                            filename,
+                            image: { type: 'jpeg', quality: 0.98 },
+                            html2canvas: {
+                                scale: 1.4,
+                                useCORS: true,
+                                backgroundColor: '#ffffff',
+                                scrollX: 0,
+                                scrollY: 0,
+                                windowWidth: 1100,
+                                windowHeight: Math.max(800, clone.scrollHeight + 80),
+                                logging: false
+                            },
+                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                        }).from(clone);
+
+                        if (typeof window.showSaveFilePicker === 'function') {
+                            const blob = await worker.outputPdf('blob');
+                            const handle = await window.showSaveFilePicker({
+                                suggestedName: filename,
+                                types: [{ description: 'PDF Document', accept: { 'application/pdf': ['.pdf'] } }]
+                            });
+                            const writable = await handle.createWritable();
+                            await writable.write(blob);
+                            await writable.close();
+                        } else {
+                            await worker.save();
+                        }
+                    } catch (pdfErr) {
+                        if (pdfErr && pdfErr.name === 'AbortError') return;
+                        console.error('PDF generation error:', pdfErr);
+                        showErrorModal(pdfErr, 'PDF generation failed');
+                    } finally {
+                        try { host.remove(); } catch {}
+                    }
+                };
+
+            } catch (err) {
+                console.error('View payslip error:', err);
+                document.getElementById('payslipDetails').innerHTML = '<div class="error-message">Error loading payslip.</div>';
+            }
+        }
+
+        async function runPayroll() {
+            if (!currentOrg) return;
+            const month = parseInt(document.getElementById('payrollMonth').value);
+            const year = parseInt(document.getElementById('payrollYear').value);
+
+            const alreadyRun = await refreshRunPayrollAvailability();
+            if (alreadyRun) {
+                showPageAlert('info', `Payroll for ${month}/${year} has already been run.`, { autoHideMs: 4500 });
+                return;
+            }
+
+            const confirmed = await AppDialog.confirm(`Run payroll for ${month}/${year}?`, {
+                title: 'Run Payroll',
+                okText: 'Run Payroll',
+                tone: 'primary'
+            });
+            if (!confirmed) return;
+
+            try {
+                setPageLoading(true, 'Generating payslips...');
+                await loadPayrollLevels();
+                await loadStaff();
+
+                const rows = (staffList || []).map(s => {
+                    const p = computePayrollForStaff(s);
+                    return {
+                        organization_id: currentOrg,
+                        staff_id: s.id,
+                        year,
+                        month,
+                        basic_salary: p.basic,
+                        allowances_total: p.allowancesTotal,
+                        deductions_total: p.deductionsTotal,
+                        net_pay: p.netPay,
+                        line_items: p.lineItems,
+                        generated_at: new Date().toISOString()
+                    };
+                });
+
+                const { error: upsertError } = await supabaseClient
+                    .from('payslips')
+                    .upsert(rows, { onConflict: 'staff_id,year,month' });
+
+                if (upsertError) throw upsertError;
+
+                showPageAlert('success', 'Payroll completed. Payslips generated.', { autoHideMs: 5000 });
+                await loadPayrollData();
+                await refreshRunPayrollAvailability();
+
+            } catch (err) {
+                console.error('Run payroll error:', err);
+                showErrorModal(err, 'Error running payroll');
+            } finally {
+                setPageLoading(false);
+            }
+        }
+
+        async function saveBlobWithPicker(blob, filename) {
+            if (typeof window.showSaveFilePicker === 'function') {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: filename,
+                    types: [{ description: 'Excel Workbook', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }]
+                });
+                const writable = await handle.createWritable();
+                await writable.write(blob);
+                await writable.close();
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        async function exportPayroll() {
+            try {
+                setPageLoading(true, 'Preparing Excel export...');
+                await loadPayrollLevels();
+                await loadStaff();
+
+                const month = parseInt(document.getElementById('payrollMonth').value, 10);
+                const year = parseInt(document.getElementById('payrollYear').value, 10);
+                const cols = getAllItemColumns();
+                const headers = [
+                    'S/N', 'Staff Number', 'Staff Name', 'Paygroup', 'Basic Pay',
+                    ...cols.map(c => c.name),
+                    'Gross Pay', 'NHF', 'Pension', 'Tax', 'Net Pay', 'Account Number'
+                ];
+
+                const staff = staffList || [];
+                const rows = staff.map((s, index) => {
+                    const p = computePayrollForStaff(s);
+                    const parts = String(s.name || '').trim().split(/\s+/).filter(Boolean);
+                    const surname = s.surname || (parts.length > 1 ? parts[parts.length - 1] : (parts[0] || ''));
+                    const otherNames = s.other_names || (parts.length > 1 ? parts.slice(0, -1).join(' ') : '');
+                    const fullName = [otherNames, surname].filter(Boolean).join(' ').trim() || s.name || '';
+                    const staffNumber = s.staff_number || s.employee_id || '';
+                    return [
+                        index + 1,
+                        staffNumber,
+                        fullName,
+                        p.paygroup,
+                        Number(p.basic || 0),
+                        ...cols.map(col => Number(p.byItem[col.key] || 0)),
+                        Number(p.grossPay || 0),
+                        Number(p.nhfMonthly || 0),
+                        Number(p.pensionMonthly || 0),
+                        Number(p.tax || 0),
+                        Number(p.netPay || 0),
+                        s.account_number || ''
+                    ];
+                });
+
+                const filename = `Payroll-${year}-${String(month).padStart(2, '0')}.xlsx`;
+
+                if (window.XLSX && rows.length) {
+                    const aoa = [
+                        [`${currentOrgName || 'Company'} Payroll Report`],
+                        [`Period: ${month}/${year}  Generated: ${new Date().toLocaleString()}  Staff: ${rows.length}`],
+                        [],
+                        headers,
+                        ...rows
+                    ];
+                    const sheet = XLSX.utils.aoa_to_sheet(aoa);
+                    const lastColumn = headers.length - 1;
+                    const lastRow = aoa.length - 1;
+                    const moneyStartColumn = 4;
+                    const moneyEndColumn = headers.length - 2;
+                    const thinBorder = {
+                        top: { style: 'thin', color: { rgb: 'D7E3DA' } },
+                        bottom: { style: 'thin', color: { rgb: 'D7E3DA' } },
+                        left: { style: 'thin', color: { rgb: 'D7E3DA' } },
+                        right: { style: 'thin', color: { rgb: 'D7E3DA' } }
+                    };
+
+                    sheet['!merges'] = [
+                        { s: { r: 0, c: 0 }, e: { r: 0, c: lastColumn } },
+                        { s: { r: 1, c: 0 }, e: { r: 1, c: lastColumn } }
+                    ];
+                    sheet['!cols'] = headers.map((header, index) => {
+                        if (index === 0) return { wch: 7 };
+                        if (index === 1) return { wch: 16 };
+                        if (index === 2) return { wch: 28 };
+                        if (index === 3) return { wch: 20 };
+                        if (index === headers.length - 1) return { wch: 19 };
+                        return { wch: Math.max(14, Math.min(20, String(header).length + 4)) };
+                    });
+                    sheet['!rows'] = [{ hpt: 30 }, { hpt: 21 }, { hpt: 8 }, { hpt: 32 }];
+                    sheet['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 3, c: 0 }, { r: lastRow, c: lastColumn }) };
+                    sheet['!freeze'] = { xSplit: 0, ySplit: 4, topLeftCell: 'A5', activePane: 'bottomLeft', state: 'frozen' };
+                    sheet['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
+                    sheet['!margins'] = { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+
+                    sheet.A1.s = {
+                        font: { name: 'Aptos Display', sz: 18, bold: true, color: { rgb: 'FFFFFF' } },
+                        fill: { fgColor: { rgb: '166534' } },
+                        alignment: { horizontal: 'left', vertical: 'center' }
+                    };
+                    sheet.A2.s = {
+                        font: { name: 'Aptos', sz: 11, color: { rgb: '315C3C' } },
+                        fill: { fgColor: { rgb: 'EAF5ED' } },
+                        alignment: { horizontal: 'left', vertical: 'center' }
+                    };
+
+                    for (let col = 0; col <= lastColumn; col += 1) {
+                        const headerCell = sheet[XLSX.utils.encode_cell({ r: 3, c: col })];
+                        if (headerCell) {
+                            headerCell.s = {
+                                font: { name: 'Aptos', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+                                fill: { fgColor: { rgb: '238636' } },
+                                alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                                border: thinBorder
+                            };
+                        }
+                    }
+
+                    for (let row = 4; row <= lastRow; row += 1) {
+                        sheet['!rows'][row] = { hpt: 21 };
+                        for (let col = 0; col <= lastColumn; col += 1) {
+                            const cell = sheet[XLSX.utils.encode_cell({ r: row, c: col })];
+                            if (!cell) continue;
+                            const isMoney = col >= moneyStartColumn && col <= moneyEndColumn;
+                            cell.s = {
+                                font: { name: 'Aptos', sz: 10, color: { rgb: '1F2937' } },
+                                fill: { fgColor: { rgb: row % 2 === 0 ? 'F7FBF8' : 'FFFFFF' } },
+                                alignment: {
+                                    horizontal: isMoney ? 'right' : (col === 0 ? 'center' : 'left'),
+                                    vertical: 'center'
+                                },
+                                border: thinBorder,
+                                numFmt: isMoney ? '₦#,##0.00;[Red]-₦#,##0.00' : (col === lastColumn ? '@' : 'General')
+                            };
+                        }
+                    }
+
+                    sheet['!printHeader'] = '1:4';
+                    const workbook = XLSX.utils.book_new();
+                    workbook.Props = {
+                        Title: `${currentOrgName || 'Company'} Payroll Report`,
+                        Subject: `${month}/${year} payroll`,
+                        Author: 'HR HIVE',
+                        Company: currentOrgName || 'HR HIVE',
+                        CreatedDate: new Date()
+                    };
+                    XLSX.utils.book_append_sheet(workbook, sheet, 'Payroll');
+                    const wbArray = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+                    const blob = new Blob([wbArray], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    await saveBlobWithPicker(blob, filename);
+                    showPageAlert('success', 'Payroll exported successfully.', { autoHideMs: 3500 });
+                } else {
+                    alert('No data to export or XLSX library unavailable.');
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    showPageAlert('info', 'Export cancelled.', { autoHideMs: 2500 });
+                    return;
+                }
+                console.error('Export payroll error:', err);
+                showErrorModal(err, 'Error exporting payroll');
+            } finally {
+                setPageLoading(false);
+            }
+        }
+
+        function calculateAll() {
+            showPageAlert('info', 'Calculating all payroll...', { autoHideMs: 2500 });
+            loadPayrollData();
+        }
+
+        function renderPayrollTabs() {
+            document.querySelectorAll('[data-payroll-tab]').forEach(button => {
+                const isActive = button.dataset.payrollTab === activePayrollTab;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            document.querySelectorAll('[data-payroll-panel]').forEach(panel => {
+                panel.classList.toggle('active', panel.dataset.payrollPanel === activePayrollTab);
+            });
+
+            const pagination = document.querySelector('.payroll-pagination');
+            if (pagination) pagination.style.display = activePayrollTab === 'staff' ? '' : 'none';
+        }
+
+        function parsePayrollAmount(value) {
+            return Number(String(value ?? '').replace(/,/g, '').trim()) || 0;
+        }
+
+        function formatPayrollInput(value, fixedDecimals = false) {
+            const raw = String(value ?? '').replace(/,/g, '');
+            if (!/^-?\d*(\.\d*)?$/.test(raw)) return raw;
+            if (fixedDecimals) {
+                const number = Number(raw);
+                if (!Number.isFinite(number)) return raw;
+                return number.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            const [whole, fraction] = raw.split('.');
+            return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction === undefined ? '' : '.' + fraction);
+        }
+
+        function formatPayrollAmountField(event) {
+            const input = event.target;
+            if (!input.matches('#levelBasicSalary, .level-item-amount')) return;
+            const position = input.selectionStart ?? input.value.length;
+            const beforeCursor = input.value.slice(0, position).replace(/,/g, '').length;
+            input.value = formatPayrollInput(input.value);
+            let cursor = 0;
+            let count = 0;
+            while (cursor < input.value.length && count < beforeCursor) {
+                if (input.value[cursor] !== ',') count++;
+                cursor++;
+            }
+            input.setSelectionRange(cursor, cursor);
+        }
+
+        function readLevelFormItems() {
+            const rows = Array.from(document.querySelectorAll('#levelItemsBody tr'))
+                .filter(tr => !tr.querySelector('.loading-message'));
+
+            return rows.map((tr, idx) => {
+                const itemName = tr.querySelector('.level-item-name')?.value?.trim();
+                const type = tr.querySelector('.level-item-type')?.value;
+                const amountType = tr.querySelector('.level-item-amount-type')?.value;
+                const amount = tr.querySelector('.level-item-amount')?.value;
+                const percentage = tr.querySelector('.level-item-percentage')?.value;
+
+                return {
+                    name: itemName,
+                    type,
+                    amount_type: amountType,
+                    amount: amountType === 'fixed' ? parsePayrollAmount(amount) : null,
+                    percentage: amountType === 'percentage' ? (percentage ? parseFloat(percentage) : 0) : null,
+                    sort_order: idx
+                };
+            }).filter(i => i.name);
+        }
+
+        function updateLevelTotals() {
+            const totals = computePayrollFromLevel({ basic_salary: parsePayrollAmount(document.getElementById('levelBasicSalary').value) }, readLevelFormItems());
+            document.getElementById('levelGrossPay').textContent = formatNGN(totals.grossPay);
+            document.getElementById('levelDeductions').textContent = formatNGN(totals.deductions + totals.nhisMonthly);
+            document.getElementById('levelNetPay').textContent = formatNGN(totals.netPay);
+        }
+
+        document.getElementById('payrollItemOptions').innerHTML = defaultPayrollItemNames.map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
+        document.getElementById('levelForm').addEventListener('input', formatPayrollAmountField);
+        document.getElementById('levelForm').addEventListener('focusout', event => {
+            if (!event.target.matches('#levelBasicSalary, .level-item-amount') || event.target.disabled) return;
+            event.target.value = formatPayrollInput(event.target.value, true);
+            updateLevelTotals();
+        });
+        document.getElementById('levelForm').addEventListener('input', updateLevelTotals);
+        document.getElementById('levelForm').addEventListener('change', updateLevelTotals);
+
+        document.getElementById('addLevelItemBtn')?.addEventListener('click', () => addLevelItemRow());
+
+        document.getElementById('levelForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentOrg) return;
+            const saveButton = document.getElementById('saveLevelBtn');
+            if (saveButton.disabled) return;
+
+            const id = document.getElementById('levelId').value;
+            const name = document.getElementById('levelName').value.trim();
+            const basicSalary = parsePayrollAmount(document.getElementById('levelBasicSalary').value);
+
+            const items = readLevelFormItems();
+
+            saveButton.disabled = true;
+            saveButton.setAttribute('aria-busy', 'true');
+            saveButton.innerHTML = '<span class="save-level-spinner" aria-hidden="true"></span> Saving...';
+            try {
+                let levelId = id ? payrollLevels.find(level => String(level.id) === id)?.id : null;
+                if (id && levelId == null) throw new Error('The selected payroll level no longer exists. Reload and try again.');
+                if (levelId) {
+                    const { error } = await supabaseClient
+                        .from('payroll_levels')
+                        .update({ name, basic_salary: basicSalary, updated_at: new Date().toISOString() })
+                        .eq('id', levelId);
+                    if (error) throw error;
+                } else {
+                    const { data: created, error } = await supabaseClient
+                        .from('payroll_levels')
+                        .insert([{ organization_id: currentOrg, name, basic_salary: basicSalary, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }])
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    levelId = created.id;
+                }
+
+                const { error: deleteItemsError } = await supabaseClient.from('payroll_level_items').delete().eq('payroll_level_id', levelId);
+                if (deleteItemsError) throw deleteItemsError;
+                if (items.length) {
+                    const { error: itemsError } = await supabaseClient
+                        .from('payroll_level_items')
+                        .insert(items.map(i => ({ ...i, payroll_level_id: levelId, created_at: new Date().toISOString() })));
+                    if (itemsError) throw itemsError;
+                }
+
+                showPageAlert('success', 'Payroll level saved successfully', { autoHideMs: 3500 });
+                document.getElementById('levelModal').style.display = 'none';
+                await loadPayrollLevels();
+                await loadPayrollData();
+
+            } catch (err) {
+                console.error('Save payroll level error:', err);
+                showErrorModal(err, 'Error saving payroll level');
+            } finally {
+                saveButton.disabled = false;
+                saveButton.removeAttribute('aria-busy');
+                saveButton.textContent = 'Save Level';
+            }
+        });
+
+        document.getElementById('editPayrollForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const saveButton = document.getElementById('saveStaffLevelBtn');
+            if (saveButton.disabled) return;
+
+            const staffId = document.getElementById('editStaffId').value;
+            const levelId = document.getElementById('editPayrollLevel').value;
+            const accountNumber = document.getElementById('editAccountNumber').value.trim();
+            if (!levelId) {
+                showErrorModal(new Error('Please select a payroll level'), 'Missing payroll level');
+                return;
+            }
+
+            const level = payrollLevels.find(l => String(l.id) === String(levelId));
+            if (!level) {
+                showErrorModal(new Error('Invalid payroll level selected'), 'Invalid payroll level');
+                return;
+            }
+
+            try {
+                saveButton.disabled = true;
+                saveButton.setAttribute('aria-busy', 'true');
+                saveButton.innerHTML = '<span class="save-level-spinner" aria-hidden="true"></span> Saving...';
+                let updateResult = await supabaseClient
+                    .from('staff')
+                    .update({
+                        payroll_level_id: level.id,
+                        salary: parseFloat(level.basic_salary || 0),
+                        account_number: accountNumber || null
+                    })
+                    .eq('id', staffId);
+
+                if (updateResult.error && /account_number/i.test(updateResult.error.message || '')) {
+                    updateResult = await supabaseClient
+                        .from('staff')
+                        .update({
+                            payroll_level_id: level.id,
+                            salary: parseFloat(level.basic_salary || 0)
+                        })
+                        .eq('id', staffId);
+                }
+
+                if (updateResult.error) throw updateResult.error;
+
+                showPageAlert('success', 'Staff paygroup updated successfully', { autoHideMs: 3500 });
+                document.getElementById('editPayrollModal').style.display = 'none';
+                await loadStaff();
+                await loadPayrollData();
+            } catch (err) {
+                console.error('Update staff level error:', err);
+                showErrorModal(err, 'Error updating staff paygroup');
+            } finally {
+                saveButton.disabled = false;
+                saveButton.removeAttribute('aria-busy');
+                saveButton.textContent = 'Save Level';
+            }
+        });
+
+        document.getElementById('payrollMonth').addEventListener('change', loadPayrollData);
+        document.getElementById('payrollYear').addEventListener('change', loadPayrollData);
+
+        document.getElementById('prevPage').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                loadPayrollData();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', () => {
+            if (currentPage * itemsPerPage < totalCount) {
+                currentPage++;
+                loadPayrollData();
+            }
+        });
+
+        function setupEventListeners() {
+            document.querySelectorAll('[data-payroll-tab]').forEach(button => {
+                button.addEventListener('click', () => {
+                    activePayrollTab = button.dataset.payrollTab || 'staff';
+                    renderPayrollTabs();
+                });
+            });
+
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.stopPropagation();
+                }
+            });
+
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+</body>
+</html>

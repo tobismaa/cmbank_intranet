@@ -1,0 +1,62 @@
+.review-card { overflow: hidden; }
+/* Keep rejection reasons aligned with their own column. */
+.review-card .mandate-list { overflow-x: auto; }
+.review-card .simple-return-head,
+.review-card .simple-return-row {
+  box-sizing: border-box;
+  min-width: 1000px;
+  grid-template-columns: minmax(140px, 1.1fr) minmax(110px, 1fr) minmax(100px, .9fr) 90px minmax(110px, 1fr) 160px 118px !important;
+  gap: 12px;
+}
+.review-card .simple-return-row > small::before { content: none; }
+.review-card .simple-return-row [data-rejection-reason] { justify-self: start; white-space: nowrap; }
+.review-card .table-label,
+.review-card .simple-return-head {
+  min-height: 40px;
+  padding: 11px 16px;
+  background: #eaf3e9;
+  color: #28563a;
+  border: 0;
+  border-bottom: 1px solid #cadfc9;
+  border-radius: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.review-card .mandate-row,
+.review-card .simple-return-row {
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 1px solid #e9eee7;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.review-card .mandate-row:nth-of-type(even),
+.review-card .simple-return-row:nth-of-type(even) { background: #f9fbf8; }
+.review-card .mandate-row:hover,
+.review-card .simple-return-row:hover { background: #f0f6ed; box-shadow: none; }
+.review-card .mandate-row > strong,
+.review-card .simple-return-row > strong { font-size: 12px; color: #193f2b; }
+.review-card .mandate-row > small,
+.review-card .simple-return-row > small { margin: 0; font-size: 11px; color: #63756a; }
+.review-card .review-button {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #cbdfc5;
+  border-radius: 5px;
+  background: #edf6ec;
+  color: #28643d;
+  font: 600 10px 'DM Sans', sans-serif;
+}
+.review-card .review-button:hover { background: #dfeeda; border-color: #a8caa4; }
+.review-card .review-button:focus-visible { outline: 2px solid #39834d; outline-offset: 2px; }
+.review-card .status { font-size: 9px; padding: 4px 7px; justify-self: start; }
+.review-card [hidden] { display: none !important; }
+
+.review-documents{display:grid;gap:7px!important}.review-documents .mandate-document-button{justify-self:start}.review-documents small{color:#6e8073;font-size:11px}
+
+.preview-navigation{display:flex;align-items:center;gap:7px}.preview-navigation button{padding:7px 10px;border:1px solid #d6e5d1;border-radius:7px;background:#fff;color:#21683b;font:600 11px DM Sans,sans-serif;cursor:pointer}.preview-navigation button:disabled{opacity:.45;cursor:not-allowed}.preview-navigation .close-modal{font-size:20px;line-height:1}

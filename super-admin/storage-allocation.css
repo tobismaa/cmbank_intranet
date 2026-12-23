@@ -1,0 +1,6 @@
+.storage-note{font-size:12px;color:#63765f;margin:0 0 12px}
+#storageRows,#limitRows label{display:grid;grid-template-columns:1fr 110px 28px;align-items:center;gap:8px;margin:10px 0;font-weight:600}
+#storageRows,#limitRows label small{grid-column:1/-1;font-weight:400;color:#63765f;margin-top:-4px}
+#storageRows,#limitRows em{font-style:normal;color:#63765f;font-size:12px}
+#storageRows,#limitRows input{padding:8px;border:1px solid #d3e1ce;border-radius:8px;font:inherit}
+#storageSummary{font-size:12px;font-weight:600}

@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HR HIVE</title>
+    <link rel="stylesheet" href="admin-style.css?v=20260908e">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/legacy-super-admin-redirect.js?v=20260923-platform-admin"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="admin-sidebar.js?v=20260921-logo"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <style>
+        :root {
+            --dash-bg: #f4fbf7;
+            --panel: rgba(255, 255, 255, 0.94);
+            --panel-border: rgba(25, 95, 62, 0.10);
+            --text: #163828;
+            --muted: #6b8f7d;
+            --accent: #1f9d55;
+            --accent-strong: #147a43;
+            --accent-soft: #e9f8ef;
+            --shadow: 0 18px 45px rgba(23, 62, 41, 0.10);
+            --line: rgba(25, 95, 62, 0.08);
+        }
+
+        body.admin-dashboard-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff;
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body.admin-dashboard-reference .dashboard-container.modern {
+            display: grid;
+            grid-template-columns: 232px minmax(0, 1fr);
+            min-height: 100vh;
+            gap: 16px;
+            padding: 18px;
+        }
+
+        body.admin-dashboard-reference .dashboard-container.modern .sidebar {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            width: 232px !important;
+            min-height: calc(100vh - 36px) !important;
+            height: auto !important;
+        }
+
+        body.admin-dashboard-reference .main-content {
+            margin-left: 0 !important;
+            width: auto !important;
+            min-width: 0;
+            min-height: calc(100vh - 36px) !important;
+            max-height: calc(100vh - 36px);
+            overflow-y: auto;
+            background: rgba(255,255,255,0.56);
+            border: 1px solid rgba(255,255,255,0.75);
+            border-radius: 32px;
+            padding: 18px !important;
+            box-shadow: 0 20px 60px rgba(37, 62, 41, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        body.admin-dashboard-reference.admin-ref-sidebar-shell .dashboard-container.modern {
+            grid-template-columns: 232px minmax(0, 1fr) !important;
+            gap: 16px !important;
+            padding: 18px !important;
+        }
+
+        body.admin-dashboard-reference.admin-ref-sidebar-shell .dashboard-container.modern .sidebar {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            width: 232px !important;
+            height: auto !important;
+            min-height: calc(100vh - 36px) !important;
+        }
+
+        body.admin-dashboard-reference.admin-ref-sidebar-shell .dashboard-container.modern .main-content {
+            margin-left: 0 !important;
+            width: auto !important;
+            min-width: 0 !important;
+            min-height: calc(100vh - 36px) !important;
+            max-height: calc(100vh - 36px) !important;
+            overflow-y: auto !important;
+        }
+
+        .admin-topbar {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .admin-menu-btn,
+        .admin-icon-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            border: 1px solid var(--panel-border);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+        }
+
+        .admin-searchbar {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 18px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .admin-searchbar input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-size: 0.98rem;
+            color: var(--text);
+            outline: none;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-toolbar-stack {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-chip {
+            height: 48px;
+            padding: 0 16px;
+            border-radius: 16px;
+            border: 1px solid var(--panel-border);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .admin-profile-chip {
+            min-width: 220px;
+            padding: 10px 12px;
+            border-radius: 18px;
+            border: 1px solid var(--panel-border);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #2ecf7a, #1f9d55);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .admin-profile-chip strong {
+            display: block;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .admin-profile-chip span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-top: 2px;
+        }
+
+        .hero-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) auto auto;
+            gap: 16px;
+            align-items: start;
+            padding: 22px;
+            border-radius: 24px;
+            margin-bottom: 18px;
+            background:
+                radial-gradient(560px 220px at 100% 0%, rgba(31, 157, 85, 0.14), transparent 52%),
+                linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(245,252,248,0.96) 100%);
+            border: 1px solid var(--line);
+            box-shadow: 0 16px 34px rgba(23, 62, 41, 0.08);
+        }
+
+        .hero-copy h1 {
+            margin: 0 0 8px;
+            font-size: 2.1rem;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            color: var(--text);
+        }
+
+        .hero-copy p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .hero-date {
+            text-align: right;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .hero-actions .btn {
+            height: 48px;
+            border-radius: 16px;
+            padding: 0 18px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 14px 28px rgba(31, 157, 85, 0.24);
+        }
+
+        .stats-grid-admin {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card-admin,
+        .section-card-admin {
+            background: rgba(255,255,255,0.94);
+            border: 1px solid rgba(25, 95, 62, 0.10);
+            border-radius: 20px;
+            box-shadow: 0 14px 30px rgba(36, 64, 41, 0.08);
+        }
+
+        .stat-card-admin {
+            padding: 18px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .stat-card-top {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            color: var(--accent-strong);
+            background: var(--accent-soft);
+        }
+
+        .stat-card-admin h3 {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .stat-card-admin .value {
+            color: var(--text);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .stat-card-admin .meta {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .chart-grid-admin {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .section-card-admin {
+            padding: 18px;
+        }
+
+        .section-head-admin {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-head-admin h2 {
+            margin: 0;
+            color: var(--text);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .section-head-admin span,
+        .section-head-admin a {
+            color: var(--muted);
+            font-size: 0.82rem;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .chart-shell {
+            min-height: 260px;
+            position: relative;
+        }
+
+        .donut-grid {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 16px;
+            align-items: center;
+        }
+
+        .legend-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .legend-row .name {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .funnel-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .funnel-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .funnel-bar {
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(31,157,85,0.95), rgba(112,214,157,0.75));
+        }
+
+        .funnel-label,
+        .funnel-value {
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+
+        .bottom-grid-admin {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .simple-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .simple-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: start;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf3ef;
+        }
+
+        .simple-item:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .simple-title {
+            color: var(--text);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .simple-subtitle {
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+
+        .simple-aside {
+            color: var(--muted);
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .signup-request-item {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid rgba(31, 157, 85, 0.12);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffffff, #f7fff9);
+        }
+
+        .signup-request-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .signup-request-actions button {
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .signup-request-actions button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(20, 83, 45, 0.14);
+        }
+
+        .signup-request-actions button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .signup-approve {
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            color: #ffffff;
+        }
+
+        .signup-reject {
+            background: #fff1f2;
+            color: #be123c;
+        }
+
+        .signup-org-label {
+            display: block;
+            margin-top: 10px;
+            color: #14532d;
+            font-size: 0.74rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .signup-org-select {
+            width: 100%;
+            margin-top: 5px;
+            border: 1px solid rgba(31, 157, 85, 0.22);
+            border-radius: 10px;
+            padding: 9px 10px;
+            color: var(--text);
+            background: #ffffff;
+            font: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .signup-org-select:focus {
+            outline: 3px solid rgba(31, 157, 85, 0.14);
+            border-color: #1f9d55;
+        }
+
+        .empty-state-admin {
+            color: var(--muted);
+            font-size: 0.88rem;
+            padding: 12px 0;
+        }
+
+        .error-state-admin {
+            color: #b42318;
+            font-size: 0.88rem;
+            padding: 12px 0;
+        }
+
+        @media (max-width: 1400px) {
+            .stats-grid-admin {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .chart-grid-admin,
+            .bottom-grid-admin {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .donut-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            body.admin-dashboard-reference .dashboard-container.modern {
+                grid-template-columns: 1fr;
+            }
+
+            body.admin-dashboard-reference .dashboard-container.modern .sidebar {
+                position: fixed !important;
+                top: 14px !important;
+                left: 14px !important;
+                bottom: 14px !important;
+                transform: translateX(calc(-100% - 24px));
+                transition: transform 180ms ease;
+                z-index: 1100;
+            }
+
+            body.admin-dashboard-reference.sidebar-open .dashboard-container.modern .sidebar {
+                transform: translateX(0);
+            }
+
+            body.admin-dashboard-reference .main-content {
+                max-height: none;
+            }
+
+            body.admin-dashboard-reference.admin-ref-sidebar-shell .dashboard-container.modern .main-content {
+                margin-left: 0 !important;
+                width: auto !important;
+                max-height: none !important;
+                min-height: auto !important;
+            }
+
+            .admin-topbar,
+            .hero-panel,
+            .stats-grid-admin {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <link rel="stylesheet" href="../hr/dashboard-design.css?v=20260917">
+    <link rel="stylesheet" href="../css/dashboard-alignment.css?v=20260917">
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85" id="adminDashboardPage" class="admin-dashboard-reference hr-redesign dashboard-aligned">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <div class="ref-dashboard-wrap">
+            <div class="dashboard-heading"><div><p class="dash-kicker">YOUR PLATFORM, IN FOCUS</p><h1 class="ref-page-title">Platform overview<span>.</span></h1><p class="dash-description">A clearer view of your organizations and the people behind them.</p></div></div>
+            <header class="admin-topbar">
+                <button class="admin-menu-btn" type="button">&#9776;</button>
+
+                <label class="admin-searchbar">
+                    <input type="text" placeholder="Search for organizations, staff, plans...">
+                    <span>&#128269;</span>
+                </label>
+
+                <div class="admin-toolbar">
+                    <div class="admin-toolbar-stack">
+                        <span class="admin-chip" id="currentDate">Loading date...</span>
+                        <span class="admin-chip" id="currentTime">--:--</span>
+                    </div>
+                    <div class="admin-profile-chip">
+                        <div class="admin-avatar" id="adminAvatar">SA</div>
+                        <div>
+                            <strong id="adminProfileName">Super Administrator</strong>
+                            <span id="adminProfileMeta">Loading account details...</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="hero-panel ref-profile-banner">
+                <div class="hero-copy ref-profile-copy"><span class="hero-kicker">GREAT WORK STARTS WITH PEOPLE</span>
+                    <h1 id="adminWelcomeHeading">Welcome back, Admin</h1>
+                    <p>Hereâ€™s whatâ€™s happening across your HR HIVE platform today.</p>
+                </div>
+                <div class="hero-date">
+                    <div id="heroDate">Loading date...</div>
+                    <div id="heroDay">--</div>
+                </div>
+                <div class="hero-actions">
+                    <a class="btn btn-primary ref-edit-btn" href="../create-user.html">&#10133; Create Organization</a>
+                </div>
+            </section>
+
+            <h2 class="quick-actions-title">Make things happen</h2>
+            <section class="quick-actions-row" aria-label="Quick actions">
+                <a href="../create-user.html"><span class="quick-symbol" aria-hidden="true">+</span><span>Create organization<small>Grow your platform</small></span></a>
+                <a href="admin-staff.html"><span class="quick-symbol" aria-hidden="true">&#8599;</span><span>Manage staff<small>Explore your workforce</small></span></a>
+                <a href="admin-reports.html"><span class="quick-symbol" aria-hidden="true">&#9636;</span><span>Reports<small>Explore your data</small></span></a>
+                <a href="admin-subscriptions.html"><span class="quick-symbol" aria-hidden="true">&#9881;</span><span>Subscriptions<small>Manage organization plans</small></span></a>
+            </section>
+            <section class="stats-grid-admin" aria-label="Platform statistics">
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#127970;</div>
+                    <div>
+                        <h3>Total Organizations</h3>
+                        <div class="value" id="totalOrgs">-</div>
+                        <div class="meta" id="totalOrgsMeta">Loading organizations...</div>
+                    </div>
+                </article>
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128101;</div>
+                    <div>
+                        <h3>Total Staff</h3>
+                        <div class="value" id="totalStaff">-</div>
+                        <div class="meta" id="totalStaffMeta">Loading staff...</div>
+                    </div>
+                </article>
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128100;</div>
+                    <div>
+                        <h3>New Staff This Month</h3>
+                        <div class="value" id="newStaffCount">-</div>
+                        <div class="meta" id="newStaffMeta">Loading monthly hires...</div>
+                    </div>
+                </article>
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128176;</div>
+                    <div>
+                        <h3>Monthly Revenue</h3>
+                        <div class="value" id="monthlyRevenue">-</div>
+                        <div class="meta" id="revenueMeta">Loading active plans...</div>
+                    </div>
+                </article>
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#9203;</div>
+                    <div>
+                        <h3>Pending Leave</h3>
+                        <div class="value" id="pendingLeave">-</div>
+                        <div class="meta" id="pendingLeaveMeta">Loading leave approvals...</div>
+                    </div>
+                </article>
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128221;</div>
+                    <div>
+                        <h3>Signup Requests</h3>
+                        <div class="value" id="pendingSignups">-</div>
+                        <div class="meta" id="signupMeta">Loading signup requests...</div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="chart-grid-admin">
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Employee Growth</h2>
+                        <span>Last 6 months</span>
+                    </div>
+                    <div class="chart-shell">
+                        <canvas id="growthChart" aria-label="Employee growth chart"></canvas>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Plan Distribution</h2>
+                        <span>Live organization plans</span>
+                    </div>
+                    <div class="donut-grid">
+                        <div class="chart-shell">
+                            <canvas id="planChart" aria-label="Plan distribution chart"></canvas>
+                        </div>
+                        <div class="legend-list" id="planLegend">
+                            <div class="empty-state-admin">Loading plan distribution...</div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Signup Funnel</h2>
+                        <span>Live request flow</span>
+                    </div>
+                    <div class="funnel-list" id="signupFunnel">
+                        <div class="empty-state-admin">Loading funnel metrics...</div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="bottom-grid-admin">
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Recent Organizations</h2>
+                        <a href="admin-organizations.html">View all</a>
+                    </div>
+                    <div class="simple-list" id="recentOrgsList"></div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Recent Staff</h2>
+                        <a href="admin-staff.html">View all</a>
+                    </div>
+                    <div class="simple-list" id="recentStaffList"></div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Pending Approvals</h2>
+                        <a href="../create-user.html">Open provisioning</a>
+                    </div>
+                    <div class="simple-list" id="signupRequestsList"></div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Employees On Leave</h2>
+                        <a href="#">Live view</a>
+                    </div>
+                    <div class="simple-list" id="activeLeaveList"></div>
+                </article>
+            </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        window.supabaseClient = window.supabaseClient || supabase.createClient(
+            window.SUPABASE_URL || 'https://lvzlsofjypgwzutnmkuz.supabase.co',
+            window.SUPABASE_KEY || 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp'
+        );
+
+        const planPricing = {
+            basic: 0,
+            professional: 50000,
+            enterprise: 100000
+        };
+
+        let growthChart;
+        let planChart;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            displayCurrentDate();
+            updateClock();
+            bindMenuButton();
+            await checkAuth();
+            await loadAdminData();
+            await Promise.allSettled([
+                loadDashboardMetrics(),
+                loadGrowthChart(),
+                loadPlanDistribution(),
+                loadSignupFunnel(),
+                loadRecentOrganizations(),
+                loadRecentStaff(),
+                loadPendingSignupRequests(),
+                loadEmployeesOnLeave()
+            ]);
+            if (window.ChatWidget) {
+                try {
+                    await window.ChatWidget.initForAdmin({ supabaseClient });
+                } catch (e) {
+                    console.warn('Chat init warning:', e);
+                }
+            }
+            setupEventListeners();
+        });
+
+        function bindMenuButton() {
+            document.querySelector('.admin-menu-btn')?.addEventListener('click', () => {
+                document.body.classList.toggle('sidebar-open');
+            });
+        }
+
+        function displayCurrentDate() {
+            const now = new Date();
+            const dateText = now.toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            const dayText = now.toLocaleDateString('en-US', { weekday: 'long' });
+            const chip = document.getElementById('currentDate');
+            const heroDate = document.getElementById('heroDate');
+            const heroDay = document.getElementById('heroDay');
+            if (chip) chip.textContent = dateText;
+            if (heroDate) heroDate.textContent = dateText;
+            if (heroDay) heroDay.textContent = dayText;
+        }
+
+        function updateClock() {
+            const el = document.getElementById('currentTime');
+            if (!el) return;
+            const render = () => {
+                el.textContent = new Date().toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            };
+            render();
+            setInterval(render, 30000);
+        }
+
+        function formatNGN(value) {
+            const amount = Number(value || 0);
+            return new Intl.NumberFormat('en-NG', {
+                style: 'currency',
+                currency: 'NGN',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatCompactNumber(value) {
+            const numeric = Number(value || 0);
+            return new Intl.NumberFormat('en-US', {
+                notation: 'compact',
+                maximumFractionDigits: 1
+            }).format(numeric);
+        }
+
+        function formatShortDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            if (Number.isNaN(date.getTime())) return '-';
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatDateRange(startDate, endDate) {
+            if (!startDate || !endDate) return '-';
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '-';
+            return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+        }
+
+        function initials(name) {
+            const parts = String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+            if (!parts.length) return 'SA';
+            return parts.map((part) => part[0]?.toUpperCase() || '').join('');
+        }
+
+        function setSimpleList(targetId, rows, emptyText) {
+            const container = document.getElementById(targetId);
+            if (!container) return;
+            if (!rows || !rows.length) {
+                container.innerHTML = `<div class="empty-state-admin">${emptyText}</div>`;
+                return;
+            }
+            container.innerHTML = rows.join('');
+        }
+
+        function setErrorState(targetId, message) {
+            const container = document.getElementById(targetId);
+            if (!container) return;
+            container.innerHTML = `<div class="error-state-admin">${message}</div>`;
+        }
+
+        function makeSimpleItem({ title, subtitle, aside }) {
+            return `
+                <div class="simple-item">
+                    <div>
+                        <div class="simple-title">${title}</div>
+                        <div class="simple-subtitle">${subtitle}</div>
+                    </div>
+                    <div class="simple-aside">${aside}</div>
+                </div>
+            `;
+        }
+
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+            window.currentUser = session.user;
+        }
+
+        async function loadAdminData() {
+            try {
+                const { data: admin } = await supabaseClient
+                    .from('admins')
+                    .select('name, email')
+                    .eq('email', window.currentUser.email)
+                    .maybeSingle();
+
+                const displayName = admin?.name || 'Super Admin';
+                const displayEmail = admin?.email || window.currentUser.email || '';
+
+                const welcome = document.getElementById('adminWelcomeHeading');
+                if (welcome) welcome.textContent = `Welcome back, ${displayName}`;
+
+                const profileName = document.getElementById('adminProfileName');
+                if (profileName) profileName.textContent = displayName;
+
+                const profileMeta = document.getElementById('adminProfileMeta');
+                if (profileMeta) profileMeta.textContent = displayEmail;
+
+                const avatar = document.getElementById('adminAvatar');
+                if (avatar) avatar.textContent = initials(displayName);
+
+                const userInfo = document.getElementById('userInfo');
+                if (userInfo) {
+                    userInfo.innerHTML = `
+                        <strong>${displayName}</strong>
+                        <span>${displayEmail}</span>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading admin:', error);
+            }
+        }
+
+        async function loadDashboardMetrics() {
+            try {
+                const now = new Date();
+                const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+
+                const [
+                    orgCountRes,
+                    staffCountRes,
+                    newStaffRes,
+                    pendingLeaveRes,
+                    signupCountRes,
+                    activeOrgsRes
+                ] = await Promise.all([
+                    supabaseClient.from('organizations').select('*', { count: 'exact', head: true }),
+                    supabaseClient.from('staff').select('*', { count: 'exact', head: true }),
+                    supabaseClient.from('staff').select('*', { count: 'exact', head: true }).gte('created_at', monthStart),
+                    supabaseClient.from('leave_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+                    supabaseClient.from('signup_requests').select('*', { count: 'exact', head: true }).eq('request_type', 'signup').eq('status', 'pending'),
+                    supabaseClient.from('organizations').select('plan').eq('status', 'active')
+                ]);
+
+                const totalOrgs = orgCountRes.count || 0;
+                const totalStaff = staffCountRes.count || 0;
+                const newStaff = newStaffRes.count || 0;
+                const pendingLeave = pendingLeaveRes.count || 0;
+                const pendingSignups = signupCountRes.count || 0;
+                const activeOrgs = activeOrgsRes.data || [];
+
+                const monthlyRevenue = activeOrgs.reduce((sum, org) => sum + (planPricing[String(org.plan || '').toLowerCase()] || 0), 0);
+
+                document.getElementById('totalOrgs').textContent = totalOrgs.toLocaleString();
+                document.getElementById('totalStaff').textContent = totalStaff.toLocaleString();
+                document.getElementById('newStaffCount').textContent = newStaff.toLocaleString();
+                document.getElementById('pendingLeave').textContent = pendingLeave.toLocaleString();
+                document.getElementById('pendingSignups').textContent = pendingSignups.toLocaleString();
+                document.getElementById('monthlyRevenue').textContent = formatNGN(monthlyRevenue);
+
+                document.getElementById('totalOrgsMeta').textContent = `${activeOrgs.length} active organizations`;
+                document.getElementById('totalStaffMeta').textContent = `${formatCompactNumber(totalStaff)} people across all orgs`;
+                document.getElementById('newStaffMeta').textContent = 'staff records created this month';
+                document.getElementById('pendingLeaveMeta').textContent = 'leave approvals waiting platform-wide';
+                document.getElementById('signupMeta').textContent = 'pending user signup requests';
+                document.getElementById('revenueMeta').textContent = `${activeOrgs.length} active paid/managed plans`;
+            } catch (error) {
+                console.error('Error loading dashboard metrics:', error);
+            }
+        }
+
+        async function loadGrowthChart() {
+            const canvas = document.getElementById('growthChart');
+            if (!canvas) return;
+
+            try {
+                const start = new Date();
+                start.setMonth(start.getMonth() - 5, 1);
+                start.setHours(0, 0, 0, 0);
+
+                const { data, error } = await supabaseClient
+                    .from('staff')
+                    .select('created_at')
+                    .gte('created_at', start.toISOString());
+
+                if (error) throw error;
+
+                const labels = [];
+                const cumulative = [];
+                const monthBuckets = new Map();
+
+                for (let i = 0; i < 6; i += 1) {
+                    const date = new Date(start.getFullYear(), start.getMonth() + i, 1);
+                    const key = `${date.getFullYear()}-${date.getMonth()}`;
+                    labels.push(date.toLocaleDateString('en-US', { month: 'short' }));
+                    monthBuckets.set(key, 0);
+                }
+
+                (data || []).forEach((row) => {
+                    const createdAt = new Date(row.created_at);
+                    const key = `${createdAt.getFullYear()}-${createdAt.getMonth()}`;
+                    if (monthBuckets.has(key)) {
+                        monthBuckets.set(key, monthBuckets.get(key) + 1);
+                    }
+                });
+
+                let running = 0;
+                Array.from(monthBuckets.values()).forEach((count) => {
+                    running += count;
+                    cumulative.push(running);
+                });
+
+                if (growthChart) growthChart.destroy();
+                growthChart = new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Staff growth',
+                            data: cumulative,
+                            fill: true,
+                            borderColor: '#1f9d55',
+                            backgroundColor: 'rgba(31, 157, 85, 0.15)',
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#1f9d55'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#6b8f7d' }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(22, 56, 40, 0.08)' },
+                                ticks: { color: '#6b8f7d', precision: 0 }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Growth chart error:', error);
+                canvas.parentElement.innerHTML = '<div class="error-state-admin">Unable to load growth chart.</div>';
+            }
+        }
+
+        async function loadPlanDistribution() {
+            const canvas = document.getElementById('planChart');
+            const legend = document.getElementById('planLegend');
+            if (!canvas || !legend) return;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('organizations')
+                    .select('plan');
+
+                if (error) throw error;
+
+                const planCounts = new Map();
+                (data || []).forEach((org) => {
+                    const plan = String(org.plan || 'unassigned').trim() || 'unassigned';
+                    planCounts.set(plan, (planCounts.get(plan) || 0) + 1);
+                });
+
+                const entries = Array.from(planCounts.entries());
+                if (!entries.length) {
+                    legend.innerHTML = '<div class="empty-state-admin">No organization plans found.</div>';
+                    canvas.parentElement.innerHTML = '<div class="empty-state-admin">No chart data yet.</div>';
+                    return;
+                }
+
+                const colors = ['#1f9d55', '#4ecb85', '#8fe2ae', '#ffd166', '#f4a261', '#a78bfa'];
+                const total = entries.reduce((sum, [, count]) => sum + count, 0);
+
+                if (planChart) planChart.destroy();
+                planChart = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: entries.map(([plan]) => plan),
+                        datasets: [{
+                            data: entries.map(([, count]) => count),
+                            backgroundColor: entries.map((_, index) => colors[index % colors.length]),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '64%',
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+
+                legend.innerHTML = entries.map(([plan, count], index) => {
+                    const percent = total ? Math.round((count / total) * 100) : 0;
+                    return `
+                        <div class="legend-row">
+                            <div class="name"><span class="legend-dot" style="background:${colors[index % colors.length]};"></span>${plan}</div>
+                            <strong>${percent}% (${count})</strong>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Plan distribution error:', error);
+                legend.innerHTML = '<div class="error-state-admin">Unable to load plan distribution.</div>';
+            }
+        }
+
+        async function loadSignupFunnel() {
+            const container = document.getElementById('signupFunnel');
+            if (!container) return;
+
+            try {
+                const [
+                    signupRequestsRes,
+                    organizationsRes
+                ] = await Promise.all([
+                    supabaseClient.from('signup_requests').select('status, request_type'),
+                    supabaseClient.from('organizations').select('status')
+                ]);
+
+                if (signupRequestsRes.error) throw signupRequestsRes.error;
+                if (organizationsRes.error) throw organizationsRes.error;
+
+                const requests = (signupRequestsRes.data || []).filter((row) => row.request_type === 'signup');
+                const organizations = organizationsRes.data || [];
+
+                const funnelData = [
+                    { label: 'Submitted', value: requests.length },
+                    { label: 'Pending', value: requests.filter((row) => row.status === 'pending').length },
+                    { label: 'Approved', value: requests.filter((row) => row.status === 'approved').length },
+                    { label: 'Processed', value: requests.filter((row) => row.status === 'processed').length },
+                    { label: 'Active Orgs', value: organizations.filter((row) => row.status === 'active').length }
+                ];
+
+                const max = Math.max(...funnelData.map((item) => item.value), 1);
+                container.innerHTML = funnelData.map((item, index) => {
+                    const width = Math.max(18, Math.round((item.value / max) * 100));
+                    const opacity = 1 - (index * 0.08);
+                    return `
+                        <div class="funnel-row">
+                            <div class="funnel-bar" style="width:${width}%; opacity:${opacity};"></div>
+                            <div class="funnel-label">${item.label}</div>
+                            <div class="funnel-value">${item.value.toLocaleString()}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Signup funnel error:', error);
+                container.innerHTML = '<div class="error-state-admin">Unable to load signup funnel.</div>';
+            }
+        }
+
+        async function loadRecentOrganizations() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('organizations')
+                    .select('name, email, plan, created_at')
+                    .order('created_at', { ascending: false })
+                    .limit(4);
+
+                if (error) throw error;
+
+                setSimpleList('recentOrgsList', (data || []).map((org) => makeSimpleItem({
+                    title: org.name || 'Organization',
+                    subtitle: `${org.email || 'No contact email'} Â· ${org.plan || 'basic'} plan`,
+                    aside: formatShortDate(org.created_at)
+                })), 'No organizations found.');
+            } catch (error) {
+                console.error('Recent organizations error:', error);
+                setErrorState('recentOrgsList', 'Unable to load organizations.');
+            }
+        }
+
+        async function loadRecentStaff() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('staff')
+                    .select('name, role, created_at, organizations:organization_id(name)')
+                    .order('created_at', { ascending: false })
+                    .limit(4);
+
+                if (error) throw error;
+
+                setSimpleList('recentStaffList', (data || []).map((staff) => makeSimpleItem({
+                    title: staff.name || 'Staff member',
+                    subtitle: `${staff.role || 'Employee'} Â· ${staff.organizations?.name || 'Organization'}`,
+                    aside: formatShortDate(staff.created_at)
+                })), 'No recent staff records found.');
+            } catch (error) {
+                console.error('Recent staff error:', error);
+                setErrorState('recentStaffList', 'Unable to load recent staff.');
+            }
+        }
+
+        async function loadPendingSignupRequests() {
+            const container = document.getElementById('signupRequestsList');
+            if (!container) return;
+            container.innerHTML = '<div class="empty-state-admin">Access requests are now reviewed from the HR dashboard.</div>';
+        }
+
+        async function reviewSignupRequest(requestId, decision, button) {
+            if (!requestId || !['approved', 'rejected'].includes(decision)) return;
+
+            const originalText = button?.textContent || '';
+            if (button) {
+                button.disabled = true;
+                button.textContent = decision === 'approved' ? 'Approving...' : 'Rejecting...';
+            }
+
+            try {
+                const { data: request, error: requestError } = await supabaseClient
+                    .from('signup_requests')
+                    .select('*')
+                    .eq('id', requestId)
+                    .maybeSingle();
+
+                if (requestError) throw requestError;
+                if (!request) throw new Error('Signup request was not found.');
+                if (request.status !== 'pending') throw new Error('This signup request has already been reviewed.');
+
+                const reviewedAt = new Date().toISOString();
+
+                if (decision === 'rejected') {
+                    const { error: rejectError } = await supabaseClient
+                        .from('signup_requests')
+                        .update({
+                            status: 'rejected',
+                            rejected_at: reviewedAt
+                        })
+                        .eq('id', requestId);
+
+                    if (rejectError) throw rejectError;
+                    alert('Signup request rejected.');
+                } else {
+                    const orgSelect = document.querySelector(`[data-signup-org="${CSS.escape(String(requestId))}"]`);
+                    const organizationId = orgSelect?.value;
+                    if (!organizationId) throw new Error('Select an organization before approving this user.');
+
+                    const staffPayload = {
+                        name: request.contact_name || [request.first_name, request.last_name].filter(Boolean).join(' ') || 'HR Admin',
+                        email: request.contact_email || '',
+                        password: 'AUTH_MANAGED',
+                        organization_id: organizationId,
+                        user_type: 'hr',
+                        level: 4,
+                        role: 'HR Admin',
+                        gender: request.gender || null,
+                        status: 'active',
+                        signup_request_id: requestId,
+                        updated_at: reviewedAt
+                    };
+
+                    if (request.auth_user_id) {
+                        staffPayload.id = request.auth_user_id;
+                    }
+
+                    const { data: existingStaff, error: existingStaffError } = await supabaseClient
+                        .from('staff')
+                        .select('id')
+                        .eq('email', request.contact_email || '')
+                        .maybeSingle();
+
+                    if (existingStaffError) throw existingStaffError;
+
+                    if (existingStaff?.id) {
+                        delete staffPayload.id;
+                        const { error: staffUpdateError } = await supabaseClient
+                            .from('staff')
+                            .update(staffPayload)
+                            .eq('id', existingStaff.id);
+
+                        if (staffUpdateError) throw staffUpdateError;
+                    } else {
+                        staffPayload.created_at = reviewedAt;
+                        const { error: staffInsertError } = await supabaseClient
+                            .from('staff')
+                            .insert([staffPayload]);
+
+                        if (staffInsertError) throw staffInsertError;
+                    }
+
+                    const { error: approveError } = await supabaseClient
+                        .from('signup_requests')
+                        .update({
+                            status: 'approved',
+                            organization_id: organizationId,
+                            approved_at: reviewedAt
+                        })
+                        .eq('id', requestId);
+
+                    if (approveError) throw approveError;
+                    alert('Signup approved. The user can now log in.');
+                }
+
+                await Promise.allSettled([
+                    loadDashboardMetrics(),
+                    loadSignupFunnel(),
+                    loadRecentOrganizations(),
+                    loadRecentStaff(),
+                    loadPendingSignupRequests()
+                ]);
+            } catch (error) {
+                console.error('Signup review error:', error);
+                alert(error.message || 'Unable to review signup request.');
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            }
+        }
+
+        async function loadEmployeesOnLeave() {
+            try {
+                const today = new Date().toISOString().slice(0, 10);
+                const { data, error } = await supabaseClient
+                    .from('leave_requests')
+                    .select('leave_type, start_date, end_date, status, staff:staff_id(name)')
+                    .eq('status', 'approved')
+                    .lte('start_date', today)
+                    .gte('end_date', today)
+                    .order('start_date', { ascending: false })
+                    .limit(4);
+
+                if (error) throw error;
+
+                setSimpleList('activeLeaveList', (data || []).map((leave) => makeSimpleItem({
+                    title: leave.staff?.name || 'Staff member',
+                    subtitle: `${leave.leave_type || 'Leave'} Â· ${formatDateRange(leave.start_date, leave.end_date)}`,
+                    aside: 'Approved'
+                })), 'No employees are currently on approved leave.');
+            } catch (error) {
+                console.error('Employees on leave error:', error);
+                setErrorState('activeLeaveList', 'Unable to load leave status.');
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('logout')?.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+
+        }
+    </script>
+</body>
+</html>

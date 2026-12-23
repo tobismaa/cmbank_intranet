@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CMBank | File Management</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="fms.css?v=20261004-pro2">
+<link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><img src="../logo.png" alt="CMBank"><span>FMS<small>FILE MANAGEMENT SYSTEM</small></span></div><div class="top-actions"><button id="themeToggle" type="button" class="quiet icon-btn" aria-label="Switch to dark mode" title="Dark mode"></button><button id="signOut" class="quiet">Sign out</button></div></header>
+  <main>
+    <section id="departmentView" hidden>
+      <header class="dept-hero"><span class="hero-orb orb-a" aria-hidden="true"></span><span class="hero-orb orb-b" aria-hidden="true"></span>
+        <div class="hero-text"><div class="welcome"><span id="welcomeAvatar" class="welcome-avatar" aria-hidden="true"></span><div><strong id="welcomeLine">Welcome</strong><span id="welcomeDate"></span></div></div><h1>Choose your department</h1><p class="muted">Select a department and enter its password to open your team’s shared folders and files.</p></div>
+        <div class="hero-side"><label class="dept-search"><span class="sr-only">Find a department</span><input id="departmentSearch" type="search" placeholder="Search departments" autocomplete="off"></label><span id="departmentCount" class="dept-count" aria-live="polite"></span></div>
+      </header>
+      <div id="recentDepartments" class="recent-departments" hidden></div>
+      <div id="departments" class="department-grid" aria-label="Available departments"></div>
+    </section>
+    <section id="workspace" hidden>
+      <div class="workspace-heading"><h1 id="departmentTitle"></h1><div class="actions"><button id="changePassword" class="quiet">Change password</button><button id="switchDepartment" class="quiet">Lock &amp; switch department</button></div></div>
+      <div id="quotaWarning" class="quota-warning" role="alert" hidden></div>
+      <div id="insights" class="insights" hidden>
+        <div id="statCards" class="stat-cards">
+          <div class="stat-card s-files"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg></span><div><strong id="statFiles">0</strong><small>Files</small></div></div>
+          <div class="stat-card s-folders"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><strong id="statFolders">0</strong><small>Folders</small></div></div>
+          <div class="stat-card s-storage"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><div class="quota"><strong id="statBytes">0 KB</strong><small id="statQuota">Storage used</small><span class="quota-bar" aria-hidden="true"><i id="quotaFill"></i></span></div></div>
+        </div>
+        <div id="recentPanel" class="recent-panel" hidden><h3>Recently added</h3><div id="recentFiles" class="recent-list"></div></div>
+      </div>
+      <div id="workspaceLayout" class="workspace-layout">
+      <aside id="treePane" class="tree-pane" aria-label="Folder tree"><div class="tree-head">Folders</div><div id="tree" role="tree"></div></aside>
+      <div class="file-card explorer">
+        <div class="toolbar nav-bar">
+          <div class="nav-buttons"><button id="toggleTree" class="quiet" aria-label="Toggle folder pane" aria-pressed="true" title="Folder pane">&#9776;</button><button id="navBack" class="quiet" title="Back (Alt+Left)" aria-label="Back">←</button><button id="navForward" class="quiet" title="Forward (Alt+Right)" aria-label="Forward">→</button><button id="navUp" class="quiet" title="Up one level (Backspace)" aria-label="Up one level">↑</button></div>
+          <nav id="breadcrumbs" aria-label="Folder path"></nav>
+          <label class="search-label compact">Search this folder<input id="entrySearch" type="search" placeholder="Search this folder" aria-label="Search this folder"></label>
+        </div>
+        <div class="command-bar" role="toolbar" aria-label="File commands">
+          <div class="actions"><button id="newFolder" class="quiet">+ New folder</button><button id="uploadFiles">Upload files</button><input id="fileInput" type="file" multiple hidden></div>
+          <div class="actions selection-actions"><button id="cmdOpen" class="quiet">Open</button><button id="cmdPreview" class="quiet">Preview</button><button id="cmdDownload" class="quiet">Download</button><button id="cmdRename" class="quiet">Rename</button><button id="cmdMove" class="quiet">Move to…</button><button id="cmdDelete" class="quiet">Delete</button><button id="cmdRestore" class="quiet" hidden>Restore</button></div>
+          <div class="actions view-actions">
+            <label class="inline-label">Sort<select id="sortKey"><option value="name">Name</option><option value="date">Date modified</option><option value="type">Type</option><option value="size">Size</option></select></label>
+            <button id="sortDir" class="quiet" title="Toggle sort direction" aria-label="Sort ascending">A→Z</button>
+            <label class="inline-label">View<select id="viewMode"><option value="details">Details</option><option value="list">List</option><option value="small">Small icons</option><option value="large">Large icons</option></select></label>
+            <button id="toggleTrash" class="quiet" aria-pressed="false">Recycle bin</button><button id="refreshFiles" class="quiet">Refresh</button><button id="helpBtn" type="button" class="quiet" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+          </div>
+        </div>
+        
+        <div id="explorerBody" class="explorer-body" tabindex="0" aria-label="Files and folders">
+          <div class="table-scroll" id="detailsWrap"><table><thead><tr><th data-sort="name" aria-sort="none">Name</th><th data-sort="date">Date modified</th><th data-sort="type">Type</th><th data-sort="size">Size</th><th>Added by</th></tr></thead><tbody id="entries"></tbody></table></div>
+          <div id="grid" class="entry-grid" role="listbox" aria-multiselectable="true" hidden></div>
+          <div id="dropOverlay" hidden>Drop files to upload to this folder</div>
+        </div>
+        <div class="status-wrap"><div id="statusBar" class="status-bar" role="status"></div><p class="folder-hint" id="folderHint">Open a folder to upload files. Maximum file size: 10 MB. Drag files here to upload, or drag items onto a folder to move them.</p></div>
+        <button id="loadMore" class="quiet" hidden>Load more</button></div>
+      </div>
+      <div id="ctxMenu" class="ctx-menu" role="menu" hidden></div>
+    </section>
+    <p id="pageMessage" role="status"></p>
+  </main>
+  <dialog id="passwordDialog" aria-labelledby="passwordTitle"><form id="passwordForm"><div id="passwordDepartmentIcon" class="password-department-icon" aria-hidden="true"></div><p class="eyebrow">DEPARTMENT ACCESS</p><h2 id="passwordTitle">Enter department password</h2><p class="password-intro">Enter your department password to access its folders and files.</p><label>Password<input id="departmentPassword" type="password" autocomplete="current-password" required maxlength="128"></label><p id="passwordMessage" role="status"></p><div class="actions"><button type="button" id="cancelPassword" class="quiet">Cancel</button><button type="submit">Open department</button></div></form></dialog>
+  <dialog id="folderDialog"><form id="folderForm"><h2>Create folder</h2><label>Folder name<input id="folderName" required maxlength="160" autocomplete="off"></label><p id="folderMessage" role="status"></p><div class="actions"><button type="button" id="cancelFolder" class="quiet">Cancel</button><button type="submit">Create folder</button></div></form></dialog>
+  <dialog id="passwordChangeDialog" aria-labelledby="passwordChangeTitle"><form id="passwordChangeForm"><p class="eyebrow">DEPARTMENT SECURITY</p><h2 id="passwordChangeTitle">Change department password</h2><p class="password-intro">Everyone else using this department will need the new password the next time they unlock it.</p><label>Current password<input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128"></label><label>New password (8–128 characters)<input id="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><label>Confirm new password<input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><p id="passwordChangeMessage" role="status"></p><div class="actions"><button type="button" id="cancelPasswordChange" class="quiet">Cancel</button><button type="submit">Update password</button></div></form></dialog>
+  <div id="uploadStatus" class="upload-panel" role="status" hidden><div class="upload-head"><strong>Uploads</strong><button id="dismissUploads" type="button" class="quiet" aria-label="Dismiss uploads">&times;</button></div><span id="uploadText"></span><progress id="uploadProgress" value="0" max="100"></progress><ul id="uploadList"></ul></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="helpDialog" class="wide"><h2>Keyboard shortcuts &amp; tips</h2><table class="help-table"><tbody>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Select all items</td></tr><tr><td><kbd>Enter</kbd></td><td>Open the selected item</td></tr><tr><td><kbd>F2</kbd></td><td>Rename</td></tr><tr><td><kbd>Delete</kbd></td><td>Move to the Recycle bin</td></tr>
+    <tr><td><kbd>Backspace</kbd></td><td>Go up one folder</td></tr><tr><td><kbd>Alt</kbd> + <kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td>Back / forward</td></tr><tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Move the selection</td></tr>
+    <tr><td><kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click</td><td>Select several items</td></tr><tr><td><kbd>/</kbd></td><td>Search this folder</td></tr><tr><td><kbd>?</kbd></td><td>Show this help</td></tr><tr><td><kbd>Esc</kbd></td><td>Clear selection / close menus</td></tr>
+    <tr><td>Drag &amp; drop</td><td>Drop files to upload; drag items onto a folder (or the folder pane) to move them</td></tr></tbody></table>
+    <div class="actions"><button type="button" id="closeHelp">Close</button></div></dialog>  <dialog id="renameDialog"><form id="renameForm"><h2>Rename</h2><label>New name<input id="renameName" required maxlength="160" autocomplete="off"></label><p id="renameMessage" role="status"></p><div class="actions"><button type="button" id="cancelRename" class="quiet">Cancel</button><button type="submit">Rename</button></div></form></dialog>
+  <dialog id="moveDialog" class="wide"><form id="moveForm" method="dialog"><h2 id="moveTitle">Move to…</h2><nav id="moveCrumbs" aria-label="Destination path"></nav><div id="moveList" class="move-list"></div><p id="moveMessage" role="status"></p><div class="actions"><button type="button" id="cancelMove" class="quiet">Cancel</button><button type="submit" id="confirmMove">Move here</button></div></form></dialog>
+  <dialog id="confirmDialog" class="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText"><form method="dialog" id="confirmForm"><span id="confirmIcon" class="confirm-icon" aria-hidden="true"></span><h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p><div class="actions"><button type="button" id="confirmCancel" class="quiet">Cancel</button><button type="submit" id="confirmOk">Confirm</button></div></form></dialog>
+  <dialog id="previewDialog" class="preview"><div class="preview-head"><h2 id="previewTitle"></h2><div class="actions"><button type="button" id="previewDownload" class="quiet">Download</button><button type="button" id="closePreview">Close</button></div></div><div id="previewBody" class="preview-body"></div></dialog>  <div id="splash" class="splash" role="status" aria-live="polite">
+    <span class="fms-orbit orbit-one" aria-hidden="true"></span><span class="fms-orbit orbit-two" aria-hidden="true"></span><span class="fms-orbit orbit-three" aria-hidden="true"></span>
+    <div class="fms-splash-panel"><span class="fms-splash-mark" aria-hidden="true">CM</span><p class="fms-splash-kicker">CMBANK · FILE MANAGEMENT</p><h2 id="splashTitle">Your files. Your workspace.</h2><p id="splashMessage">Preparing your department access</p><span class="fms-splash-loader" aria-hidden="true"></span><span class="fms-splash-caption">Opening secure workspace</span></div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+  <script src="../hrms/js/firebase-config.js"></script>
+  <script src="fms.js?v=20261016-idle-logout"></script>
+  <script src="../auto-refresh.js?v=20260929" defer></script>
+<script defer src="../app-switcher.js?v=20261016-hr-brand"></script>
+</body></html>

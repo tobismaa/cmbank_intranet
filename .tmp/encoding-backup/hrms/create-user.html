@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - HR HIVE</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260921-logo">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-client.js?v=20260923-record-visibility"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        :root {
+            --app-zoom: 0.92;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            zoom: var(--app-zoom);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .header {
+            text-align: center;
+            color: #14532d;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .admin-note {
+            background: #ecfdf3;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+    <script src="js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85">
+    <div class="container">
+        <div class="header">
+            <img class="hr-hive-logo" src="assets/hr-hive-logo.svg" width="1250" height="355" alt="HR HIVE - Human Intelligence Value and Engagement">
+            <p>Create your account and start managing your workforce efficiently</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('organization')">Create Organization</div>
+                <div class="tab" onclick="switchTab('staff')">Add Staff Member</div>
+                <div class="tab" onclick="switchTab('admin')">Create Admin</div>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="alert" class="alert"></div>
+            <div class="admin-note">Super Admin provisioning area. Use approved requests to create organizations and users.</div>
+
+            <!-- Create Organization Tab -->
+            <div id="organization-tab" class="tab-content active">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">Create New Organization</h2>
+                <p style="margin-bottom: 20px; color: #7f8c8d;">Set up your company and create the HR administrator account.</p>
+                
+                <form id="orgForm">
+                    <input type="hidden" id="sourceRequestId">
+                    <div class="form-grid">
+                        <div>
+                            <h3 style="margin-bottom: 15px; color: #2c3e50;">Organization Details</h3>
+                            
+                            <div class="form-group">
+                                <label>Organization Name *</label>
+                                <input type="text" id="orgName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Organization Email *</label>
+                                <input type="email" id="orgEmail" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="orgPhone">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Address</label>
+                                <textarea id="orgAddress" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Plan *</label>
+                                    <select id="orgPlan" required>
+                                        <option value="basic">Basic (Free)</option>
+                                        <option value="professional">Professional (Ã¢â€šÂ¦50,000/month)</option>
+                                        <option value="enterprise">Enterprise (Custom)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Trial Days</label>
+                                    <input type="number" id="trialDays" value="14">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 style="margin-bottom: 15px; color: #2c3e50;">HR Administrator Account</h3>
+                            
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="adminFullName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="adminEmail" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="adminPassword" required>
+                                <small style="color: #95a5a6;">Minimum 8 characters</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" id="adminConfirmPassword" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="orgSubmitBtn">Create Organization & Admin</button>
+                </form>
+            </div>
+
+            <!-- Add Staff Tab -->
+            <div id="staff-tab" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">Add New Staff Member</h2>
+                <p style="margin-bottom: 20px; color: #7f8c8d;">Add an employee to an existing organization.</p>
+                
+                <form id="staffForm">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label>Organization *</label>
+                                <select id="staffOrgId" required>
+                                    <option value="">Select Organization</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="staffName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="staffEmail" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="staffPassword" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="form-group">
+                                <label>Role *</label>
+                                <select id="staffRole" required>
+                                    <option value="">Select Role</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Level *</label>
+                                <select id="staffLevel" required>
+                                    <option value="1">Level 1 (Staff)</option>
+                                    <option value="2">Level 2 (Supervisor)</option>
+                                    <option value="3">Level 3 (Manager)</option>
+                                    <option value="4">Level 4 (HR)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Supervisor</label>
+                                <select id="staffSupervisor">
+                                    <option value="">None</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Leave Balance (days)</label>
+                                <input type="number" id="staffLeaveBalance" value="20">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="staffSubmitBtn">Add Staff Member</button>
+                </form>
+            </div>
+
+            <!-- Create Admin Tab -->
+            <div id="admin-tab" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">Create Administrator</h2>
+                <p style="margin-bottom: 20px; color: #7f8c8d;">Create a super admin or additional HR admin for an organization.</p>
+                
+                <form id="adminForm">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label>Admin Type *</label>
+                                <select id="adminType" required>
+                                    <option value="super">Super Admin (Platform Owner)</option>
+                                    <option value="hr">HR Admin (Organization)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" id="orgSelectGroup">
+                                <label>Organization *</label>
+                                <select id="adminOrgId">
+                                    <option value="">Select Organization</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="adminName" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="adminEmailAddr" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="adminPwd" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" id="adminConfirmPwd" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="adminSubmitBtn">Create Administrator</button>
+                </form>
+            </div>
+
+            <div class="login-link">
+                Go back to <a href="admin/admin-dashboard.html">Super Admin Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration - DECLARED ONCE
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function createInMemoryStorage() {
+            const store = {};
+            return {
+                getItem: (key) => (key in store ? store[key] : null),
+                setItem: (key, value) => { store[key] = value; },
+                removeItem: (key) => { delete store[key]; }
+            };
+        }
+
+        function createEphemeralAuthClient() {
+            const randomPart = (globalThis.crypto && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+            return supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                auth: {
+                    autoRefreshToken: false,
+                    persistSession: false,
+                    detectSessionInUrl: false,
+                    storage: createInMemoryStorage(),
+                    storageKey: `sb-lvzlsofjypgwzutnmkuz-auth-token-ephemeral-${randomPart}`
+                }
+            });
+        }
+
+        async function createAuthUserOrThrow({ email, password, metadata = {} }) {
+            const { data, error } = await createEphemeralAuthClient().auth.signUp({
+                email,
+                password,
+                options: { data: metadata }
+            });
+
+            if (error) throw error;
+            if (!data?.user?.id) {
+                throw new Error('Auth account could not be created. Check Supabase authentication settings.');
+            }
+
+            return data.user;
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            if (tab === 'organization') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('organization-tab').classList.add('active');
+            } else if (tab === 'staff') {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('staff-tab').classList.add('active');
+            } else if (tab === 'admin') {
+                document.querySelector('.tab:nth-child(3)').classList.add('active');
+                document.getElementById('admin-tab').classList.add('active');
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Load organizations for dropdowns
+        async function loadOrganizations() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('organizations')
+                    .select('id, name');
+                
+                if (error) throw error;
+                
+                const staffOrgSelect = document.getElementById('staffOrgId');
+                const adminOrgSelect = document.getElementById('adminOrgId');
+                
+                if (staffOrgSelect) {
+                    staffOrgSelect.innerHTML = '<option value="">Select Organization</option>' +
+                        (data || []).map(org => `<option value="${org.id}">${org.name}</option>`).join('');
+                }
+                
+                if (adminOrgSelect) {
+                    adminOrgSelect.innerHTML = '<option value="">Select Organization</option>' +
+                        (data || []).map(org => `<option value="${org.id}">${org.name}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading organizations:', error);
+            }
+        }
+
+        // Load roles for staff form
+        async function loadRoles(orgId) {
+            if (!orgId) return;
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('roles')
+                    .select('id, name')
+                    .eq('organization_id', orgId);
+                
+                if (error) throw error;
+                
+                const roleSelect = document.getElementById('staffRole');
+                roleSelect.innerHTML = '<option value="">Select Role</option>' +
+                    (data || []).map(role => `<option value="${role.id}">${role.name}</option>`).join('');
+            } catch (error) {
+                console.error('Error loading roles:', error);
+            }
+        }
+
+        // Load staff for supervisor dropdown
+        async function loadSupervisors(orgId) {
+            if (!orgId) return;
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('staff')
+                    .select('id, name, level')
+                    .eq('organization_id', orgId)
+                    .in('level', [2, 3, 4]);
+                
+                if (error) throw error;
+                
+                const supervisorSelect = document.getElementById('staffSupervisor');
+                supervisorSelect.innerHTML = '<option value="">None</option>' +
+                    (data || []).map(s => `<option value="${s.id}">${s.name} (Level ${s.level})</option>`).join('');
+            } catch (error) {
+                console.error('Error loading supervisors:', error);
+            }
+        }
+
+        async function checkSuperAdminAccess() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            const { data: admin } = await supabaseClient
+                .from('admins')
+                .select('id, name')
+                .eq('email', session.user.email)
+                .maybeSingle();
+            if (!admin) {
+                window.location.href = 'admin/admin-dashboard.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function prefillFromSignupRequest() {
+            const requestId = new URLSearchParams(window.location.search).get('request_id');
+            if (!requestId) return;
+            const { data, error } = await supabaseClient
+                .from('signup_requests')
+                .select('*')
+                .eq('id', requestId)
+                .maybeSingle();
+            if (error || !data) return;
+            document.getElementById('sourceRequestId').value = data.id;
+            document.getElementById('orgName').value = data.organization_name || '';
+            document.getElementById('orgEmail').value = data.organization_email || '';
+            document.getElementById('orgPhone').value = data.phone || '';
+            document.getElementById('orgAddress').value = data.address || '';
+            document.getElementById('orgPlan').value = data.plan || 'basic';
+            document.getElementById('adminFullName').value = data.contact_name || '';
+            document.getElementById('adminEmail').value = data.contact_email || '';
+            if (data.status !== 'approved') {
+                showAlert('This request is not approved yet. Approve it from Super Admin dashboard first.', 'error');
+            }
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', async () => {
+            const allowed = await checkSuperAdminAccess();
+            if (!allowed) return;
+            await loadOrganizations();
+            await prefillFromSignupRequest();
+            
+            // Toggle organization select based on admin type
+            document.getElementById('adminType')?.addEventListener('change', function() {
+                const orgGroup = document.getElementById('orgSelectGroup');
+                const adminOrgSelect = document.getElementById('adminOrgId');
+                
+                if (this.value === 'super') {
+                    orgGroup.style.display = 'none';
+                    adminOrgSelect.removeAttribute('required');
+                } else {
+                    orgGroup.style.display = 'block';
+                    adminOrgSelect.setAttribute('required', 'required');
+                }
+            });
+            
+            // Load roles and supervisors when organization changes in staff form
+            document.getElementById('staffOrgId')?.addEventListener('change', function() {
+                if (this.value) {
+                    loadRoles(this.value);
+                    loadSupervisors(this.value);
+                }
+            });
+        });
+
+        // Create Organization Form
+        document.getElementById('orgForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('orgSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+            
+            try {
+                // Validate passwords match
+                if (document.getElementById('adminPassword').value !== document.getElementById('adminConfirmPassword').value) {
+                    throw new Error('Passwords do not match');
+                }
+                
+                // Create organization
+                const orgData = {
+                    name: document.getElementById('orgName').value,
+                    email: document.getElementById('orgEmail').value,
+                    phone: document.getElementById('orgPhone').value,
+                    address: document.getElementById('orgAddress').value,
+                    plan: document.getElementById('orgPlan').value,
+                    status: 'trial',
+                    trial_ends_at: new Date(Date.now() + parseInt(document.getElementById('trialDays').value) * 24 * 60 * 60 * 1000).toISOString(),
+                    created_at: new Date().toISOString()
+                };
+                
+                const { data: newOrg, error: orgError } = await supabaseClient
+                    .from('organizations')
+                    .insert([orgData])
+                    .select();
+                
+                if (orgError) throw orgError;
+                
+                if (newOrg && newOrg[0]) {
+                    const authUser = await createAuthUserOrThrow({
+                        email: document.getElementById('adminEmail').value,
+                        password: document.getElementById('adminPassword').value,
+                        metadata: {
+                            name: document.getElementById('adminFullName').value,
+                            user_type: 'hr'
+                        }
+                    });
+
+                    // Create HR admin
+                    const adminData = {
+                        id: authUser.id,
+                        name: document.getElementById('adminFullName').value,
+                        email: document.getElementById('adminEmail').value,
+                        password: 'AUTH_MANAGED',
+                        organization_id: newOrg[0].id,
+                        user_type: 'hr',
+                        level: 4,
+                        status: 'active',
+                        created_at: new Date().toISOString()
+                    };
+
+                    const { error: adminError } = await supabaseClient
+                        .from('staff')
+                        .insert([adminData]);
+
+                    if (adminError) {
+                        await supabaseClient.from('organizations').delete().eq('id', newOrg[0].id);
+                        throw adminError;
+                    }
+                }
+                
+                const requestId = document.getElementById('sourceRequestId').value;
+                if (requestId) {
+                    await supabaseClient
+                        .from('signup_requests')
+                        .update({ status: 'processed', processed_at: new Date().toISOString() })
+                        .eq('id', requestId);
+                }
+
+                showAlert('Organization and admin created successfully!', 'success');
+                document.getElementById('orgForm').reset();
+                document.getElementById('sourceRequestId').value = '';
+                loadOrganizations(); // Refresh org list
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Organization & Admin';
+            }
+        });
+
+        // Add Staff Form
+        document.getElementById('staffForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('staffSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Adding...';
+            
+            try {
+                const authUser = await createAuthUserOrThrow({
+                    email: document.getElementById('staffEmail').value,
+                    password: document.getElementById('staffPassword').value,
+                    metadata: {
+                        name: document.getElementById('staffName').value,
+                        user_type: 'staff'
+                    }
+                });
+
+                const staffData = {
+                    id: authUser.id,
+                    name: document.getElementById('staffName').value,
+                    email: document.getElementById('staffEmail').value,
+                    password: 'AUTH_MANAGED',
+                    organization_id: document.getElementById('staffOrgId').value,
+                    role: document.getElementById('staffRole').selectedOptions[0]?.text,
+                    role_id: document.getElementById('staffRole').value || null,
+                    level: parseInt(document.getElementById('staffLevel').value),
+                    supervisor_id: document.getElementById('staffSupervisor').value || null,
+                    leave_balance: parseInt(document.getElementById('staffLeaveBalance').value),
+                    user_type: 'staff',
+                    status: 'active',
+                    created_at: new Date().toISOString()
+                };
+                
+                const { error } = await supabaseClient
+                    .from('staff')
+                    .insert([staffData]);
+                
+                if (error) throw error;
+                
+                showAlert('Staff member added successfully!', 'success');
+                document.getElementById('staffForm').reset();
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Add Staff Member';
+            }
+        });
+
+        // Create Admin Form
+        document.getElementById('adminForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('adminSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+            
+            try {
+                // Validate passwords match
+                if (document.getElementById('adminPwd').value !== document.getElementById('adminConfirmPwd').value) {
+                    throw new Error('Passwords do not match');
+                }
+                
+                const adminType = document.getElementById('adminType').value;
+                
+                if (adminType === 'super') {
+                    const authUser = await createAuthUserOrThrow({
+                        email: document.getElementById('adminEmailAddr').value,
+                        password: document.getElementById('adminPwd').value,
+                        metadata: {
+                            name: document.getElementById('adminName').value,
+                            user_type: 'super_admin'
+                        }
+                    });
+
+                    // Create super admin in admins table
+                    const adminData = {
+                        id: authUser.id,
+                        name: document.getElementById('adminName').value,
+                        email: document.getElementById('adminEmailAddr').value,
+                        password: 'AUTH_MANAGED',
+                        user_type: 'super_admin',
+                        created_at: new Date().toISOString()
+                    };
+                    
+                    const { error } = await supabaseClient
+                        .from('admins')
+                        .insert([adminData]);
+                    
+                    if (error) throw error;
+                    
+                } else {
+                    // Create HR admin in staff table
+                    const orgId = document.getElementById('adminOrgId').value;
+                    if (!orgId) throw new Error('Please select an organization');
+
+                    const authUser = await createAuthUserOrThrow({
+                        email: document.getElementById('adminEmailAddr').value,
+                        password: document.getElementById('adminPwd').value,
+                        metadata: {
+                            name: document.getElementById('adminName').value,
+                            user_type: 'hr'
+                        }
+                    });
+                    
+                    const adminData = {
+                        id: authUser.id,
+                        name: document.getElementById('adminName').value,
+                        email: document.getElementById('adminEmailAddr').value,
+                        password: 'AUTH_MANAGED',
+                        organization_id: orgId,
+                        user_type: 'hr',
+                        level: 4,
+                        status: 'active',
+                        created_at: new Date().toISOString()
+                    };
+                    
+                    const { error } = await supabaseClient
+                        .from('staff')
+                        .insert([adminData]);
+                    
+                    if (error) throw error;
+                }
+                
+                showAlert('Administrator created successfully!', 'success');
+                document.getElementById('adminForm').reset();
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Administrator';
+            }
+        });
+    </script>
+</body>
+</html>
+
+

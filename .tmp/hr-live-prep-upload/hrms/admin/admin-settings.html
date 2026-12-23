@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - HR HIVE</title>
+    <link rel="stylesheet" href="admin-style.css?v=20260908d">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="admin-sidebar.js?v=20260921-logo"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .info-message {
+            background: #e3f2fd;
+            color: #0d47a1;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .index-scanner-card { margin-top:20px; padding:22px; border:1px solid #d9e8e1; border-radius:12px; background:#fff; }
+        .index-scanner-head { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+        .index-scanner-head h3 { margin:0 0 5px; color:#174b38; }
+        .index-scanner-head p { margin:0; color:#667a71; }
+        .index-scan-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:18px 0; }
+        .index-scan-stat { padding:14px; border-radius:10px; background:#f2f8f5; text-align:center; }
+        .index-scan-stat strong { display:block; color:#155e42; font-size:24px; }
+        .index-scan-stat span { color:#667a71; font-size:12px; }
+        .index-result { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:9px; padding:13px 15px; border:1px solid #f1d7a6; border-radius:10px; background:#fff9ec; }
+        .index-result strong { display:block; color:#744b08; }
+        .index-result small { color:#806c49; }
+        .index-result a { flex:0 0 auto; color:#fff; background:#16845b; padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:700; }
+        @media(max-width:650px) { .index-scan-summary { grid-template-columns:1fr; } .index-result { align-items:flex-start; flex-direction:column; } }
+    </style>
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85">
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="content-header">
+                <h1 class="page-title">System Settings</h1>
+                <div class="header-actions">
+                    <span class="date-display" id="currentDate"></span>
+                </div>
+            </header>
+
+            <!-- Settings Tabs -->
+            <div class="settings-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; flex-wrap: wrap;">
+                <button class="tab-btn active" onclick="showSettingsTab('general')">General</button>
+                <button class="tab-btn" onclick="showSettingsTab('email')">Email Templates</button>
+                <button class="tab-btn" onclick="showSettingsTab('plans')">Subscription Plans</button>
+                <button class="tab-btn" onclick="showSettingsTab('security')">Security</button>
+                <button class="tab-btn" onclick="showSettingsTab('system')">System</button>
+            </div>
+
+            <!-- General Settings Tab -->
+            <div id="general-tab" class="settings-tab active">
+                <div class="settings-container">
+                    <div class="recent-section">
+                        <h2 style="margin-bottom: 20px;">General Settings</h2>
+                        
+                        <div class="info-message">
+                            These settings are stored locally. Database storage coming soon.
+                        </div>
+                        
+                        <form id="generalSettingsForm">
+                            <div class="form-group">
+                                <label>System Name</label>
+                                <input type="text" id="systemName" value="HR HIVE" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>System Email</label>
+                                <input type="email" id="systemEmail" value="info@hrhive.com" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Support Email</label>
+                                <input type="email" id="supportEmail" value="info@hrhive.com" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Company Address</label>
+                                <textarea id="companyAddress" rows="3" class="form-control">Ibadan, Nigeria</textarea>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Currency</label>
+                                    <select id="currency" class="form-control">
+                                        <option value="NGN" selected>? Naira (NGN)</option>
+                                        <option value="USD">$ Dollar (USD)</option>
+                                        <option value="EUR">€ Euro (EUR)</option>
+                                        <option value="GBP">£ Pound (GBP)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Date Format</label>
+                                    <select id="dateFormat" class="form-control">
+                                        <option value="DD/MM/YYYY" selected>DD/MM/YYYY</option>
+                                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Time Zone</label>
+                                <select id="timezone" class="form-control">
+                                    <option value="Africa/Lagos" selected>Africa/Lagos (WAT)</option>
+                                    <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
+                                    <option value="Africa/Johannesburg">Africa/Johannesburg (SAST)</option>
+                                    <option value="Africa/Cairo">Africa/Cairo (EET)</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Save General Settings</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Templates Tab -->
+            <div id="email-tab" class="settings-tab" style="display: none;">
+                <div class="settings-container">
+                    <div class="recent-section">
+                        <h2 style="margin-bottom: 20px;">Email Templates</h2>
+                        
+                        <div class="info-message">
+                            Email templates will be stored in database. Feature coming soon.
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <select id="emailTemplate" class="form-control" style="width: 300px;">
+                                <option value="welcome">Welcome Email</option>
+                                <option value="password-reset">Password Reset</option>
+                                <option value="leave-approved">Leave Approved</option>
+                                <option value="leave-rejected">Leave Rejected</option>
+                            </select>
+                        </div>
+                        
+                        <form id="emailTemplateForm">
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <input type="text" id="emailSubject" value="Welcome to HR HIVE" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Email Body</label>
+                                <textarea id="emailBody" rows="10" class="form-control">Dear {{name}},
+
+Welcome to HR HIVE! Your account has been created successfully.
+
+You can login at: {{loginUrl}}
+
+Your credentials:
+Email: {{email}}
+Password: {{password}}
+
+Please change your password after first login.
+
+Best regards,
+HR HIVE Team</textarea>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <h4>Available Variables:</h4>
+                                <code>{{name}}, {{email}}, {{password}}, {{loginUrl}}, {{organization}}, {{date}}</code>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Save Template</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Plans Tab -->
+            <div id="plans-tab" class="settings-tab" style="display: none;">
+                <div class="settings-container">
+                    <div class="recent-section">
+                        <div class="section-header">
+                            <h2>Subscription Plans</h2>
+                            <button class="btn btn-primary" onclick="showAddPlanModal()">&#10133; Add Plan</button>
+                        </div>
+                        
+                        <div class="info-message">
+                            Plans are currently hardcoded. Database storage coming soon.
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Plan Name</th>
+                                        <th>Price (Monthly)</th>
+                                        <th>Max Staff</th>
+                                        <th>Features</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="plansList">
+                                    <tr>
+                                        <td><strong>Basic</strong></td>
+                                        <td>?0</td>
+                                        <td>10</td>
+                                        <td>Leave Management, Basic Reports</td>
+                                        <td>
+                                            <button class="action-btn" onclick="editPlan('basic')">&#x270F;&#xFE0F;</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Professional</strong></td>
+                                        <td>?50,000</td>
+                                        <td>100</td>
+                                        <td>All Features + Appraisals + Payroll</td>
+                                        <td>
+                                            <button class="action-btn" onclick="editPlan('professional')">&#x270F;&#xFE0F;</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Enterprise</strong></td>
+                                        <td>?100,000</td>
+                                        <td>Unlimited</td>
+                                        <td>All Features + API + Priority Support</td>
+                                        <td>
+                                            <button class="action-btn" onclick="editPlan('enterprise')">&#x270F;&#xFE0F;</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="security-tab" class="settings-tab" style="display: none;">
+                <div class="settings-container">
+                    <div class="recent-section">
+                        <h2 style="margin-bottom: 20px;">Security Settings</h2>
+                        
+                        <div class="info-message">
+                            Security settings coming soon.
+                        </div>
+                        
+                        <form id="securityForm">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="twoFactor"> 
+                                    Require Two-Factor Authentication for Admins
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="passwordPolicy"> 
+                                    Enforce Strong Password Policy
+                                </label>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Password Minimum Length</label>
+                                    <input type="number" id="minPasswordLength" value="8" class="form-control">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Session Timeout (minutes)</label>
+                                    <input type="number" id="sessionTimeout" value="30" class="form-control">
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Save Security Settings</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Tab -->
+            <div id="system-tab" class="settings-tab" style="display: none;">
+                <div class="settings-container">
+                    <div class="recent-section">
+                        <h2 style="margin-bottom: 20px;">System Information</h2>
+                        
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px;">
+                            <h3>System Health</h3>
+                            <p><strong>Database:</strong> Firebase Firestore</p>
+                            <p><strong>Authentication:</strong> Firebase Authentication</p>
+                            <p><strong>Storage:</strong> Firebase Storage</p>
+                            <p><strong>Version:</strong> 1.0.0</p>
+                        </div>
+
+                        <div class="index-scanner-card">
+                            <div class="index-scanner-head">
+                                <div><h3>Firestore Index Scanner</h3><p>Test the system's compound queries and find indexes that still need attention.</p></div>
+                                <button type="button" class="btn btn-primary" id="runIndexScanBtn" onclick="runFirestoreIndexScan()">Scan System</button>
+                            </div>
+                            <div id="indexScanOutput"><p class="info-message">Run the scanner to check all registered query patterns.</p></div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; background: #f8f9fa; padding: 20px; border-radius: 5px;">
+                            <h3>Maintenance</h3>
+                            <button class="btn btn-secondary" onclick="clearCache()">Clear Local Cache</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Plan Modal -->
+    <div id="planModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Subscription Plan</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="planForm">
+                    <div class="form-group">
+                        <label>Plan Name</label>
+                        <input type="text" id="planName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Monthly Price (?)</label>
+                            <input type="number" id="planMonthlyPrice" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Max Staff</label>
+                            <input type="number" id="planMaxStaff" value="100">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Features</label>
+                        <textarea id="planFeatures" rows="5" placeholder="Leave Management&#10;Appraisal System&#10;Payroll Management"></textarea>
+                    </div>
+                    
+                    <div class="info-message">
+                        This is a demo. Plans will be saved to database in future update.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Create Plan (Demo)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SUPABASE CONFIGURATION - FIXED
+        // ============================================
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            await loadUserInfo();
+            if (window.ChatWidget) {
+                try { await window.ChatWidget.initForAdmin({ supabaseClient }); } catch (e) { console.warn('Chat init warning:', e); }
+            }
+            displayCurrentDate();
+            setupEventListeners();
+        });
+
+        // Check authentication
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+            window.currentUser = session.user;
+        }
+
+        // Load user info
+        async function loadUserInfo() {
+            try {
+                const { data: admin } = await supabaseClient
+                    .from('admins')
+                    .select('name')
+                    .eq('email', window.currentUser.email)
+                    .maybeSingle();
+
+                document.getElementById('userInfo').innerHTML = `
+                    <p><strong>${admin?.name || 'Super Admin'}</strong></p>
+                    <p>Super Administrator</p>
+                `;
+            } catch (error) {
+                console.error('Error loading user:', error);
+            }
+        }
+
+        // Display current date
+        function displayCurrentDate() {
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateElement.textContent = new Date().toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Show settings tab
+        window.showSettingsTab = function(tab) {
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.settings-tab').forEach(t => t.style.display = 'none');
+            
+            document.querySelector(`[onclick="showSettingsTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`${tab}-tab`).style.display = 'block';
+        };
+
+        // Show add plan modal
+        window.showAddPlanModal = function() {
+            document.getElementById('planModal').style.display = 'block';
+        };
+
+        // Edit plan
+        window.editPlan = function(plan) {
+            alert(`Edit ${plan} plan - Feature coming soon!`);
+        };
+
+        // Clear cache
+        window.clearCache = function() {
+            localStorage.clear();
+            sessionStorage.clear();
+            alert('Local cache cleared!');
+        };
+
+        const FIRESTORE_INDEX_TESTS = [
+            ['Staff by name','staff',[['organization_id','==','__scan__']],[['name','asc']]],
+            ['Staff by surname','staff',[['organization_id','==','__scan__']],[['surname','asc']]],
+            ['Active staff by name','staff',[['organization_id','==','__scan__'],['status','==','active']],[['name','asc']]],
+            ['Roles by name','roles',[['organization_id','==','__scan__']],[['name','asc']]],
+            ['Recent roles','roles',[['organization_id','==','__scan__']],[['created_at','desc']]],
+            ['Recent KPI groups','kpi_groups',[['organization_id','==','__scan__']],[['created_at','desc']]],
+            ['KPI group parameters','kpi_group_items',[['group_id','==','__scan__']],[['sort_order','asc']]],
+            ['Staff KPI history','staff_kpi_progress',[['staff_id','==','__scan__']],[['created_at','desc']]],
+            ['HR KPI approval queue','staff_kpi_progress',[['organization_id','==','__scan__'],['status','==','pending_hr']],[['updated_at','desc']]],
+            ['Staff deposit history','deposit_transactions',[['staff_id','==','__scan__']],[['transaction_date','desc'],['created_at','desc']]],
+            ['HR deposit approvals','deposit_transactions',[['organization_id','==','__scan__'],['status','==','pending_hr']],[['created_at','desc']]],
+            ['KPI deposit transactions','deposit_transactions',[['kpi_progress_id','==','__scan__'],['status','==','approved']],[['transaction_date','desc']]],
+            ['Staff leave history','leave_requests',[['staff_id','==','__scan__']],[['created_at','desc']]],
+            ['Supervisor leave queue','leave_requests',[['status','==','pending_supervisor'],['supervisor_id','==','__scan__']],[['created_at','desc']]],
+            ['Staff appraisal history','appraisals',[['staff_id','==','__scan__']],[['created_at','desc']]],
+            ['Supervisor appraisal queue','appraisals',[['status','==','submitted'],['supervisor_id','==','__scan__']],[['updated_at','desc']]],
+            ['User notifications','notifications',[['recipient_id','==','__scan__']],[['created_at','desc']]],
+            ['Email notifications','notifications',[['recipient_email','==','scan@example.invalid']],[['created_at','desc']]],
+            ['Staff training period','employee_trainings',[['staff_id','==','__scan__'],['end_date','>=','2000-01-01']],[['end_date','asc'],['start_date','asc']]],
+            ['Staff payslips','payslips',[['staff_id','==','__scan__']],[['year','desc'],['month','desc']]],
+            ['Organization chat','chat_messages',[['organization_id','==','__scan__']],[['created_at','asc']]],
+            ['AI conversation history','ai_assistant_conversations',[['user_email','==','scan@example.invalid'],['portal','==','staff']],[['updated_at','desc']]]
+        ];
+
+        function indexCreationUrl(error) {
+            const text = `${error?.message || ''} ${error?.details || ''}`;
+            const match = text.match(/https:\/\/console\.firebase\.google\.com\/[^\s)\]"']+/i);
+            return match ? match[0].replace(/&amp;/g, '&') : '';
+        }
+
+        window.runFirestoreIndexScan = async function() {
+            const button = document.getElementById('runIndexScanBtn');
+            const output = document.getElementById('indexScanOutput');
+            button.disabled = true;
+            button.textContent = 'Scanning...';
+            output.innerHTML = '<p class="info-message">Testing Firestore query patterns. Please wait...</p>';
+            const missing = [], otherErrors = [];
+            let passed = 0;
+            try {
+                const db = firebase.firestore();
+                for (const [label, collection, filters, orders] of FIRESTORE_INDEX_TESTS) {
+                    try {
+                        let query = db.collection(collection);
+                        filters.forEach(([field, operator, value]) => { query = query.where(field, operator, value); });
+                        orders.forEach(([field, direction]) => { query = query.orderBy(field, direction); });
+                        await query.limit(1).get();
+                        passed += 1;
+                    } catch (error) {
+                        const url = indexCreationUrl(error);
+                        if (String(error?.code || '').includes('failed-precondition') || url) missing.push({ label, collection, url });
+                        else otherErrors.push({ label, message: error?.message || String(error) });
+                    }
+                }
+                try {
+                    const recorded = JSON.parse(localStorage.getItem('hrhub_firestore_index_errors') || '[]');
+                    recorded.forEach(item => {
+                        if (!missing.some(row => (item.url && row.url === item.url) || (!item.url && row.collection === item.collection))) {
+                            missing.push({ label: `Detected on a live page`, collection: item.collection || 'Unknown collection', url: item.url || '' });
+                        }
+                    });
+                } catch {}
+                const results = missing.length ? missing.map((item, index) => `<div class="index-result"><div><strong>${index + 1}. ${item.label}</strong><small>Collection: ${item.collection}</small></div>${item.url ? `<a href="${item.url}" target="_blank" rel="noopener">Open index</a>` : '<small>Index is building; check Firebase Console.</small>'}</div>`).join('') : '<p class="info-message" style="background:#eaf7f0;color:#17613f;">All tested indexes are enabled and ready.</p>';
+                output.innerHTML = `<div class="index-scan-summary"><div class="index-scan-stat"><strong>${FIRESTORE_INDEX_TESTS.length}</strong><span>Queries tested</span></div><div class="index-scan-stat"><strong>${passed}</strong><span>Ready</span></div><div class="index-scan-stat"><strong>${missing.length}</strong><span>Need attention</span></div></div>${results}${otherErrors.length ? `<p class="info-message">${otherErrors.length} query test(s) could not run because of permissions or another database error.</p>` : ''}`;
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Scan Again';
+            }
+        };
+
+        // Form submissions (all demo for now)
+        document.getElementById('generalSettingsForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('General settings saved (demo)');
+        });
+
+        document.getElementById('emailTemplateForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Email template saved (demo)');
+        });
+
+        document.getElementById('securityForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Security settings saved (demo)');
+        });
+
+        document.getElementById('planForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Plan created (demo)');
+            document.getElementById('planModal').style.display = 'none';
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Close modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.stopPropagation();
+                }
+            });
+
+            // Logout
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

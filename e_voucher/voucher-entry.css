@@ -1,0 +1,476 @@
+﻿/* Cash Advance and Direct Expense entry workspace. */
+#universalModal:is(.cash-advance-modal,.direct-expense-modal){padding:24px;background:rgba(12,29,23,.6);backdrop-filter:blur(6px)}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-box{width:min(820px,100%)!important;max-width:820px!important;max-height:92dvh!important;border:1px solid #e1e9e4;border-radius:22px!important;box-shadow:0 30px 90px #08281840;overflow:hidden}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-header{padding:19px 25px!important;background:#164f3b!important;color:#fff;border-bottom:1px solid #ffffff15}
+#universalModal.direct-expense-modal .modal-header{background:#164f3b!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-header h3{font-size:19px;font-weight:700;letter-spacing:-.4px;color:#fff}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .close-modal{height:34px;width:34px;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:10px;background:#ffffff12;color:#fff;font-size:24px;line-height:1}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-body{padding:24px!important;background:#f5f8f6;overflow-y:auto}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer{padding:16px 24px!important;background:#fff;border-top:1px solid #e0e8e3;gap:10px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer .btn{min-height:42px;padding:10px 20px;border-radius:10px;font-weight:650}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer .btn-primary{background:#176445;color:#fff;box-shadow:0 4px 12px #17644520}
+.entry-intro{display:flex;align-items:center;gap:15px;padding:0 0 23px}
+.entry-intro-icon{width:52px;height:52px;display:grid;place-items:center;flex-shrink:0;border:1px solid #d4e6da;border-radius:15px;background:#e7f2eb;color:#1c6949;font-size:23px}
+.entry-eyebrow{font-size:9px;font-weight:750;letter-spacing:.14em;color:#688575}
+.entry-intro h3{margin:5px 0 6px;color:#153c2d;font-size:21px;letter-spacing:-.5px;font-weight:700}
+.entry-intro p,.entry-section-heading p{margin:0;color:#708276;font-size:12px;line-height:1.5}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin:0;padding:22px;background:#fff;border:1px solid #e0e9e3;border-radius:15px;box-shadow:0 3px 10px #163d2904}
+.entry-section-heading{display:flex;align-items:center;gap:11px;margin:0 0 3px}
+.entry-step{width:29px;height:29px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;background:#edf3ef;color:#4d6c59;font-size:11px;font-weight:750}
+.entry-section-heading h4{margin:0 0 3px;color:#264c37;font-size:14px;font-weight:700}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .form-group{margin:0;min-width:0}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .form-group label{display:block;margin-bottom:7px;font-size:11px;font-weight:650;color:#466151;letter-spacing:.01em}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) :is(input:not([type=file]),select,textarea){box-sizing:border-box;width:100%;border:1px solid #d7e2da;border-radius:9px;padding:11px 12px;background:#fcfdfc;color:#244735;font:inherit;font-size:12px;transition:border-color .15s,box-shadow .15s}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) :is(input,select,textarea):focus{outline:0;border-color:#508c69;box-shadow:0 0 0 3px #2f7e5013;background:#fff}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) #createAmount{font-size:21px;font-weight:700;letter-spacing:-.4px;color:#165a3c}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) textarea{height:86px!important;min-height:86px!important;resize:vertical;line-height:1.6}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) input[readonly]{background:#f0f4f1;color:#687c6e}
+.voucher-entry-ledger{border-top:1px solid #e5ece7;padding-top:21px;margin-top:3px}
+.entry-account-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.entry-side-badge{margin-left:auto;border:1px solid #b9d7c5;border-radius:7px;background:#e7f3eb;padding:5px 8px;font-size:11px;font-weight:750;color:#216b45}
+.entry-required{color:#b24b39}
+.entry-pending-credit{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px dashed #d4ded7;border-radius:10px;background:#f7f9f7}
+.entry-pending-credit>span{font-size:11px;font-weight:750;color:#7d897f;background:#eaf0eb;border-radius:7px;padding:7px}
+.entry-pending-credit strong{display:block;font-size:12px;color:#687b6c}
+.entry-pending-credit small{display:block;font-size:10px;color:#8c998f;margin-top:3px}
+#universalModal .entry-pending-credit input{width:auto!important;flex:1;min-width:0;border:0!important;background:transparent!important;text-align:right;color:#9ca89e!important;font-size:11px!important;padding:0!important}
+.entry-documents{padding-top:20px;border-top:1px solid #e5ece7}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .file-upload-area{margin-top:15px;padding:22px!important;border:1px dashed #aecbb8;border-radius:12px;background:#f6faf7;text-align:center;transition:background .15s}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .file-upload-area:hover{background:#eaf4ed;border-color:#629e78}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .file-upload-area p{margin:0 0 5px!important;font-size:12px!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .gl-search-field{position:relative}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .autocomplete-items{z-index:30;border-radius:9px;max-height:190px;box-shadow:0 12px 24px #183d2718}
+#glEntryModal{padding:24px;background:rgba(12,29,23,.6);backdrop-filter:blur(6px)}
+#glEntryModal .modal-box{width:min(760px,100%);max-width:760px;max-height:90dvh;border-radius:20px;border:1px solid #dce7df;box-shadow:0 30px 90px #08281840;overflow:hidden}
+#glEntryModal .modal-header{padding:21px 24px;background:#164f3b;color:#fff}
+#glEntryModal .modal-header h3{color:#fff;font-size:19px}
+#glEntryModal .modal-header p{color:#d2e5da;font-size:12px;line-height:1.5;margin-top:6px;max-width:520px}
+#glEntryModal .modal-body{padding:25px;background:#f6f9f7}
+#glEntryModal .gl-entry-modal-grid{gap:20px;padding:20px;background:#fff;border:1px solid #e0e9e3;border-radius:13px}
+#glEntryModal input{border:1px solid #d7e2da;border-radius:9px;padding:12px;font-size:13px}
+#glEntryModal label{font-size:11px;font-weight:650;color:#466151;margin-bottom:8px}
+#glEntryModal .modal-footer{padding:16px 24px;background:#fff;border-top:1px solid #e0e8e3}
+@media(max-width:600px){
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal),#glEntryModal{padding:10px}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-box,#glEntryModal .modal-box{max-height:95dvh!important;border-radius:16px!important}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-body,#glEntryModal .modal-body{padding:16px!important}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid{grid-template-columns:1fr;padding:16px;gap:17px}
+ .entry-account-grid{grid-template-columns:1fr;gap:15px}.entry-intro{align-items:flex-start}.entry-intro h3{font-size:18px}.entry-pending-credit{flex-wrap:wrap}#universalModal .entry-pending-credit input{flex-basis:100%;text-align:left;padding-left:42px!important}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer{padding:13px 16px!important}.entry-section-heading p{font-size:11px}
+ #glEntryModal .gl-entry-modal-grid{grid-template-columns:1fr}
+}
+
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .autocomplete-items:empty{display:none}
+
+#glEntryModal.debit-first-allocation .gl-entry-modal-grid{border-top:3px solid #348560}
+#glEntryModal.debit-first-allocation .form-group:nth-child(n+3){padding-top:16px;border-top:1px dashed #d7e2da;opacity:.68}
+#glEntryModal.debit-first-allocation #glModalCreditCode,#glEntryModal.debit-first-allocation #glModalCreditName{background:#f0f4f1;color:#7b8c81;cursor:default}
+#glEntryModal #operationsEntrySide{min-width:30px;text-align:center}
+#glEntryModal .modal-footer .btn{min-height:42px;padding:10px 18px;border-radius:10px;font-weight:650}
+#glEntryModal .modal-footer .btn-success{background:#176445;color:#fff}
+#glEntryModal .autocomplete-items:empty{display:none}
+
+#universalModal.gl-entry-modal .general-ledger-gl-field{min-width:0}
+#universalModal.gl-entry-modal .general-ledger-gl-field .gl-search-field{position:relative}
+#universalModal.gl-entry-modal .general-ledger-gl-field .autocomplete-items{position:absolute;left:0;right:0;top:100%;max-height:210px;overflow-y:auto;z-index:80;background:#fff;border:1px solid #bfd5c7;border-radius:9px;box-shadow:0 12px 28px #143c2926}
+#universalModal.gl-entry-modal .general-ledger-gl-field .autocomplete-items:empty{display:none}
+#universalModal.gl-entry-modal .general-ledger-gl-field [role=option]{display:grid;gap:3px;padding:10px 12px;cursor:pointer}
+#universalModal.gl-entry-modal .general-ledger-gl-field [role=option] strong{font-size:12px;color:#1d6042}
+#universalModal.gl-entry-modal .general-ledger-gl-field [role=option] span{font-size:11px;color:#6b7d71;overflow-wrap:anywhere}
+#universalModal.gl-entry-modal .general-ledger-gl-field [role=option]:is(:hover,[aria-selected=true]){background:#eaf4ed}
+#universalModal.gl-entry-modal .general-ledger-gl-field .gl-selected-name{margin-top:7px;background:#f1f6f2!important;border:1px solid #e0e9e2!important;color:#597162;font-size:11px!important}
+/* General Ledger: narration first, paired accounts, automatic FinCon routing. */
+#universalModal.gl-entry-modal{padding:22px;background:#0d261d99;backdrop-filter:blur(6px)}
+#universalModal.gl-entry-modal .modal-box{width:min(700px,100%)!important;max-width:700px!important;max-height:92dvh!important;border:1px solid #d8e6dc;border-radius:15px!important;box-shadow:0 28px 90px #092c2340;overflow:hidden}
+#universalModal.gl-entry-modal .modal-header{padding:13px 18px!important;background:#174e3a!important;color:#fff}
+#universalModal.gl-entry-modal .modal-header h3{font-size:16px!important;font-weight:700;letter-spacing:-.4px;color:#fff}
+#universalModal.gl-entry-modal .close-modal{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border:1px solid #ffffff35;border-radius:10px;background:#ffffff12;color:#fff;font-size:24px;line-height:1}
+#universalModal.gl-entry-modal .modal-body{padding:15px!important;background:#f4f8f5;overflow-y:auto}
+#universalModal.gl-entry-modal .modal-footer{padding:11px 16px!important;border-top:1px solid #dfe8e1;background:#fff;gap:10px}
+#universalModal.gl-entry-modal .modal-footer .btn{min-height:36px;border-radius:8px;padding:8px 14px!important;font-size:12px!important;font-weight:650}
+#universalModal.gl-entry-modal .modal-footer .btn-primary{background:#196545;color:#fff;box-shadow:0 4px 12px #17644520}
+.ledger-composer{display:grid;gap:11px}
+.ledger-narration{padding:11px 14px;background:#fff;border:1px solid #dce7df;border-radius:13px}
+#universalModal.gl-entry-modal .ledger-narration label{display:grid;gap:4px;font-size:12px!important;font-weight:700;color:#254b36;margin-bottom:7px!important}
+.ledger-eyebrow{display:none;font-size:9px;font-weight:750;letter-spacing:.13em;color:#7c9385}
+#universalModal.gl-entry-modal .ledger-composer :is(input:not([type=file]),textarea){box-sizing:border-box;width:100%;min-height:35px;border:1px solid #ceded3;border-radius:9px;padding:8px 10px!important;font:inherit;font-size:12px!important;color:#284e38;background:#fcfdfc}
+#universalModal.gl-entry-modal .ledger-composer :is(input,textarea):focus{outline:0;border-color:#4d956c;box-shadow:0 0 0 3px #3c805d16;background:#fff}
+#universalModal.gl-entry-modal #glEntryNarration{height:56px;min-height:56px;resize:vertical;line-height:1.6}
+.ledger-section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.ledger-section-heading h4{font-size:13px;font-weight:700;color:#325540;margin:0}
+.ledger-section-heading>span{font-size:10px;color:#819187}
+.ledger-account-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#universalModal.gl-entry-modal .ledger-account-card{padding:12px;border:1px solid #d7e5db;border-top:3px solid #4a9b75;border-radius:12px;background:#fff;min-width:0}
+#universalModal.gl-entry-modal .ledger-credit{border-top-color:#b49354}
+#universalModal.gl-entry-modal .ledger-account-card label{display:flex;align-items:center;gap:7px;font-size:11px!important;font-weight:700;margin-bottom:7px!important;color:#335a41}
+.ledger-leg-badge{display:inline-grid;place-items:center;width:24px;height:21px;border-radius:6px;font-size:10px;font-weight:750;color:#27724c;background:#e9f4ed}
+.ledger-credit .ledger-leg-badge{color:#967439;background:#f7f0e1}
+#universalModal.gl-entry-modal .ledger-account-card .form-hint{display:none;margin-top:6px;font-size:10px;line-height:1.4;color:#809087}
+#universalModal.gl-entry-modal .ledger-account-card .gl-selected-name{min-height:30px;margin-top:5px;font-size:11px!important}
+#universalModal.gl-entry-modal .ledger-amount{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,48%);gap:12px;align-items:center;padding:9px 14px;background:#eaf3ed;border:1px solid #d3e3d8;border-radius:12px}
+#universalModal.gl-entry-modal .ledger-amount label{font-size:13px!important;font-weight:700;margin:0!important;color:#43664e}
+#universalModal.gl-entry-modal #glEntryAmount{font-size:19px!important;font-weight:700;letter-spacing:-.4px;color:#1c6843;text-align:right;background:#fff}
+.ledger-extras{border:1px solid #dde6df;border-radius:12px;background:#fff}
+.ledger-extras>summary{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:12px;font-weight:650;color:#45634e;list-style:none}
+.ledger-extras>summary::before{content:'+';font-size:18px;font-weight:400;color:#71947d}.ledger-extras[open]>summary::before{content:'\2212'}
+.ledger-extras>summary>span{margin-left:auto;font-size:10px;font-weight:400;color:#95a199}
+.ledger-extras-body{display:grid;gap:12px;padding:0 14px 14px}
+#universalModal.gl-entry-modal .ledger-extras-body label{font-size:11px!important;margin-bottom:7px!important;color:#607a67}
+#universalModal.gl-entry-modal .ledger-documents>label{font-size:12px!important;font-weight:650;color:#45634e;margin-bottom:6px!important}
+#universalModal.gl-entry-modal .ledger-documents .file-upload-area{padding:10px!important;border:1px dashed #b0cdb9;border-radius:11px;background:#f9fcfa;text-align:center}
+#universalModal.gl-entry-modal .ledger-documents .file-upload-area:hover{background:#eef7f1;border-color:#619e77}
+#universalModal.gl-entry-modal .ledger-documents .file-upload-area p{font-size:12px!important;line-height:1.5}
+#universalModal.gl-entry-modal .general-ledger-gl-field .autocomplete-items{z-index:100}
+@media(max-width:600px){
+ #universalModal.gl-entry-modal{padding:10px}#universalModal.gl-entry-modal .modal-box{max-height:95dvh!important;border-radius:15px!important}
+ #universalModal.gl-entry-modal .modal-header{padding:12px 14px!important}#universalModal.gl-entry-modal .modal-body{padding:12px!important}#universalModal.gl-entry-modal .modal-footer{padding:10px 12px!important}
+ .ledger-composer{gap:10px}.ledger-narration{padding:10px 12px}.ledger-account-pair{grid-template-columns:1fr;gap:9px}
+ #universalModal.gl-entry-modal .ledger-account-card{padding:11px}.ledger-section-heading>span{font-size:9px}
+ #universalModal.gl-entry-modal .ledger-amount{grid-template-columns:1fr;padding:10px 12px;gap:5px}#universalModal.gl-entry-modal #glEntryAmount{text-align:left}
+}
+
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card{padding:13px;border:1px solid #dce7df;border-top:3px solid #4a9b75;border-radius:10px;background:#fbfdfb}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card:last-child{border-top-color:#b49354}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card label{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card .entry-side-badge{margin-left:0;padding:3px 6px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card label small{font-size:9px;font-weight:400;color:#8b9c91}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-selected-account{margin-top:7px;font-size:11px;background:#f0f5f1}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card .autocomplete-items{left:0;right:0;top:100%;background:#fff;z-index:90;overflow-y:auto}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card [role=option]{display:grid;gap:3px;padding:10px 12px;cursor:pointer}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card [role=option][aria-selected=true]{background:#eaf4ed}
+
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid>.voucher-entry-ledger{padding-top:0;margin-top:0;border-top:0;border-bottom:1px solid #e0e8e3;padding-bottom:15px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid>.voucher-entry-ledger .entry-account-grid{margin:14px 0 0}
+/* Compact Cash Advance and Direct Expense composers. */
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-box{width:min(700px,100%)!important;max-width:700px!important;border-radius:15px!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-header{padding:12px 17px!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-header h3{font-size:16px!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .close-modal{width:30px;height:30px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-body{padding:14px!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .entry-intro{display:none}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid{padding:14px;gap:10px 12px;border-radius:11px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .entry-section-heading{gap:8px;margin:0}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .entry-section-heading h4{font-size:12px;margin-bottom:2px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .entry-section-heading p{font-size:10px;line-height:1.4}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .entry-step{width:24px;height:24px;border-radius:7px;font-size:10px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid>.voucher-entry-ledger{padding-bottom:11px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid>.voucher-entry-ledger .entry-account-grid{gap:10px;margin:10px 0 0}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card{padding:10px;border-radius:8px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .form-group label{margin-bottom:5px;font-size:10.5px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) :is(input:not([type=file]),select,textarea){min-height:34px;padding:7px 9px;border-radius:7px;font-size:12px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-selected-account{margin-top:5px;min-height:30px;font-size:10.5px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) #createAmount{font-size:18px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) textarea{height:52px!important;min-height:52px!important;line-height:1.4}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .entry-documents{padding-top:11px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .file-upload-area{margin-top:9px;padding:10px!important;border-radius:8px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .file-upload-area p{font-size:11px!important;margin:0 0 3px!important}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer{padding:10px 15px!important;gap:8px}
+#universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer .btn{min-height:36px;padding:8px 14px;border-radius:8px;font-size:12px}
+@media(max-width:600px){
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-body{padding:11px!important}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-entry-grid{padding:11px;gap:10px}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card{padding:9px}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .modal-footer{padding:10px 12px!important}
+ #universalModal:is(.cash-advance-modal,.direct-expense-modal) .voucher-account-card input{min-height:36px}
+}
+
+/* Compact chart-of-accounts upload dialog. */
+#universalModal:has(#glFileInput) .modal-box {
+ width:min(520px,calc(100vw - 28px))!important; max-width:520px!important;
+ height:auto!important; min-height:0!important; max-height:90dvh!important;
+ border:1px solid #d4e3d9; border-radius:16px!important; overflow:hidden;
+}
+#universalModal:has(#glFileInput) .modal-header { padding:14px 18px!important; background:linear-gradient(110deg,#124b36,#21734d)!important; }
+#universalModal:has(#glFileInput) .modal-header :is(h2,h3,.close-modal) { color:#fff!important; }
+#universalModal:has(#glFileInput) .modal-header :is(h2,h3) { font-size:17px!important; }
+#universalModal:has(#glFileInput) .modal-body { padding:18px!important; overflow-y:auto; }
+.gl-bulk-intro { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.gl-bulk-icon { display:grid; place-items:center; flex:0 0 42px; height:42px; border-radius:12px; background:#e5f3e9; color:#167348; font-size:21px; }
+.gl-bulk-intro h3 { font-size:15px; margin:0 0 4px; color:#244c37; }
+.gl-bulk-intro p { font-size:12px; line-height:1.45; color:#708075; margin:0; }
+#universalModal:has(#glFileInput) .gl-upload-instructions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px; margin-bottom:14px; border:1px solid #dce7df; border-radius:10px; background:#f5f9f6; }
+.gl-upload-instructions strong { font-size:12px; color:#31543e; }
+#universalModal:has(#glFileInput) .gl-upload-instructions p { margin:5px 0 0; font-size:11px; color:#6a7c6f; }
+#universalModal:has(#glFileInput) .btn { padding:8px 11px; min-height:32px; font-size:11px; border-radius:8px; }
+.gl-bulk-upload { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; padding:22px 14px; border:1.5px dashed #9cbea9; border-radius:12px; background:#fafffb; color:#275c3c; cursor:pointer; text-align:center; }
+.gl-bulk-upload:hover,.gl-bulk-upload:focus-within { background:#edf7f0; border-color:#287a4e; }
+.gl-bulk-upload > i { font-size:25px; color:#368256; }
+.gl-bulk-upload strong { font-size:13px; }
+.gl-bulk-upload span { font-size:11px; color:#7a887e; }
+.gl-bulk-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#universalModal:has(#glFileInput) .gl-upload-status:empty { display:none; }
+#universalModal:has(#glFileInput) .modal-footer { padding:11px 18px!important; background:#f5f8f6; border-top:1px solid #e1e9e3; }
+
+/* Compact add/edit schedule entry, with the actions always accessible. */
+#scheduleEntryDialog {
+    width:min(640px,calc(100vw - 24px)); max-width:640px;
+    max-height:90dvh; box-sizing:border-box;
+}
+#scheduleEntryDialog[open] { display:flex; flex-direction:column; }
+#scheduleEntryDialog .schedule-dialog-heading { padding:12px 16px; gap:10px; flex-shrink:0; }
+#scheduleEntryDialog .schedule-dialog-heading h2 { margin:2px 0 0; font-size:17px; }
+#scheduleEntryDialog .schedule-dialog-heading p { display:none; }
+#scheduleEntryDialog .schedule-kicker { font-size:9px; }
+#scheduleEntryDialog #scheduleEntryFields { padding:12px 14px; gap:10px; overflow:auto; min-height:0; max-height:none; }
+#scheduleEntryDialog .schedule-field-section { padding:10px; border-radius:9px; }
+#scheduleEntryDialog .schedule-field-section h3 { margin:0 0 8px; gap:6px; font-size:12px; }
+#scheduleEntryDialog .schedule-field-section h3 > span { width:20px; height:20px; border-radius:5px; font-size:10px; }
+#scheduleEntryDialog .schedule-field-grid { gap:8px 12px; }
+#scheduleEntryDialog .schedule-field-section:first-child .schedule-field-grid { grid-template-columns:minmax(100px,1fr) minmax(0,2fr); }
+#scheduleEntryDialog .schedule-field-section:first-child .full-width { grid-column:auto; }
+#scheduleEntryDialog .form-group { margin:0; min-width:0; }
+#scheduleEntryDialog .form-group label { margin-bottom:4px; font-size:11px; }
+#scheduleEntryDialog .form-group input { box-sizing:border-box; width:100%; min-height:32px; padding:6px 9px; font-size:12px; border-radius:6px; }
+#scheduleEntryDialog .schedule-gl-block { padding:8px; }
+#scheduleEntryDialog .schedule-gl-block .form-group + .form-group { margin-top:7px; }
+#scheduleEntryDialog .schedule-gl-label { margin-bottom:6px; font-size:11px; }
+#scheduleEntryDialog .schedule-upload { padding:10px; gap:8px; }
+#scheduleEntryDialog .schedule-upload > i { font-size:20px; }
+#scheduleEntryDialog .schedule-upload strong { font-size:12px; }
+#scheduleEntryDialog .schedule-upload small { font-size:10px; margin-top:3px; }
+#scheduleEntryDialog .schedule-dialog-actions { flex-shrink:0; margin:0; padding:10px 14px; }
+#scheduleEntryDialog .btn { min-height:32px; padding:6px 12px!important; font-size:12px; }
+@media(max-width:480px) {
+    #scheduleEntryDialog .schedule-field-section:first-child .schedule-field-grid { grid-template-columns:1fr; }
+    #scheduleEntryDialog .schedule-gl-block { padding:7px; }
+}
+
+/* Main schedule composer: a clear toolbar, entry register and pinned actions. */
+#scheduleComposer {
+    position:fixed; inset:0; margin:auto; width:calc(100vw - 20px); max-width:1800px;
+    max-height:90dvh; box-sizing:border-box; border-radius:16px; background:#f5f8f6;
+}
+#scheduleComposer[open] { display:flex; flex-direction:column; }
+#scheduleComposer .schedule-dialog-heading { flex-shrink:0; align-items:center; padding:16px 20px; gap:12px; background:linear-gradient(110deg,#104e37,#227a50); }
+#scheduleComposer .schedule-heading-copy { flex:1; min-width:0; }
+#scheduleComposer .schedule-dialog-heading h2 { font-size:19px; margin:3px 0; }
+#scheduleComposer .schedule-dialog-heading p { font-size:12px; margin:0; color:#d2e9da; }
+#scheduleComposer .schedule-kicker { font-size:9px; letter-spacing:.12em; }
+#scheduleComposer .schedule-composer-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:11px; background:#ffffff1a; color:#fff; font-size:19px; border:1px solid #ffffff30; }
+#scheduleComposer #schedBuilder { padding:16px 18px 0; min-height:0; max-height:none; overflow:auto; }
+#scheduleComposer #schedBuilder > .overview-caption { margin:0 0 12px; font-size:12px; line-height:1.5; color:#698071; }
+#scheduleComposer #schedBuilder > .form-group { margin:0 0 12px; }
+#scheduleComposer #schedBuilder > .form-group label { font-size:12px; margin-bottom:6px; }
+#scheduleComposer #schedTitle { padding:9px 12px; min-height:36px; border:1px solid #ccddd1; border-radius:8px; background:#fff; font-size:13px; }
+#scheduleComposer .schedule-import-panel { margin:0; padding:12px 14px; border:1px dashed #adc9b6; background:#eef6f0; gap:14px; }
+#scheduleComposer .schedule-import-panel strong { font-size:12px; }
+#scheduleComposer .schedule-import-panel small { font-size:11px; line-height:1.5; max-width:470px; }
+#scheduleComposer .schedule-entry-summary { margin:14px 0 10px; padding:12px 14px; background:#fff; border:1px solid #dbe6de; border-radius:10px; }
+#scheduleComposer .schedule-composer-totals { display:flex; align-items:center; gap:28px; }
+#scheduleComposer .schedule-composer-totals span { display:flex; flex-direction:column; gap:4px; }
+#scheduleComposer .schedule-composer-totals small { font-size:10px; color:#7b8a80; }
+#scheduleComposer .schedule-composer-totals strong { font-size:16px; color:#1b5c3b; font-variant-numeric:tabular-nums; }
+#scheduleComposer .schedule-table-wrap { overflow:auto; border-radius:10px; border:1px solid #dbe5de; }
+#scheduleComposer .schedule-table-wrap table { width:100%; min-width:860px; border-collapse:collapse; }
+#scheduleComposer .schedule-table-wrap :is(th,td) { padding:9px 10px; font-size:11px; }
+#scheduleComposer .schedule-table-wrap thead th { background:#eaf2ed; color:#597363; font-size:10px; white-space:nowrap; }
+#scheduleComposer .schedule-leg-row.entry-start td { border-top:4px solid #e1ece5!important; }
+#scheduleComposer .schedule-leg-row.entry-end td { background:#f7faf8; }
+#scheduleComposer .schedule-side { font-size:9px; padding:3px 6px; min-width:48px; }
+#scheduleComposer .schedule-entry-docs { min-width:120px; }
+#scheduleComposer .schedule-entry-docs small { font-size:10px; }
+#scheduleComposer .schedule-table-wrap .btn { padding:5px 8px!important; min-height:28px; font-size:10px; }
+#scheduleComposer .overview-empty { padding:30px 18px; font-size:12px; line-height:1.6; color:#778b7d; text-align:center; }
+#scheduleComposer #schedBuilder > .schedule-dialog-actions { position:sticky; bottom:0; z-index:3; padding:12px 18px; margin:16px -18px 0; background:#fff; border-top:1px solid #d9e5dd; box-shadow:0 -5px 16px #17432d08; }
+#scheduleComposer .btn { border-radius:7px; font-size:12px; min-height:34px; padding:7px 12px!important; }
+@media(max-width:640px) {
+    #scheduleComposer { width:calc(100vw - 16px); max-height:94dvh; }
+    #scheduleComposer .schedule-dialog-heading { padding:13px 14px; }
+    #scheduleComposer .schedule-composer-icon { display:none; }
+    #scheduleComposer .schedule-dialog-heading h2 { font-size:17px; }
+    #scheduleComposer #schedBuilder { padding:12px 12px 0; }
+    #scheduleComposer .schedule-import-panel { align-items:stretch; flex-direction:column; gap:10px; }
+    #scheduleComposer .schedule-import-actions { display:flex; }
+    #scheduleComposer .schedule-entry-summary { align-items:center; gap:8px; }
+    #scheduleComposer .schedule-composer-totals { gap:16px; }
+    #scheduleComposer .schedule-composer-totals strong { font-size:14px; }
+    #scheduleComposer #schedBuilder > .schedule-dialog-actions { margin:12px -12px 0; padding:10px 12px; }
+}
+
+/* One readable row per transaction in the schedule composer. */
+#scheduleComposer .schedule-composer-entry td { vertical-align:middle; padding:12px 10px; border-bottom:1px solid #e5ece7; }
+#scheduleComposer .schedule-composer-entry:nth-child(even) td { background:#f8fbf9; }
+#scheduleComposer .schedule-composer-entry:hover td { background:#f0f7f2; }
+#scheduleComposer .schedule-entry-number { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; background:#e9f2ec; color:#36714b; font-size:11px; font-weight:700; }
+#scheduleComposer .schedule-entry-narration { display:block; min-width:110px; max-width:240px; font-size:12px; line-height:1.5; font-weight:600; overflow-wrap:anywhere; }
+#scheduleComposer .schedule-account-cell { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:110px; max-width:180px; }
+#scheduleComposer .schedule-account-cell small { font-size:10px; color:#718376; line-height:1.4; overflow-wrap:anywhere; }
+#scheduleComposer .schedule-account-code { font-size:11px; font-weight:700; padding:3px 7px; border-radius:5px; background:#eaf2ed; color:#315b40; }
+#scheduleComposer .schedule-account-code.debit { background:#fff1e7; color:#9a6134; }
+#scheduleComposer .schedule-account-code.credit { background:#e5f4eb; color:#24704a; }
+#scheduleComposer .schedule-entry-amount { white-space:nowrap; font-weight:700; color:#215b3b; font-variant-numeric:tabular-nums; text-align:right; }
+#scheduleComposer .schedule-table-wrap tfoot th { padding:13px 10px; background:#edf5ef; border-top:2px solid #d7e6dc; }
+#scheduleComposer .schedule-entry-actions { flex-direction:column; align-items:stretch; gap:5px; }
+
+/* Give the entry register most of the schedule workspace. */
+#scheduleComposer { height:92dvh; max-height:92dvh; }
+#scheduleComposer .schedule-dialog-heading { padding:10px 16px; }
+#scheduleComposer .schedule-dialog-heading p { display:none; }
+#scheduleComposer .schedule-composer-icon { width:32px; height:32px; flex-basis:32px; font-size:16px; }
+#scheduleComposer #schedBuilder {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:8px 12px;
+    flex:1;
+    min-height:0;
+    padding:12px 14px 0;
+    overflow:hidden;
+}
+#scheduleComposer #schedBuilder > .overview-caption { display:none; }
+#scheduleComposer #schedBuilder > .form-group { grid-column:1; margin:0; }
+#scheduleComposer #schedBuilder > .form-group label { display:none; }
+#scheduleComposer .schedule-import-panel { grid-column:2; grid-row:1; padding:0; margin:0; border:0; background:transparent; }
+#scheduleComposer .schedule-import-panel > div:first-child { display:none; }
+#scheduleComposer .schedule-import-actions { gap:6px; }
+#scheduleComposer .schedule-entry-summary { grid-column:1 / -1; grid-row:2; margin:0; padding:6px 10px; }
+#scheduleComposer .schedule-composer-totals { gap:20px; }
+#scheduleComposer .schedule-composer-totals span { flex-direction:row; align-items:center; gap:7px; }
+#scheduleComposer .schedule-composer-totals strong { font-size:13px; }
+#scheduleComposer .schedule-table-wrap { grid-column:1 / -1; grid-row:3; height:100%; min-height:0; overflow:auto; }
+#scheduleComposer .schedule-table-wrap thead th { position:sticky; top:0; z-index:1; }
+#scheduleComposer #schedBuilder > .schedule-dialog-actions { grid-column:1 / -1; grid-row:4; position:static; margin:0 -14px; padding:8px 14px; }
+#scheduleComposer #schedTitle { min-height:32px; padding:6px 10px; }
+#scheduleComposer .btn { min-height:30px; padding:5px 10px!important; font-size:11px; }
+@media(max-width:640px) {
+    #scheduleComposer { height:94dvh; max-height:94dvh; }
+    #scheduleComposer #schedBuilder { gap:8px; padding:10px 10px 0; }
+    #scheduleComposer .schedule-import-panel { flex-direction:row; }
+    #scheduleComposer .schedule-import-actions { flex-wrap:nowrap; }
+    #scheduleComposer .schedule-import-actions .btn { padding:6px!important; font-size:10px; }
+    #scheduleComposer #schedBuilder > .schedule-dialog-actions { margin:0 -10px; padding:8px 10px; }
+}
+
+#scheduleComposer .schedule-dialog-heading { margin:0; padding:8px 14px; }
+#scheduleComposer .schedule-dialog-heading h2 { font-size:16px; line-height:20px; margin:0; }
+#scheduleComposer .schedule-kicker { display:none; }
+#scheduleComposer .schedule-composer-icon { width:28px; height:28px; flex-basis:28px; }
+#scheduleComposer .schedule-dialog-heading .close-modal { width:28px; height:28px; min-height:0; padding:0; font-size:22px; }
+#scheduleComposer #schedBuilder { padding-top:8px; gap:5px 10px; }
+#scheduleComposer #schedTitle { height:30px; min-height:30px; box-sizing:border-box; }
+#scheduleComposer .schedule-entry-summary { padding:4px 8px; }
+#scheduleComposer .schedule-composer-totals :is(small,strong) { line-height:1.2; }
+#scheduleComposer #schedBuilder > .schedule-dialog-actions { padding-top:6px; padding-bottom:6px; }
+#scheduleComposer .btn { min-height:28px; line-height:1.2; padding:5px 9px!important; }
+
+@media(min-width:641px) {
+    #scheduleComposer #schedBuilder { grid-template-columns:minmax(180px,1fr) auto auto; grid-template-rows:auto minmax(0,1fr) auto; }
+    #scheduleComposer .schedule-entry-summary { grid-column:2; grid-row:1; border:0; background:transparent; }
+    #scheduleComposer .schedule-import-panel { grid-column:3; grid-row:1; }
+    #scheduleComposer .schedule-table-wrap { grid-column:1 / -1; grid-row:2; }
+    #scheduleComposer #schedBuilder > .schedule-dialog-actions { grid-row:3; }
+}
+
+/* Wide workspace with a dense schedule register. */
+#scheduleComposer .schedule-table-wrap :is(th,td),
+#scheduleComposer .schedule-composer-entry td { padding:6px 8px; font-size:10px; }
+#scheduleComposer .schedule-table-wrap thead th { padding:7px 8px; font-size:10px; }
+#scheduleComposer .schedule-entry-narration { font-size:11px; line-height:1.35; }
+#scheduleComposer .schedule-account-cell { gap:3px; }
+#scheduleComposer .schedule-account-cell small { font-size:10px; line-height:1.3; }
+#scheduleComposer .schedule-account-code { font-size:10px; padding:2px 5px; }
+#scheduleComposer .schedule-entry-number { width:20px; height:20px; font-size:10px; }
+#scheduleComposer .schedule-entry-actions { flex-direction:row; flex-wrap:nowrap; gap:4px; }
+#scheduleComposer .schedule-table-wrap .btn { min-height:24px; padding:3px 7px!important; font-size:10px; }
+#scheduleComposer .schedule-entry-docs { gap:3px; }
+#scheduleComposer .schedule-entry-docs small { font-size:9px; }
+#scheduleComposer .schedule-table-wrap tfoot th { padding:8px; }
+
+/* Override the legacy 840px cap on shared schedule dialogs. */
+#scheduleComposer.schedule-dialog {
+    width:calc(100vw - 20px)!important;
+    max-width:1200px!important;
+    height:92dvh!important;
+    max-height:92dvh!important;
+}
+@media(max-width:640px) {
+    #scheduleComposer.schedule-dialog { width:calc(100vw - 16px)!important; height:94dvh!important; max-height:94dvh!important; }
+}
+
+#scheduleComposer .schedule-document-view { display:flex; align-items:center; gap:5px; border:0; background:transparent; color:#1c6b44; padding:3px 0; cursor:pointer; font-size:10px; text-align:left; max-width:180px; }
+.schedule-document-view span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.schedule-document-preview { position:fixed; inset:0; margin:auto; width:min(960px,calc(100vw - 24px)); max-height:92dvh; padding:0; border:1px solid #d2e2d7; border-radius:12px; box-sizing:border-box; }
+.schedule-document-preview[open] { display:flex; flex-direction:column; }
+.schedule-document-preview::backdrop { background:#102b2680; }
+.schedule-document-preview header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; gap:12px; background:#155637; color:#fff; }
+.schedule-document-preview header strong { overflow-wrap:anywhere; font-size:14px; }
+.schedule-document-preview header button { border:0; background:transparent; color:#fff; font-size:26px; cursor:pointer; }
+.schedule-document-preview-body { padding:16px; overflow:auto; min-height:0; text-align:center; font-size:13px; }
+.schedule-document-preview-body img { max-width:100%; max-height:70dvh; object-fit:contain; }
+.schedule-document-preview-body iframe { width:100%; height:70dvh; border:0; }
+.schedule-document-preview footer { padding:12px 16px; background:#f2f7f3; }
+.schedule-document-preview footer a { color:#196f43; font-size:13px; }
+
+#scheduleEntryDialog .schedule-account-picker { width:100%; min-height:96px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; text-align:left; border:1px dashed #9fbea9; border-radius:8px; background:#f7fbf8; cursor:pointer; color:#315c40; }
+#scheduleEntryDialog .schedule-account-picker:hover,#scheduleEntryDialog .schedule-account-picker:focus-visible { border-color:#24714b; background:#edf6f0; }
+#scheduleEntryDialog .schedule-account-picker.has-account { border-style:solid; background:#edf7f0; }
+.schedule-picked-code { font-size:12px; font-weight:700; }
+.schedule-picked-name { font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+.schedule-picker-action { font-size:10px; color:#43815b; margin-top:auto; }
+.schedule-gl-picker-dialog { position:fixed; inset:0; margin:auto; width:min(620px,calc(100vw - 24px)); max-height:84dvh; padding:0; border:1px solid #c8ddcf; border-radius:14px; box-sizing:border-box; }
+.schedule-gl-picker-dialog[open] { display:flex; flex-direction:column; }
+.schedule-gl-picker-dialog::backdrop { background:#102b2670; }
+.schedule-gl-picker-dialog header { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 18px; background:#165a3c; color:#fff; flex-shrink:0; }
+.schedule-gl-picker-dialog h3 { margin:0 0 4px; font-size:17px; }
+.schedule-gl-picker-dialog header p { margin:0; font-size:11px; color:#d8eadd; }
+.schedule-gl-picker-dialog header button { border:0; color:white; background:transparent; font-size:26px; cursor:pointer; }
+.schedule-gl-picker-search { display:grid; gap:7px; padding:14px 18px; flex-shrink:0; }
+.schedule-gl-picker-search label { font-size:12px; font-weight:600; }
+.schedule-gl-picker-search input { padding:10px 12px; border:1px solid #a9c9b4; border-radius:8px; font-size:14px; width:100%; box-sizing:border-box; }
+.schedule-gl-picker-search small { font-size:11px; color:#738579; }
+.schedule-gl-picker-results { overflow:auto; padding:0 12px 12px; min-height:0; }
+.schedule-gl-option { display:grid; grid-template-columns:100px minmax(0,1fr) auto; gap:12px; align-items:center; width:100%; text-align:left; background:#fff; border:0; border-bottom:1px solid #e5eee8; padding:12px 8px; cursor:pointer; color:#2b4d37; }
+.schedule-gl-option:hover,.schedule-gl-option:focus-visible,.schedule-gl-option.is-active { background:#eaf5ee; outline:2px solid #bedbc8; outline-offset:-2px; }
+.schedule-gl-option strong { font-size:12px; overflow-wrap:anywhere; }
+.schedule-gl-option span { font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+.schedule-gl-option small { padding:5px 8px; border-radius:6px; color:#226d44; background:#e6f3eb; font-size:10px; }
+.schedule-picker-empty { padding:20px; font-size:13px; color:#6b7e71; }
+@media(max-width:480px) { .schedule-gl-option { grid-template-columns:70px minmax(0,1fr) auto; gap:8px; } }
+
+#scheduleComposer .schedule-document-view { width:100%; max-width:230px; justify-content:space-between; gap:8px; padding:4px 0; }
+#scheduleComposer .schedule-document-view .schedule-document-name { min-width:0; flex:1; }
+#scheduleComposer .schedule-document-view .schedule-document-view-label { display:inline-flex; align-items:center; gap:4px; flex-shrink:0; overflow:visible; padding:4px 7px; border:1px solid #bcd6c5; border-radius:5px; background:#eaf5ed; color:#1c6b44; font-weight:600; }
+
+#scheduleEntryDialog .schedule-file-chip .schedule-draft-document-view { background:#e8f4eb; border:1px solid #bdd7c6; color:#206c43; font-size:11px; padding:4px 8px; min-width:42px; }
+
+.autocomplete-items [role="option"][aria-selected="true"] { background:#e4f3e9!important; outline:2px solid #9ec7ac; outline-offset:-2px; }
+
+#scheduleComposer .schedule-document-buttons { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+#scheduleComposer .schedule-view-documents { color:#155b38; background:#e8f4ec; border:1px solid #a9cdb5; white-space:nowrap; }
+#scheduleComposer .schedule-view-documents:disabled { opacity:.45; cursor:not-allowed; }
+.schedule-document-list-dialog { max-width:560px; }
+.schedule-document-list-item { width:100%; display:flex; justify-content:space-between; align-items:center; gap:14px; padding:12px; margin-bottom:8px; border:1px solid #ccdfd2; border-radius:8px; background:#f5faf6; color:#225b38; cursor:pointer; text-align:left; }
+.schedule-document-list-item span { overflow-wrap:anywhere; min-width:0; }
+.schedule-document-list-item strong { flex-shrink:0; font-size:12px; }
+
+/* Search GL accounts inside Add Entry without another dialog. */
+#scheduleEntryDialog .schedule-inline-gl-results { position:static; max-height:180px; margin-top:6px; padding:4px; box-shadow:none; border:1px solid #d3e3d8; border-radius:7px; }
+#scheduleEntryDialog .schedule-inline-gl-results:empty { display:none; }
+#scheduleEntryDialog .schedule-inline-gl-results [role=option] { padding:8px; cursor:pointer; border-bottom:1px solid #edf2ee; }
+#scheduleEntryDialog .schedule-inline-gl-results strong { display:block; font-size:11px; color:#23633f; }
+#scheduleEntryDialog .schedule-inline-gl-results span { display:block; font-size:11px; line-height:1.4; color:#617568; white-space:normal; overflow-wrap:anywhere; }
+#scheduleEntryDialog .schedule-inline-gl-results [role=option]:hover { background:#edf6f0; }
+
+/* Align the amount heading, entries and total on the same right edge. */
+#scheduleComposer .schedule-table-wrap thead th:nth-child(5),
+#scheduleComposer .schedule-table-wrap tbody td.schedule-entry-amount,
+#scheduleComposer .schedule-table-wrap tfoot th.schedule-entry-amount {
+    text-align:right!important;
+    padding-right:12px!important;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+
+/* Separate right-aligned amounts from document controls. */
+#scheduleComposer .schedule-table-wrap thead th:nth-child(5),
+#scheduleComposer .schedule-table-wrap tbody td.schedule-entry-amount,
+#scheduleComposer .schedule-table-wrap tfoot th.schedule-entry-amount { padding-right:28px!important; }
+#scheduleComposer .schedule-table-wrap thead th:nth-child(6),
+#scheduleComposer .schedule-table-wrap tbody td:nth-child(6) { padding-left:18px; }
+
+/* Keep a clear gutter between amounts and document actions. */
+#scheduleComposer .schedule-table-wrap thead th:nth-child(5),
+#scheduleComposer .schedule-table-wrap tbody td.schedule-entry-amount,
+#scheduleComposer .schedule-table-wrap tfoot th.schedule-entry-amount { padding-right:44px!important; }
+#scheduleComposer .schedule-table-wrap thead th:nth-child(6),
+#scheduleComposer .schedule-table-wrap tbody td:nth-child(6) { padding-left:36px!important; }

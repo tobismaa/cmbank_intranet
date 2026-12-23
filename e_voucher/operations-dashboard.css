@@ -1,0 +1,99 @@
+/* Operations home: shared layout, refined surfaces and readable density. */
+body.operations-home {background:#f3f6f4;color:#203c30}
+body.operations-home .dashboard-content {gap:0;padding:22px!important}
+body.operations-home .dashboard-hero {width:100%!important;min-height:76px;padding:12px 0 16px!important;margin:0 0 14px!important;border:0!important;border-bottom:1px solid #dce5df!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body.operations-home .dashboard-eyebrow {display:block;font-size:10px;letter-spacing:.15em;font-weight:700;color:#648374;margin-bottom:5px}
+body.operations-home .dashboard-hero h1 {font-size:24px!important;font-weight:650;letter-spacing:-.65px;line-height:1.2}
+body.operations-home .dashboard-hero p {font-size:12px!important;line-height:1.5!important;color:#687c70!important}
+body.operations-home .hero-summary {display:block!important;background:#e7efe9;border:1px solid #d4e2d9;border-radius:9px;padding:8px 13px;min-width:110px}
+body.operations-home .hero-summary span {font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#6d8275}
+body.operations-home .hero-summary strong {font-size:12px;color:#185b40;text-transform:capitalize}
+body.operations-home #actionCards {margin-bottom:14px!important;flex-shrink:0}
+body.operations-home .operations-action-panel {padding:0;border:0;background:transparent;box-shadow:none}
+body.operations-home .operations-action-heading {margin-bottom:10px;align-items:center}
+body.operations-home .operations-action-heading .section-kicker {display:none}
+body.operations-home .operations-action-heading h2 {font-size:13px;font-weight:650;letter-spacing:-.1px}
+body.operations-home .operations-action-heading p {font-size:11px;color:#718277}
+body.operations-home .operations-action-heading>span {font-size:10px;color:#6a8173}
+body.operations-home .operations-action-grid {gap:10px}
+body.operations-home .operations-action-card {min-height:88px;padding:14px;border-radius:12px;grid-template-columns:34px minmax(0,1fr) 16px;gap:10px;background:linear-gradient(135deg,#1c674c,#114831);box-shadow:0 3px 7px #183d2710}
+body.operations-home .operations-action-card:nth-child(2) {background:linear-gradient(135deg,#99732f,#77551e)}
+body.operations-home .operations-action-card:nth-child(3) {background:linear-gradient(135deg,#366c78,#234e5b)}
+body.operations-home .operations-action-card:nth-child(4) {background:linear-gradient(135deg,#6b567e,#514061)}
+body.operations-home .operations-action-card strong {font-size:12px;font-weight:650;line-height:1.4}
+body.operations-home .operations-action-card small {font-size:10px;line-height:1.45;margin-top:4px;color:#ffffffbd}
+body.operations-home .operations-action-icon {border:1px solid #ffffff24;background:#ffffff15;border-radius:9px}
+body.operations-home .operations-action-arrow {background:transparent;font-size:10px;opacity:.8}
+body.operations-home .operations-action-card:hover {transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 16px #183d2719}
+body.operations-home .dashboard-overview {margin-top:0!important}
+body.operations-home .overview-layout {gap:14px!important;grid-template-columns:minmax(0,1.8fr) minmax(290px,.85fr)!important}
+body.operations-home .overview-panel {border:1px solid #dde7e0;border-radius:13px!important;padding:16px!important;box-shadow:0 3px 12px #1a3d2605}
+body.operations-home .overview-side-column {gap:14px!important}
+body.operations-home .overview-panel-heading {margin-bottom:10px!important}
+body.operations-home .overview-panel-heading h2 {font-size:13px;font-weight:650;letter-spacing:-.15px}
+body.operations-home .overview-caption {font-size:11px;line-height:1.45!important;color:#7a8a80}
+body.operations-home .recent-panel {display:flex;flex-direction:column;min-height:0}
+body.operations-home #recentOverview {flex:1;overflow:auto;min-height:0}
+body.operations-home .recent-table {border-collapse:collapse!important;border-spacing:0!important;min-width:570px}
+body.operations-home .recent-table th {background:#f3f7f4!important;color:#718177!important;font-size:9px!important;letter-spacing:.07em;text-transform:uppercase;font-weight:600;padding:10px!important;border:0!important;border-bottom:1px solid #e2ebe5!important;white-space:nowrap}
+body.operations-home .recent-table td {background:#fff!important;font-size:11px!important;padding:12px 10px!important;border:0!important;border-bottom:1px solid #edf1ee!important;border-radius:0!important;box-shadow:none!important}
+body.operations-home .recent-table tr:hover td {background:#f8fbf9!important}
+body.operations-home .recent-table .recent-amount {font-weight:650;font-variant-numeric:tabular-nums;color:#264b37;white-space:nowrap}
+body.operations-home .recent-table .btn-view {background:#edf5ef!important;color:#246543!important;border:1px solid #d9e9df!important;border-radius:6px!important;font-size:10px!important;padding:4px 9px!important}
+body.operations-home .overview-status {font-size:9px;padding:4px 7px;border-radius:5px;white-space:nowrap;font-weight:600}
+body.operations-home .attention-item {padding:12px 0!important;gap:10px!important}
+body.operations-home .attention-item>strong {background:#f5eedc;border:1px solid #ede2c5;color:#8b6825;border-radius:9px;font-size:20px!important;min-width:44px!important;height:44px!important;font-variant-numeric:tabular-nums}
+body.operations-home .attention-item b {font-size:12px;font-weight:650}
+body.operations-home .attention-item small {font-size:11px;line-height:1.5!important;color:#7a887f}
+body.operations-home .workflow-stage {font-size:11px!important;grid-template-columns:94px minmax(0,1fr) 24px!important;gap:8px!important}
+body.operations-home .workflow-track {height:5px;background:#edf2ee}
+body.operations-home .workflow-track>div {background:#3c8863}
+body.operations-home .workflow-stage strong {font-size:11px;color:#456651;font-variant-numeric:tabular-nums}
+@media(max-width:1100px){body.operations-home .operations-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.operations-home .main-content{height:auto;min-height:100dvh;overflow:visible}body.operations-home .dashboard-content{height:auto}body.operations-home .overview-layout{height:auto}body.operations-home .overview-side-column{height:auto;grid-template-rows:auto auto}}
+@media(max-width:900px){body.operations-home .overview-layout{grid-template-columns:minmax(0,1fr)!important}body.operations-home .dashboard-content{padding:16px!important}body.operations-home .hero-summary{display:none!important}}
+@media(max-width:480px){body.operations-home .operations-action-grid{grid-template-columns:1fr}body.operations-home .operations-action-card{min-height:72px}body.operations-home .dashboard-hero h1{font-size:21px!important}body.operations-home .operations-action-heading>span{display:none}}
+@media(prefers-reduced-motion:reduce){body.operations-home .operations-action-card{transition:none;transform:none!important}}
+@media(max-width:768px){body.operations-home .main-content{margin-left:0!important;width:100%!important;min-width:0}body.operations-home .dashboard-content{width:100%!important;min-width:0}body.operations-home .dashboard-hero{padding-top:28px!important}}
+@media(max-width:768px){body.operations-home{display:block}body.operations-home .sidebar{position:fixed}body.operations-home .main-content{max-width:100%!important}}
+/* Reserve enough height for all workflow stages on desktop and zoomed screens. */
+@media(min-width:1101px) and (min-height:650px){
+  body.operations-home .dashboard-content{padding:8px 18px 12px!important}
+  body.operations-home .dashboard-hero{min-height:62px;padding:4px 0 10px!important;margin-bottom:9px!important}
+  body.operations-home .dashboard-eyebrow{margin-bottom:3px}
+  body.operations-home .operations-action-heading{margin-bottom:7px}
+  body.operations-home .operations-action-card{min-height:72px;padding:10px 12px}
+  body.operations-home #actionCards{margin-bottom:10px!important}
+  body.operations-home .overview-layout{min-height:0;gap:10px!important}
+  body.operations-home .overview-side-column{min-height:0;grid-template-rows:minmax(150px,.75fr) minmax(252px,1fr)!important;gap:10px!important}
+  body.operations-home .overview-panel{padding:12px 14px!important}
+  body.operations-home .overview-side-column .overview-panel{overflow:auto}
+  body.operations-home .workflow-overview{gap:6px!important;margin-top:6px!important;align-content:space-evenly}
+  body.operations-home .workflow-stage{min-height:16px;line-height:1.3}
+  body.operations-home .attention-item{padding:8px 0!important}
+}
+@media(min-width:1101px) and (max-height:740px){
+  body.operations-home .main-content{height:auto;min-height:100dvh;overflow:visible}
+  body.operations-home .dashboard-content{height:auto}
+  body.operations-home .overview-layout{height:auto}
+  body.operations-home .overview-side-column{height:auto}
+}
+
+/* Keep requester quick actions compact instead of stretching across the page. */
+body.ev-overview-page #requesterActionCards {
+    width:100%;
+    max-width:640px;
+    box-sizing:border-box;
+}
+body.ev-overview-page .requester-action-panel { box-sizing:border-box; }
+
+/* Size the requester launch buttons themselves. */
+body.ev-overview-page #requesterActionCards .requester-action-panel { width:fit-content; max-width:100%; }
+body.ev-overview-page #requesterActionCards .operations-action-grid { grid-template-columns:repeat(2,minmax(0,180px)); width:fit-content; max-width:100%; }
+body.ev-overview-page #requesterActionCards .operations-action-card { width:180px; max-width:100%; box-sizing:border-box; }
+@media(max-width:520px) {
+    body.ev-overview-page #requesterActionCards .requester-action-panel { width:100%; }
+    body.ev-overview-page #requesterActionCards .operations-action-grid { grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+    body.ev-overview-page #requesterActionCards .operations-action-card { width:100%; }
+}
+
+.recent-table .recent-subject { display:block; max-width:240px; margin-top:4px; color:#718078; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }

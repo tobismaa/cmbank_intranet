@@ -1,0 +1,1 @@
+.metrics{grid-template-columns:repeat(4,1fr)}.metric-icon.gold{background:#fff0ce;color:#a87921}.metric-icon.red{background:#f8e2df;color:#a84e47}@media(max-width:800px){.metrics{grid-template-columns:repeat(2,1fr)}.metrics article{min-height:65px}}

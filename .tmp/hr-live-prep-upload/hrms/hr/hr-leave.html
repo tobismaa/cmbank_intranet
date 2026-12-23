@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Management - HR HIVE</title>
+    <link rel="stylesheet" href="hr-style.css?v=20260915">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/ui.js?v=20260910"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="../js/notifications.js?v=20260922-resend-only"></script>
+    <script src="../js/org-theme.js?v=20260711b"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <style>
+        body.hr-dashboard-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff !important;
+            color: #14532d;
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+
+        body.hr-dashboard-reference .dashboard-container.modern {
+            display: block !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        body.hr-dashboard-reference .sidebar,
+        body.hr-dashboard-reference .sidebar-overlay,
+        body.hr-dashboard-reference .sidebar-toggle-btn,
+        body.hr-dashboard-reference .sidebar-refresh-btn {
+            display: none !important;
+        }
+
+        body.hr-dashboard-reference .main-content,
+        body.hr-dashboard-reference.hr-ref-sidebar-shell .dashboard-container.modern .main-content {
+            width: min(100%, 1080px) !important;
+            min-height: 100vh !important;
+            max-height: none !important;
+            margin: 0 auto !important;
+            padding: 0 0 28px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        .hr-staff-layout-dashboard {
+            display: block;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .hr-staff-layout-dashboard .menu-button-ref {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .hr-staff-layout-dashboard .ref-top-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #16a34a, #338d18);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-text {
+            line-height: 1;
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-text span {
+            color: #16a34a;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            min-width: 0;
+            gap: 18px;
+            height: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 2px solid transparent;
+            color: #000000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links a.active {
+            border-bottom-color: #9aae72;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hr-staff-layout-dashboard .ref-icon-circle {
+            position: relative;
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 0;
+            color: #ffffff;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.16);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-icon-circle.blue { background: #233f98; }
+        .hr-staff-layout-dashboard .ref-icon-circle.green { background: #338d18; }
+        .hr-staff-layout-dashboard .ref-icon-circle.yellow { background: #ffbd17; color: #233f98; }
+
+        .hr-staff-layout-dashboard .ref-icon-badge {
+            position: absolute;
+            top: -4px;
+            right: -3px;
+            min-width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ff1d25;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .hr-staff-layout-dashboard .ref-dashboard-wrap {
+            padding: 24px 46px 0;
+        }
+
+        .hr-staff-layout-dashboard .ref-page-title {
+            margin: 0 0 14px;
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-banner {
+            min-height: 80px;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 28px;
+            border-radius: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-banner::after {
+            content: '';
+            position: absolute;
+            top: 48px;
+            right: -18px;
+            width: 165px;
+            height: 46px;
+            border-top: 2px dashed rgba(255,255,255,0.8);
+            border-radius: 50%;
+            transform: rotate(-12deg);
+        }
+
+        .hr-staff-layout-dashboard .ref-hero-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ffbd17;
+            border: 3px solid #ffffff;
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-copy h2 {
+            margin: 0 0 4px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-copy p {
+            display: grid;
+            gap: 2px;
+            margin: 0;
+            color: #ffffff;
+            font-size: 12px;
+        }
+
+        .hr-staff-layout-dashboard .ref-edit-btn {
+            min-width: 100px;
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #ffbd17;
+            color: #000000;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.94);
+            border: 1px solid rgba(25, 95, 62, 0.10);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(36, 63, 152, 0.12);
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            background: #eef5ff;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .stat-details h3 {
+            font-size: 13px;
+            color: #6b8f7d;
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #14532d;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6b8f7d;
+        }
+
+        /* Filters */
+        .filters-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+            color: #14532d;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(36, 63, 152, 0.12);
+        }
+
+        .leave-subtabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 16px;
+            padding: 6px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.82);
+        }
+
+        .leave-subtab {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 14px;
+            background: transparent;
+            color: #16a34a;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .leave-subtab.active {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.16);
+        }
+
+        .leave-tab-panel {
+            display: none;
+        }
+
+        .leave-tab-panel.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a307a;
+        }
+
+        .btn-secondary {
+            background: #eef5ff;
+            color: #16a34a;
+        }
+
+        .btn-secondary:hover {
+            background: #dceafa;
+        }
+
+        .btn-success {
+            background: #338d18;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2a7314;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Table */
+        .table-container {
+            width: 100%;
+            overflow: auto;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.94);
+            border: 1px solid rgba(25, 95, 62, 0.10);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 10px 12px;
+            background: #f8faff;
+            color: #14532d;
+            font-weight: 700;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #334155;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8faff;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            background: #eef5ff;
+            color: #16a34a;
+            font-weight: 600;
+            transition: background 0.2s ease;
+            margin-right: 3px;
+        }
+
+        .action-btn:hover {
+            background: #dceafa;
+        }
+
+        .action-btn.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-btn.success:hover {
+            background: #c3e6cb;
+        }
+
+        .action-btn.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-btn.danger:hover {
+            background: #f5c6cb;
+        }
+
+        .loading-message {
+            text-align: center;
+            color: #6b8f7d;
+            padding: 28px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            text-align: center;
+            color: #dc2626;
+            padding: 28px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 10px 0;
+        }
+
+        #pageInfo {
+            font-size: 13px;
+            color: #6b8f7d;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 0;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        .modal-content.modal-lg {
+            max-width: 800px;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: #14532d;
+            font-size: 17px;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            max-height: 78vh;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #14532d;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(36, 63, 152, 0.12);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        #policyModal .form-row:first-child {
+            grid-template-columns: minmax(96px, 0.7fr) minmax(180px, 1.35fr) minmax(180px, 1fr);
+            align-items: end;
+        }
+
+        #policyModal .form-group,
+        #policyModal .form-control,
+        #policyPayrollLevel {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        #policyModal .modal-content {
+            max-width: 860px;
+        }
+
+        .policy-table-section {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .policy-table-section h3 {
+            margin: 0 0 10px;
+            color: #14532d;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .policy-table-wrap {
+            max-height: 260px;
+            overflow: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .policy-table-wrap .data-table {
+            min-width: 820px;
+        }
+
+        .form-text {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            color: #14532d;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(36, 63, 152, 0.25);
+            border-top-color: #16a34a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .modal-spinner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .hr-staff-layout-dashboard .ref-top-nav {
+                grid-template-columns: 40px minmax(0, 1fr) auto;
+                gap: 10px;
+                padding: 9px 14px;
+            }
+
+            .hr-staff-layout-dashboard .menu-button-ref {
+                display: grid;
+                place-items: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-brand {
+                grid-column: 2;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links {
+                position: absolute;
+                top: 60px;
+                left: 10px;
+                right: 10px;
+                z-index: 1000;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                height: auto;
+                max-height: 0;
+                overflow: hidden;
+                padding: 0;
+                border-radius: 14px;
+                background: #ffffff;
+                box-shadow: none;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(-6px);
+                transition: max-height 220ms ease, padding 220ms ease, opacity 180ms ease, transform 180ms ease;
+            }
+
+            body.sidebar-open .hr-staff-layout-dashboard .ref-top-links {
+                max-height: min(70vh, 520px);
+                overflow-y: auto;
+                padding: 10px;
+                opacity: 1;
+                pointer-events: auto;
+                box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+                transform: translateY(0);
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links a {
+                min-height: 38px;
+                justify-content: center;
+                border: 0;
+                border-radius: 8px;
+                background: #eef5ff;
+                color: #16a34a;
+                font-size: 11px;
+                font-weight: 800;
+                text-align: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links a.active {
+                background: transparent;
+                color: #365a3d;
+                border-bottom: 2px solid #9aae72;
+                border-radius: 0;
+            }
+
+            .hr-staff-layout-dashboard .ref-dashboard-wrap {
+                padding: 16px 14px 24px;
+            }
+
+            .hr-staff-layout-dashboard .ref-profile-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-profile-banner::after {
+                display: none;
+            }
+
+            .hr-staff-layout-dashboard .ref-hero-avatar {
+                margin: 0 auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+            }
+
+            .filters-bar .search-input,
+            .filters-bar .filter-select,
+            .filters-bar .btn {
+                width: 100%;
+            }
+
+            .leave-subtabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .leave-subtab {
+                width: 100%;
+                padding: 10px 8px;
+                font-size: 11px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20px auto;
+            }
+
+            #policyModal {
+                padding: 64px 8px 12px;
+                box-sizing: border-box;
+                overflow-y: auto;
+            }
+
+            #policyModal .modal-content {
+                width: 100%;
+                max-width: calc(100vw - 16px);
+                margin: 0 auto;
+            }
+
+            #policyModal .modal-body {
+                max-height: calc(100dvh - 132px);
+                overflow-y: auto;
+                padding: 12px;
+            }
+
+            #policyModal .form-row:first-child {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            #policyPayrollLevel {
+                display: block;
+                width: 100%;
+                min-height: 42px;
+                font-size: 16px;
+            }
+
+            .policy-table-section {
+                margin-top: 14px;
+                padding-top: 12px;
+            }
+
+            .policy-table-wrap {
+                max-height: 240px;
+            }
+
+            .policy-table-wrap .data-table {
+                min-width: 820px;
+            }
+
+            .data-table {
+                min-width: 700px;
+                font-size: 11px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 8px 10px;
+            }
+        }
+        /* Match the compact Staff table typography. */
+        .table-container > .data-table,
+        .policy-table-wrap > .data-table {
+            font-size: 11px;
+        }
+        .table-container > .data-table th,
+        .policy-table-wrap > .data-table th {
+            font-size: 10px;
+        }
+        .table-container > .data-table td,
+        .policy-table-wrap > .data-table td {
+            font-size: 11px;
+        }
+        #policyModal .modal-content {
+            max-width: 600px;
+        }
+        #policyModal .modal-header {
+            padding: 8px 12px;
+        }
+        #policyModal .modal-header h2 {
+            font-size: 13px;
+        }
+        #policyModal .modal-body {
+            padding: 9px 12px;
+            font-size: 10px;
+        }
+        #policyModal .form-row {
+            gap: 8px;
+        }
+        #policyModal #policyForm {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px 8px;
+        }
+        #policyModal #policyForm > .form-row,
+        #policyModal #policyForm > button {
+            grid-column: 1 / -1;
+        }
+        #policyModal #policyForm > .policy-parameter-box {
+            grid-column: auto;
+        }
+        #policyModal .form-group {
+            margin-bottom: 6px;
+        }
+        #policyModal .form-group label {
+            margin-bottom: 2px;
+            font-size: 10px;
+        }
+        #policyModal .form-group input,
+        #policyModal .form-group select,
+        #policyModal .form-group textarea {
+            min-height: 30px !important;
+            height: 30px !important;
+            padding: 5px 7px !important;
+            border-radius: 6px !important;
+            font-size: 10px !important;
+            line-height: 1.1 !important;
+        }
+        #policyModal .policy-table-section {
+            margin-top: 7px;
+            padding-top: 7px;
+        }
+        #policyModal .policy-table-section h3 {
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+        #policyModal .policy-table-wrap {
+            max-height: 150px;
+            border-radius: 7px;
+        }
+        #policyModal .policy-table-wrap .data-table {
+            min-width: 620px;
+        }
+        #policyModal .policy-table-wrap .data-table th,
+        #policyModal .policy-table-wrap .data-table td {
+            padding: 4px 6px;
+            font-size: 9px;
+        }
+        .hr-staff-layout-dashboard .table-container {
+            width: min(100%, 980px);
+        }
+        .hr-staff-layout-dashboard .table-container .data-table {
+            min-width: 820px;
+        }
+        .hr-staff-layout-dashboard > .ref-dashboard-wrap .policy-table-wrap {
+            width: min(100%, 900px);
+        }
+        .hr-staff-layout-dashboard > .ref-dashboard-wrap .policy-table-wrap .data-table {
+            min-width: 720px;
+        }
+        @media (max-width: 768px) {
+            #policyModal .modal-content {
+                max-width: calc(100vw - 12px);
+            }
+            #policyModal #policyForm {
+                grid-template-columns: 1fr;
+            }
+            #policyModal #policyForm > .policy-parameter-box {
+                grid-column: 1;
+            }
+            #policyModal .policy-table-wrap {
+                max-height: 180px;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <link rel="stylesheet" href="dashboard-design.css?v=20260912">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="workspace-design.css?v=20260918-compact-tables">
+<style>
+#viewLeaveModal .modal-content { width:min(1050px,94vw) !important; max-width:1050px !important; max-height:90vh; overflow:auto; border-radius:16px; padding:0; }
+#viewLeaveModal .modal-header { background:#166534 !important; color:#fff !important; padding:20px 24px; }
+#viewLeaveModal .modal-header h2,#viewLeaveModal .close-modal { color:#fff !important; }
+#viewLeaveModal #leaveDetails { padding:20px 24px; }
+.leave-review-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.leave-review-grid section { border:1px solid #dce5df; border-radius:10px; padding:16px; }
+.leave-review-grid h3 { font-size:14px; color:#166534; margin:0 0 12px; }
+.leave-review-grid dl { margin:0 0 16px; }
+.leave-review-row { display:grid; grid-template-columns:43% 57%; padding:8px 0; border-bottom:1px solid #edf1ee; font-size:12px; gap:6px; }
+.leave-review-row dt { color:#63776a; }.leave-review-row dd { margin:0; color:#243b2d; font-weight:600; overflow-wrap:anywhere; }
+.leave-review-history { padding:14px 0; font-size:12px; }.leave-review-history summary { cursor:pointer; font-weight:600; color:#166534; }
+.leave-review-actions { position:sticky; bottom:0; padding:14px 0; background:#fff; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #dce5df; }
+#hrWorkspacePage.hr-leave-page .leave-subtabs {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:7px !important;
+    padding:7px !important;
+    margin-bottom:18px !important;
+    border:1px solid #d8e7dd !important;
+    border-radius:10px !important;
+    background:#edf4ef !important;
+    box-shadow:none !important;
+}
+#hrWorkspacePage.hr-leave-page .leave-subtab {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    min-height:38px !important;
+    padding:8px 14px !important;
+    border:1px solid transparent !important;
+    border-radius:8px !important;
+    background:transparent !important;
+    color:#3f5a49 !important;
+    font-size:13px !important;
+    font-weight:700 !important;
+    line-height:1.2 !important;
+    cursor:pointer;
+    box-shadow:none !important;
+    transition:background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease !important;
+}
+#hrWorkspacePage.hr-leave-page .leave-subtab:hover,
+#hrWorkspacePage.hr-leave-page .leave-subtab:focus-visible {
+    background:#ffffff !important;
+    color:#14532d !important;
+    border-color:#b9d6c3 !important;
+    box-shadow:0 6px 15px rgba(20,83,45,.10) !important;
+    transform:translateY(-1px);
+    outline:none;
+}
+#hrWorkspacePage.hr-leave-page .leave-subtab.active {
+    background:#166534 !important;
+    color:#ffffff !important;
+    border-color:#166534 !important;
+    box-shadow:0 7px 16px rgba(22,101,52,.22) !important;
+}
+#hrWorkspacePage.hr-leave-page .leave-subtab.active:hover,
+#hrWorkspacePage.hr-leave-page .leave-subtab.active:focus-visible {
+    background:#14532d !important;
+    color:#ffffff !important;
+    border-color:#14532d !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal {
+    padding:24px 14px !important;
+    box-sizing:border-box;
+    overflow-y:auto !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .modal-content {
+    width:min(1100px, 96vw) !important;
+    max-width:1100px !important;
+    min-height:min(720px, 88vh) !important;
+    max-height:90vh !important;
+    margin:0 auto !important;
+    border-radius:14px !important;
+    overflow:hidden !important;
+    display:flex;
+    flex-direction:column;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .modal-header {
+    flex:0 0 auto;
+    padding:16px 22px !important;
+    background:#166534 !important;
+    color:#ffffff !important;
+    border-bottom:0 !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .modal-header h2,
+#hrWorkspacePage.hr-leave-page #policyModal .close-modal {
+    color:#ffffff !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .modal-header h2 {
+    font-size:18px !important;
+    line-height:1.25 !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .modal-body {
+    flex:1 1 auto;
+    min-height:0;
+    max-height:none !important;
+    overflow:auto !important;
+    padding:18px 22px 20px !important;
+    font-size:12px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal #policyForm {
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr)) !important;
+    gap:12px !important;
+    align-items:end;
+}
+#hrWorkspacePage.hr-leave-page #policyModal #policyForm > .form-row:first-child {
+    grid-column:1 / -1 !important;
+    display:grid;
+    grid-template-columns:minmax(120px,.7fr) minmax(240px,1.4fr) minmax(220px,1fr) !important;
+    gap:12px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal #policyForm > .policy-parameter-box {
+    grid-column:auto !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal #policyForm > .form-row:not(:first-child) {
+    grid-column:4 / 6 !important;
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+    gap:12px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal #policyForm > button {
+    grid-column:1 / -1 !important;
+    justify-self:end;
+    width:auto !important;
+    min-width:150px;
+    min-height:38px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .form-group {
+    margin-bottom:0 !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .form-group label {
+    margin-bottom:5px !important;
+    font-size:11px !important;
+    font-weight:700 !important;
+    color:#2f4a38 !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .form-group input,
+#hrWorkspacePage.hr-leave-page #policyModal .form-group select,
+#hrWorkspacePage.hr-leave-page #policyModal .form-group textarea {
+    min-height:38px !important;
+    height:38px !important;
+    padding:8px 10px !important;
+    border-radius:8px !important;
+    font-size:12px !important;
+    line-height:1.25 !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .policy-table-section {
+    margin-top:18px !important;
+    padding-top:16px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .policy-table-section h3 {
+    margin-bottom:10px !important;
+    font-size:15px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .policy-table-wrap {
+    width:100% !important;
+    max-height:310px !important;
+    border-radius:10px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .policy-table-wrap .data-table {
+    min-width:900px !important;
+}
+#hrWorkspacePage.hr-leave-page #policyModal .policy-table-wrap .data-table th,
+#hrWorkspacePage.hr-leave-page #policyModal .policy-table-wrap .data-table td {
+    padding:8px 10px !important;
+    font-size:11px !important;
+    line-height:1.35 !important;
+}
+@media(max-width:650px) {.leave-review-grid {grid-template-columns:1fr;} }
+@media(max-width:760px) {
+    #hrWorkspacePage.hr-leave-page #policyModal { padding:10px !important; }
+    #hrWorkspacePage.hr-leave-page #policyModal .modal-content { width:100% !important; min-height:0 !important; max-height:94vh !important; }
+    #hrWorkspacePage.hr-leave-page #policyModal .modal-body { padding:14px !important; }
+    #hrWorkspacePage.hr-leave-page #policyModal #policyForm,
+    #hrWorkspacePage.hr-leave-page #policyModal #policyForm > .form-row:first-child,
+    #hrWorkspacePage.hr-leave-page #policyModal #policyForm > .form-row:not(:first-child) { grid-column:1 / -1 !important; grid-template-columns:1fr !important; }
+    #hrWorkspacePage.hr-leave-page #policyModal #policyForm > button { justify-self:stretch; width:100% !important; }
+}
+</style><link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85" id="hrWorkspacePage" class="hr-dashboard-reference hr-redesign hr-leave-page">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <section class="hr-staff-layout-dashboard" aria-label="HR dashboard">
+                <header class="ref-top-nav">
+                    <button class="menu-button-ref" id="dashboardMenuBtn" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+
+                    <a class="ref-top-brand" href="hr-dashboard.html" aria-label="HR HIVE Dashboard"><img class="hr-hive-logo" src="../assets/hr-hive-logo.svg" width="1250" height="355" alt="HR HIVE - Human Intelligence Value and Engagement"></a>
+
+                    <nav class="ref-top-links nav-menu" aria-label="HR navigation">
+                        <a href="hr-dashboard.html">Dashboard</a>
+                        <a href="hr-staff.html">Staff Management</a>
+                        <a href="hr-roles.html">Roles</a>
+                        <a class="active" href="hr-leave.html">Leave</a>
+                        <a href="hr-payroll.html">Payroll</a>
+                        <a href="hr-appraisal.html">Performance</a>
+                    </nav>
+
+                    <div class="ref-top-icons">
+                        <a class="ref-icon-circle blue" href="#" id="topNotificationBtn" aria-label="Notifications" title="Notifications">
+                            &#128276;
+                            <span class="ref-icon-badge" id="topNotificationBadge" style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle green" href="#" data-chat-open="true" aria-label="Messages" title="Messages">
+                            &#128172;
+                            <span class="ref-icon-badge" data-chat-badge style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle yellow" href="#" aria-label="HR profile">
+                            <span>HR</span>
+                        </a>
+                        <a class="ref-icon-circle blue logout-button" href="#" id="logout" aria-label="Logout" title="Logout">Logout</a>
+                    </div>
+                </header>
+
+                <div class="ref-dashboard-wrap">
+                    <section class="ref-profile-banner">
+                        <div class="ref-hero-avatar" id="hrProfileAvatar">HR</div>
+                        <div class="ref-profile-copy">
+                            <h2 id="welcomeHeading">Leave Management</h2>
+                            <p>
+                                <span id="hrProfileName">HR Administrator</span>
+                                <span id="hrProfileMeta">Manage leave requests and policies</span>
+                            </p>
+                        </div>
+                        <button class="ref-edit-btn" onclick="showLeavePolicyModal()">&#9881; Policy</button>
+                    </section>
+
+                    <!-- Leave Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">&#9203;</div>
+                            <div class="stat-details">
+                                <h3>Pending Requests</h3>
+                                <p class="stat-value" id="pendingCount">-</p>
+                                <p class="stat-label">awaiting approval</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">&#9989;</div>
+                            <div class="stat-details">
+                                <h3>Approved This Month</h3>
+                                <p class="stat-value" id="approvedCount">-</p>
+                                <p class="stat-label">this month</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">&#128202;</div>
+                            <div class="stat-details">
+                                <h3>Total Days</h3>
+                                <p class="stat-value" id="totalDays">-</p>
+                                <p class="stat-label">approved this month</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">&#128101;</div>
+                            <div class="stat-details">
+                                <h3>Employees on Leave</h3>
+                                <p class="stat-value" id="onLeave">-</p>
+                                <p class="stat-label">currently</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="leave-subtabs" role="tablist" aria-label="Leave management sections">
+                        <button type="button" class="leave-subtab active" data-leave-tab="requests">Employee Leave</button>
+                        <button type="button" class="leave-subtab" data-leave-tab="approvals">HR Approvals <span id="leaveApprovalTabCount"></span></button>
+                        <button type="button" class="leave-subtab" data-leave-tab="policies">Create Leave Policies</button>
+                    </div>
+
+                    <section class="leave-tab-panel active" id="leaveTabRequests">
+                        <!-- Filters -->
+                        <div class="filters-bar">
+                            <select id="filterStatus" class="filter-select">
+                                <option value="" selected>All Status</option>
+                                <option value="pending_supervisor">Pending Supervisor</option>
+                                <option value="pending_hr">Pending HR</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                            <input type="text" id="searchStaff" placeholder="Search employee..." class="search-input">
+                            <input type="month" id="filterMonth" class="filter-select" value="">
+                            <button class="btn btn-secondary" onclick="applyLeaveFilters()">Apply</button>
+                            <button class="btn btn-success" onclick="exportLeaveReport()">&#128229; Export</button>
+                        </div>
+
+                        <!-- Leave Requests Table -->
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Leave Type</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Days</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Approved By</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaveList">
+                                    <tr><td colspan="9" class="loading-message">Loading leave requests...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="pagination">
+                            <button class="btn btn-secondary" id="prevPage" disabled>Previous</button>
+                            <span id="pageInfo">Page 1</span>
+                            <button class="btn btn-secondary" id="nextPage">Next</button>
+                        </div>
+                    </section>
+
+                    <section class="leave-tab-panel" id="leaveTabPolicies">
+                        <!-- Saved Leave Policies Table -->
+                        <div class="recent-section">
+                            <div class="section-header">
+                                <h2>Saved Leave Policies</h2>
+                                <button class="btn btn-secondary" onclick="showLeavePolicyModal()">&#9881; Manage Policy</button>
+                            </div>
+                            <div class="policy-table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Year</th>
+                                            <th>Payroll Level</th>
+                                            <th>Annual</th>
+                                            <th>Casual</th>
+                                            <th>Compassionate</th>
+                                            <th>Examination</th>
+                                            <th>Maternity</th>
+                                            <th>Paternity</th>
+                                            <th>Carryover</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pagePolicyList" data-policy-list>
+                                        <tr><td colspan="10" class="loading-message">Loading saved policies...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Leave Policy Modal -->
+    <div id="policyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Leave Policy Settings</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="policyForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Year</label>
+                            <input type="number" id="policyYear" class="form-control" min="2000" max="2100">
+                        </div>
+                        <div class="form-group">
+                            <label>Payroll Level</label>
+                            <select id="policyPayrollLevel" class="form-control">
+                                <option value="">All payroll levels (default)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Carryover Valid Until (Month)</label>
+                            <select id="carryoverUntilMonth" class="form-control">
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3" selected>March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group policy-parameter-box">
+                        <label>Annual Leave (days)</label>
+                        <input type="number" id="entAnnual" class="form-control" value="20" min="0" max="365">
+                    </div>
+
+                    <div class="form-group policy-parameter-box">
+                        <label>Casual Leave (days)</label>
+                        <input type="number" id="entCasual" class="form-control" value="5" min="0" max="365">
+                    </div>
+
+                    <div class="form-group policy-parameter-box">
+                        <label>Compassionate Leave (days)</label>
+                        <input type="number" id="entCompassionate" class="form-control" value="3" min="0" max="365">
+                    </div>
+
+                    <div class="form-group policy-parameter-box">
+                        <label>Examination Leave (days)</label>
+                        <input type="number" id="entExamination" class="form-control" value="5" min="0" max="365">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Maternity Leave (days)</label>
+                            <input type="number" id="entMaternity" class="form-control" value="90" min="0" max="365">
+                        </div>
+                        <div class="form-group">
+                            <label>Paternity Leave (days)</label>
+                            <input type="number" id="entPaternity" class="form-control" value="14" min="0" max="365">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Save Policy</button>
+                </form>
+
+                <div class="policy-table-section">
+                    <h3>Saved Leave Policies</h3>
+                    <div class="policy-table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Payroll Level</th>
+                                    <th>Annual</th>
+                                    <th>Casual</th>
+                                    <th>Compassionate</th>
+                                    <th>Examination</th>
+                                    <th>Maternity</th>
+                                    <th>Paternity</th>
+                                    <th>Carryover</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="policyList" data-policy-list>
+                                <tr><td colspan="10" class="loading-message">Loading saved policies...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Leave Modal -->
+    <div id="viewLeaveModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Leave Request Details</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="leaveDetails">
+                <div class="loading-message">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="hr-profile.js?v=20260930-shared-access"></script>
+    <script src="hr-sidebar.js?v=20260930-restore-hr-tabs"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentPage = 1;
+        let totalCount = 0;
+        const itemsPerPage = 10;
+        let currentOrg = null;
+        let currentHR = null;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let orgStaffIndexCache = null;
+        let payrollLevelsCache = [];
+        let savedLeavePolicyRows = [];
+        let editingPolicyKey = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            uiPageSpinner?.show('Loading leave records...');
+            try {
+            await checkAuth();
+            await loadHRData();
+            await loadPayrollLevels();
+            await loadSavedLeavePolicies();
+            await loadStats();
+            if (location.hash.replace('#', '') === 'approvals') {
+                switchLeaveTab('approvals');
+            }
+            await loadLeaveRequests();
+            updateMonthYear();
+            setupEventListeners();
+            } finally {
+                uiPageSpinner?.hide();
+            }
+        });
+
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+        }
+
+        async function loadPayrollLevels() {
+            if (!currentOrg) return;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('payroll_levels')
+                    .select('id, name')
+                    .eq('organization_id', currentOrg);
+
+                if (error) throw error;
+                payrollLevelsCache = (data || []).sort((a, b) =>
+                    String(a.name || '').localeCompare(String(b.name || ''))
+                );
+
+                const select = document.getElementById('policyPayrollLevel');
+                if (select) {
+                    select.innerHTML = '<option value="">All payroll levels (default)</option>' +
+                        payrollLevelsCache.map(level => `<option value="${level.id}">${level.name}</option>`).join('');
+                    Array.from(select.options).forEach(option => {
+                        option.dataset.baseLabel = option.textContent;
+                    });
+                    refreshPayrollLevelAvailability();
+                }
+            } catch (error) {
+                console.warn('Payroll level load warning:', error);
+                payrollLevelsCache = [];
+            }
+        }
+
+        function leavePolicyKey(year, payrollLevelId = '') {
+            return `${Number(year)}|${payrollLevelId == null ? '' : String(payrollLevelId)}`;
+        }
+
+        function refreshPayrollLevelAvailability() {
+            const select = document.getElementById('policyPayrollLevel');
+            if (!select) return;
+
+            const year = Number(document.getElementById('policyYear')?.value) || new Date().getFullYear();
+            const existingKeys = new Set(
+                savedLeavePolicyRows
+                    .filter(row => Number(row.year) === year)
+                    .map(row => leavePolicyKey(row.year, row.payroll_level_id))
+            );
+
+            Array.from(select.options).forEach(option => {
+                const levelId = option.value || '';
+                const key = leavePolicyKey(year, levelId);
+                const isExisting = existingKeys.has(key);
+                const isCurrentEdit = editingPolicyKey === key;
+                option.disabled = isExisting && !isCurrentEdit;
+                option.textContent = option.dataset.baseLabel || option.textContent;
+                if (option.disabled) option.textContent += ' (already set)';
+            });
+        }
+
+        async function loadHRData() {
+            try {
+                const hrUser = await window.getCurrentHRProfile(supabaseClient);
+
+                if (hrUser) {
+                    currentHR = hrUser;
+                    currentOrg = hrUser.organization_id;
+                    
+                    // Update profile
+                    document.getElementById('hrProfileName').textContent = hrUser.name || 'HR Administrator';
+                }
+            } catch (error) {
+                console.error('Error loading HR data:', error);
+            }
+        }
+
+        async function loadStats() {
+            if (!currentOrg) return;
+
+            try {
+                const staffIndex = await loadOrgStaffIndex();
+                const staffIds = staffIndex.ids || [];
+                if (!staffIds.length) {
+                    document.getElementById('pendingCount').textContent = 0;
+                    document.getElementById('approvedCount').textContent = 0;
+                    document.getElementById('totalDays').textContent = 0;
+                    document.getElementById('onLeave').textContent = 0;
+                    return;
+                }
+
+                // Pending requests
+                const { count: pending } = await supabaseClient
+                    .from('leave_requests')
+                    .select('id', { count: 'exact', head: true })
+                    .in('staff_id', staffIds)
+                    .eq('status', 'pending_hr');
+                document.getElementById('pendingCount').textContent = pending || 0;
+
+                // Approved this month
+                const startOfMonth = new Date(currentYear, currentMonth, 1).toISOString().split('T')[0];
+                const endOfMonth = new Date(currentYear, currentMonth + 1, 0).toISOString().split('T')[0];
+
+                const { count: approved } = await supabaseClient
+                    .from('leave_requests')
+                    .select('id', { count: 'exact', head: true })
+                    .in('staff_id', staffIds)
+                    .eq('status', 'approved')
+                    .gte('start_date', startOfMonth)
+                    .lte('start_date', endOfMonth);
+                document.getElementById('approvedCount').textContent = approved || 0;
+
+                // Total days approved this month
+                const { data: leaves } = await supabaseClient
+                    .from('leave_requests')
+                    .select('start_date, end_date')
+                    .in('staff_id', staffIds)
+                    .eq('status', 'approved')
+                    .gte('start_date', startOfMonth)
+                    .lte('start_date', endOfMonth);
+
+                let totalDays = 0;
+                if (leaves) {
+                    leaves.forEach(leave => {
+                        const days = workingDaysBetween(leave.start_date, leave.end_date);
+                        totalDays += days;
+                    });
+                }
+                document.getElementById('totalDays').textContent = totalDays;
+
+                // Currently on leave
+                const today = new Date().toISOString().split('T')[0];
+                const { count: onLeave } = await supabaseClient
+                    .from('leave_requests')
+                    .select('id', { count: 'exact', head: true })
+                    .in('staff_id', staffIds)
+                    .eq('status', 'approved')
+                    .lte('start_date', today)
+                    .gte('end_date', today);
+                document.getElementById('onLeave').textContent = onLeave || 0;
+
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function getLeaveRequestPage(requests, { status, month, currentPage, itemsPerPage }) {
+            const matching = requests.filter(row =>
+                (!status || row.status === status) &&
+                (!month || String(row.start_date || '').slice(0, 7) === month)
+            ).sort((a, b) => {
+                const dateOrder = (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
+                return dateOrder || String(a.id).localeCompare(String(b.id));
+            });
+            const page = Math.min(Math.max(1, currentPage), Math.max(1, Math.ceil(matching.length / itemsPerPage)));
+            return { count: matching.length, currentPage: page, rows: matching.slice((page - 1) * itemsPerPage, page * itemsPerPage) };
+        }
+
+        function applyLeaveFilters() {
+            currentPage = 1;
+            return loadLeaveRequests();
+        }
+
+        async function loadLeaveRequests() {
+            if (!currentOrg) return;
+
+            try {
+                const staffIndex = await loadOrgStaffIndex();
+                const allStaffIds = staffIndex.ids || [];
+                if (!allStaffIds.length) {
+                    totalCount = 0;
+                    renderLeaveRequests([]);
+                    updatePagination();
+                    return;
+                }
+
+                const search = document.getElementById('searchStaff').value;
+                let staffIdsForQuery = allStaffIds;
+                if (search && String(search).trim()) {
+                    const needle = String(search).trim().toLowerCase();
+                    staffIdsForQuery = (staffIndex.staff || [])
+                        .filter(s => {
+                            const hay = [
+                                s?.name,
+                                s?.other_names,
+                                s?.surname,
+                                s?.staff_number,
+                                s?.employee_id
+                            ].map(v => String(v || '').toLowerCase());
+                            return hay.some(v => v.includes(needle));
+                        })
+                        .map(s => s.id);
+
+                    if (!staffIdsForQuery.length) {
+                        totalCount = 0;
+                        renderLeaveRequests([]);
+                        updatePagination();
+                        return;
+                    }
+                }
+
+                // Keep the Firestore query to a single field; filter and sort locally
+                // so status/month combinations do not require composite indexes.
+                const { data: requests, error } = await supabaseClient
+                    .from('leave_requests')
+                    .select('*')
+                    .in('staff_id', staffIdsForQuery);
+                if (error) throw error;
+
+                const page = getLeaveRequestPage(requests || [], {
+                    status: document.getElementById('filterStatus').value,
+                    month: document.getElementById('filterMonth').value,
+                    currentPage,
+                    itemsPerPage
+                });
+                totalCount = page.count;
+                currentPage = page.currentPage;
+                const data = page.rows;
+
+                const enriched = (data || []).map(l => {
+                    const staff = staffIndex.byId.get(l.staff_id) || null;
+                    const approver = l.approved_by ? (staffIndex.byId.get(l.approved_by) || null) : null;
+                    return { ...l, staff, approver };
+                });
+
+                renderLeaveRequests(enriched);
+                updatePagination();
+
+            } catch (error) {
+                console.error('Error loading leave requests:', error?.code, error?.message, error);
+                document.getElementById('leaveList').innerHTML =
+                    `<tr><td colspan="9" class="error-message">Error loading leave requests: ${escapeHtml(error?.message || 'Please try again.')}</td></tr>`;
+            }
+        }
+
+        function renderLeaveRequests(leaves) {
+            const tbody = document.getElementById('leaveList');
+            
+            if (leaves.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="loading-message">No leave requests found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = leaves.map(leave => {
+                const days = workingDaysBetween(leave.start_date, leave.end_date);
+                
+                const normalized = String(leave.status || '').toLowerCase();
+                const statusClass = normalized === 'approved' ? 'approved' :
+                                   normalized === 'rejected' ? 'rejected' : 'pending';
+                const statusLabel = normalized === 'pending_supervisor' ? 'Pending Supervisor'
+                                  : normalized === 'pending_hr' ? 'Pending HR'
+                                  : (leave.status || 'pending');
+
+                return `
+                    <tr>
+                        <td><strong>${leave.staff?.name || 'Unknown'}</strong></td>
+                        <td>${leave.leave_type || 'Annual'}</td>
+                        <td>${new Date(leave.start_date).toLocaleDateString()}</td>
+                        <td>${new Date(leave.end_date).toLocaleDateString()}</td>
+                        <td>${days} days</td>
+                        <td>${leave.reason || 'N/A'}</td>
+                        <td><span class="status ${statusClass}">${statusLabel}</span></td>
+                        <td>${leave.approver?.name || '—'}</td>
+                        <td>
+                            <button class="action-btn" onclick="viewLeave('${leave.id}')">View</button>
+                            ${normalized === 'pending_hr' ? `
+                                <button class="action-btn success" onclick="approveLeave('${leave.id}')">Approve</button>
+                                <button class="action-btn danger" onclick="rejectLeave('${leave.id}')">Reject</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadOrgStaffIndex() {
+            if (!currentOrg) return { orgId: null, staff: [], ids: [], byId: new Map() };
+            if (orgStaffIndexCache && orgStaffIndexCache.orgId === currentOrg) return orgStaffIndexCache;
+
+            const { data, error } = await supabaseClient
+                .from('staff')
+                .select('*')
+                .eq('organization_id', currentOrg);
+
+            if (error) throw error;
+
+            const staff = data || [];
+            const byId = new Map(staff.map(s => [s.id, s]));
+            const ids = staff.map(s => s.id);
+            orgStaffIndexCache = { orgId: currentOrg, staff, ids, byId };
+            return orgStaffIndexCache;
+        }
+
+        async function viewLeave(id) {
+            try {
+                document.getElementById('viewLeaveModal').style.display = 'block';
+                document.getElementById('leaveDetails').innerHTML = '<div class="loading-message">Loading...</div>';
+
+                const { data: leave, error } = await supabaseClient
+                    .from('leave_requests')
+                    .select(`
+                        *,
+                        staff:staff_id(*),
+                        approver:approved_by(name)
+                    `)
+                    .eq('id', id)
+                    .single();
+
+                if (error) throw error;
+
+                const days = workingDaysBetween(leave.start_date, leave.end_date);
+                const [reliefResult, historyResult, policyResult] = await Promise.all([
+                    leave.relieving_officer_id ? supabaseClient.from('staff').select('name,staff_number').eq('id',leave.relieving_officer_id).maybeSingle() : Promise.resolve({data:null}),
+                    supabaseClient.from('leave_requests').select('*').eq('staff_id',leave.staff_id).order('created_at',{ascending:false}),
+                    supabaseClient.from('leave_entitlements').select('*').eq('organization_id',currentOrg).eq('year',new Date(leave.start_date).getFullYear())
+                ]);
+                const row = (label,value) => `<div class="leave-review-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value ?? 'Not provided')}</dd></div>`;
+                const date = value => value ? new Date(value).toLocaleDateString() : 'Not provided';
+                const type = String(leave.leave_type || 'Annual').toLowerCase();
+                const policies=(policyResult.data || []).filter(p=>String(p.leave_type).toLowerCase()===type);
+                const policy=policies.find(p=>p.payroll_level_id && String(p.payroll_level_id)===String(leave.staff?.payroll_level_id)) || policies.find(p=>!p.payroll_level_id);
+                const history=historyResult.data || [];
+                const taken=history.filter(item=>item.status==='approved' && String(item.leave_type || 'Annual').toLowerCase()===type && new Date(item.start_date).getFullYear()===new Date(leave.start_date).getFullYear()).reduce((sum,item)=>sum+workingDaysBetween(item.start_date,item.end_date),0);
+                const relief=reliefResult.data;
+                const resume=new Date(leave.end_date+'T12:00:00'); do {resume.setDate(resume.getDate()+1);} while([0,6].includes(resume.getDay()));
+                const attachment=leave.handover_url || leave.attachment_url || leave.document_url;
+                let attachmentHtml='No attachment available';
+                if(attachment) { try { const url=new URL(attachment); if(['https:','http:'].includes(url.protocol)) attachmentHtml=`<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener">Open handover document</a>`; } catch {} }
+                document.getElementById('leaveDetails').innerHTML = `
+                    <div class="leave-review-grid">
+                      <section><h3>Employee &amp; request</h3><dl>
+                       ${row('Staff name',leave.staff?.name)}${row('Staff number',leave.staff?.staff_number)}${row('Role',leave.staff?.role)}
+                       ${row('Relief officer',relief ? `${relief.name} (${relief.staff_number || 'No staff number'})` : 'Not assigned')}
+                       ${row('Start date',date(leave.start_date))}${row('End date',date(leave.end_date))}${row('Resumption date',date(leave.resumption_date || resume))}
+                       ${row('Duration',`${days} working days`)}${row('Contact number',leave.contact_number || leave.staff?.phone_number)}${row('Address',leave.address || leave.staff?.contact_address)}${row('Reason for leave',leave.reason)}
+                      </dl></section>
+                      <section><h3>Leave entitlement &amp; approval</h3><dl>
+                       ${row('Leave type',leave.leave_type || 'Annual')}${row('Annual entitlement',policy ? `${policy.total_days} days` : 'Not configured')}
+                       ${row('Total taken this year',historyResult.error ? 'Unavailable' : `${taken} days`)}
+                       ${row('Recorded leave balance',leave.staff?.leave_balance != null ? `${leave.staff.leave_balance} days` : 'Not recorded')}
+                       ${row('Carry over',leave.carryover_days != null ? `${leave.carryover_days} days` : 'Not recorded')}
+                       ${row('Status',String(leave.status || 'pending').replaceAll('_',' '))}${row('Supervisor approved',date(leave.supervisor_approved_at))}${row('HR approved',date(leave.hr_approved_at))}
+                      </dl><h3>Handover attachment</h3><p>${attachmentHtml}</p></section>
+                    </div>
+                    <details class="leave-review-history"><summary>View leave history (${history.length})</summary>${historyResult.error ? '<p>Unable to load leave history.</p>' : history.map(item=>`<p>${escapeHtml(item.leave_type || 'Leave')} &middot; ${date(item.start_date)} ? ${date(item.end_date)} &middot; ${escapeHtml(item.status)}</p>`).join('')}</details>
+                    ${String(leave.status).toLowerCase()==='pending_hr' ? `<div class="leave-review-actions"><button class="btn btn-danger" onclick="rejectLeave('${leave.id}')">Reject request</button><button class="btn btn-success" onclick="approveLeave('${leave.id}')">Approve leave</button></div>` : ''}
+                `;
+
+            } catch (error) {
+                alert('Error loading leave details: ' + error.message);
+            }
+        }
+
+        async function approveLeave(id) {
+            try {
+                const { data: leave } = await supabaseClient
+                    .from('leave_requests')
+                    .select('staff_id, start_date, end_date, leave_type')
+                    .eq('id', id)
+                    .single();
+
+                const days = workingDaysBetween(leave.start_date, leave.end_date);
+
+                const { data: approvedLeave, error } = await supabaseClient
+                    .from('leave_requests')
+                    .update({
+                        status: 'approved',
+                        approved_by: currentHR?.id,
+                        approved_at: new Date().toISOString(),
+                        hr_approved_at: new Date().toISOString()
+                    })
+                    .select('id')
+                    .eq('id', id)
+                    .eq('status', 'pending_hr');
+
+                if (error) throw error;
+                if (!approvedLeave?.length) throw new Error('This leave request has already been reviewed. Refresh the leave list and try again.');
+
+                const { data: leaveStaff } = await supabaseClient
+                    .from('staff')
+                    .select('email, name')
+                    .eq('id', leave.staff_id)
+                    .maybeSingle();
+
+                const { data: organizationStaff, error: organizationStaffError } = await supabaseClient
+                    .from('staff')
+                    .select('email')
+                    .eq('organization_id', currentOrg)
+                    .eq('status', 'active')
+                    .neq('user_type', 'hr');
+
+                let emailWarning = '';
+                if (organizationStaffError) {
+                    emailWarning = 'The leave was approved, but the staff email list could not be loaded.';
+                    console.error('Approved leave staff-recipient lookup failed:', organizationStaffError);
+                } else {
+                    const recipientEmails = [...new Set((organizationStaff || [])
+                        .map(row => String(row.email || '').trim().toLowerCase())
+                        .filter(Boolean))];
+                    if (!recipientEmails.length) {
+                        emailWarning = 'The leave was approved, but no active staff email addresses were found.';
+                    } else {
+                        let emailResult;
+                        try {
+                            emailResult = await window.HRNotify?.sendBulk({
+                                supabaseClient,
+                                recipients: recipientEmails,
+                                organizationId: currentOrg,
+                                recipientRole: 'staff',
+                                templateKey: 'leave_approved',
+                                payload: {
+                                    staff_name: leaveStaff?.name || 'A staff member',
+                                    leave_type: leave.leave_type || 'leave',
+                                    leave_days: days,
+                                    start_date: new Date(`${leave.start_date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+                                    end_date: new Date(`${leave.end_date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+                                    action_url: window.HRNotify.getAppLink('staff/staff-leave.html')
+                                },
+                                sendEmail: true
+                            });
+                        } catch (deliveryError) {
+                            emailResult = { ok: false, error: deliveryError };
+                        }
+                        if (!emailResult?.ok) {
+                            emailWarning = `The leave was approved, but its email notice could not be sent to all active staff (${recipientEmails.length} recipients).`;
+                            console.error('Approved leave email delivery failed:', emailResult?.error || emailResult);
+                        }
+                    }
+                }
+
+                try {
+                    const { error: byTypeError } = await supabaseClient.rpc('deduct_leave_balance_by_type', {
+                        p_staff_id: leave.staff_id,
+                        p_leave_type: leave.leave_type || 'Annual',
+                        p_days: days
+                    });
+                    if (byTypeError) throw byTypeError;
+                } catch (rpcErr) {
+                    try {
+                        const { error: legacyError } = await supabaseClient.rpc('deduct_leave_balance', {
+                            p_staff_id: leave.staff_id,
+                            p_days: days
+                        });
+                        if (legacyError) throw legacyError;
+                    } catch (legacyErr) {
+                        console.warn('Leave balance RPC not available; skipping balance deduction.', legacyErr);
+                    }
+                }
+
+                alert(emailWarning || 'Leave approved successfully. Email notification sent to all active staff.');
+                document.getElementById('viewLeaveModal').style.display = 'none';
+                await loadLeaveRequests();
+                await loadStats();
+
+            } catch (error) {
+                alert('Error approving leave: ' + error.message);
+            }
+        }
+
+        async function rejectLeave(id) {
+            const confirmed = await AppDialog.confirm('Are you sure you want to reject this leave request?', {
+                title: 'Reject Leave',
+                okText: 'Reject',
+                tone: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                const { data: leave } = await supabaseClient
+                    .from('leave_requests')
+                    .select('staff_id, leave_type')
+                    .eq('id', id)
+                    .single();
+
+                const { error } = await supabaseClient
+                    .from('leave_requests')
+                    .update({
+                        status: 'rejected',
+                        approved_by: currentHR?.id,
+                        approved_at: new Date().toISOString(),
+                        hr_approved_at: new Date().toISOString()
+                    })
+                    .eq('id', id)
+                    .eq('status', 'pending_hr');
+
+                if (error) throw error;
+
+                const { data: leaveStaff } = await supabaseClient
+                    .from('staff')
+                    .select('email')
+                    .eq('id', leave?.staff_id)
+                    .maybeSingle();
+
+                await window.HRNotify?.send({
+                    supabaseClient,
+                    organizationId: currentOrg,
+                    recipientEmail: leaveStaff?.email,
+                    recipientRole: 'staff',
+                    templateKey: 'leave_rejected',
+                    payload: { leave_type: leave?.leave_type || 'leave' }
+                });
+
+                alert('Leave rejected');
+                document.getElementById('viewLeaveModal').style.display = 'none';
+                await loadLeaveRequests();
+                await loadStats();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function normalizeLeaveType(type) {
+            const t = String(type || '').trim().toLowerCase();
+            if (t === 'annual') return 'Annual';
+            if (t === 'casual') return 'Casual';
+            if (t === 'compassionate') return 'Compassionate';
+            if (t === 'examination' || t === 'exam') return 'Examination';
+            if (t === 'maternity') return 'Maternity';
+            if (t === 'paternity') return 'Paternity';
+            return null;
+        }
+
+        function formatLeavePolicyError(err) {
+            const message = err?.message || err?.error_description || String(err || 'Unknown error');
+            const code = err?.code || err?.status || '';
+            const details = err?.details || '';
+            const hint = err?.hint || '';
+            const full = [message, details, hint].filter(Boolean).join(' ');
+
+            if (code === '42703' || /payroll_level_id|column .* does not exist/i.test(full)) {
+                return 'Your leave_entitlements table is missing payroll_level_id. Run FIX_LEAVE_ENTITLEMENTS.sql in Supabase, then try again.';
+            }
+
+            if (code === '23505' || /duplicate key value|unique constraint/i.test(full)) {
+                return 'A previous leave entitlement uniqueness rule is blocking payroll-level leave. Run FIX_LEAVE_ENTITLEMENTS.sql in Supabase, then try again.';
+            }
+
+            if (code === '42501' || /row-level security|permission denied|violates row-level security/i.test(full)) {
+                return 'Supabase RLS is blocking Leave Policy save. Run FIX_LEAVE_ENTITLEMENTS.sql in Supabase, then try again.';
+            }
+
+            return `Error saving leave entitlements: ${message}${code ? ` (${code})` : ''}`;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function monthName(month) {
+            const names = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            return names[Number(month)] || '-';
+        }
+
+        function payrollLevelName(levelId) {
+            if (levelId == null || levelId === '') return 'All payroll levels';
+            const level = payrollLevelsCache.find(item => String(item.id) === String(levelId));
+            return level?.name || `Level ID ${levelId}`;
+        }
+
+        function workingDaysBetween(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return 0;
+            const start = new Date(startDateStr);
+            const end = new Date(endDateStr);
+            if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
+            if (end < start) return 0;
+
+            let count = 0;
+            const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+            const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+            while (cur <= last) {
+                const day = cur.getDay();
+                if (day !== 0 && day !== 6) count += 1;
+                cur.setDate(cur.getDate() + 1);
+            }
+            return count;
+        }
+
+        async function loadLeaveEntitlementsForYear() {
+            if (!currentOrg) return;
+
+            const yearInput = document.getElementById('policyYear');
+            let year = parseInt(yearInput?.value, 10);
+            if (!Number.isFinite(year)) {
+                year = new Date().getFullYear();
+                if (yearInput) yearInput.value = year;
+            }
+            const selectedLevelId = document.getElementById('policyPayrollLevel')?.value || '';
+            document.getElementById('entAnnual').value = 20;
+            document.getElementById('entCasual').value = 5;
+            document.getElementById('entCompassionate').value = 3;
+            document.getElementById('entExamination').value = 5;
+            document.getElementById('entMaternity').value = 90;
+            document.getElementById('entPaternity').value = 14;
+            document.getElementById('carryoverUntilMonth').value = '3';
+
+            let result = await supabaseClient
+                .from('leave_entitlements')
+                .select('leave_type, total_days, carryover_until_month, payroll_level_id')
+                .eq('organization_id', currentOrg)
+                .eq('year', year);
+
+            if (result.error && (/payroll_level_id/i.test(result.error.message || '') || result.error.code === '42703')) {
+                result = await supabaseClient
+                    .from('leave_entitlements')
+                    .select('leave_type, total_days, carryover_until_month')
+                    .eq('organization_id', currentOrg)
+                    .eq('year', year);
+            }
+
+            const { data, error } = result;
+            if (error) {
+                if (error.code === 'PGRST205') return;
+                throw error;
+            }
+
+            const defaultRows = (data || []).filter(row => row.payroll_level_id == null);
+            const levelRows = (data || []).filter(row => {
+                const rowLevel = row.payroll_level_id == null ? '' : String(row.payroll_level_id);
+                return rowLevel === String(selectedLevelId);
+            });
+            const rows = selectedLevelId && levelRows.length ? levelRows : defaultRows;
+
+            if (rows.length) {
+                const month = rows[0].carryover_until_month || 3;
+                document.getElementById('carryoverUntilMonth').value = String(month);
+            }
+
+            const byType = new Map(rows.map(r => [normalizeLeaveType(r.leave_type), r.total_days]));
+            if (byType.has('Annual')) document.getElementById('entAnnual').value = byType.get('Annual');
+            if (byType.has('Casual')) document.getElementById('entCasual').value = byType.get('Casual');
+            if (byType.has('Compassionate')) document.getElementById('entCompassionate').value = byType.get('Compassionate');
+            if (byType.has('Examination')) document.getElementById('entExamination').value = byType.get('Examination');
+            if (byType.has('Maternity')) document.getElementById('entMaternity').value = byType.get('Maternity');
+            if (byType.has('Paternity')) document.getElementById('entPaternity').value = byType.get('Paternity');
+        }
+
+        function renderSavedLeavePolicies(rows) {
+            const bodies = Array.from(document.querySelectorAll('[data-policy-list]'));
+            if (!bodies.length) return;
+
+            if (!rows.length) {
+                bodies.forEach(tbody => {
+                    tbody.innerHTML = '<tr><td colspan="10" class="loading-message">No saved leave policies yet.</td></tr>';
+                });
+                return;
+            }
+
+            const groups = new Map();
+            rows.forEach(row => {
+                const levelId = row.payroll_level_id == null ? '' : String(row.payroll_level_id);
+                const key = `${row.year}|${levelId}`;
+                if (!groups.has(key)) {
+                    groups.set(key, {
+                        year: row.year,
+                        payroll_level_id: row.payroll_level_id ?? null,
+                        carryover_until_month: row.carryover_until_month || 3,
+                        byType: new Map()
+                    });
+                }
+                const group = groups.get(key);
+                group.carryover_until_month = row.carryover_until_month || group.carryover_until_month || 3;
+                group.byType.set(normalizeLeaveType(row.leave_type), row.total_days);
+            });
+
+            const sorted = Array.from(groups.values()).sort((a, b) => {
+                if (Number(b.year) !== Number(a.year)) return Number(b.year) - Number(a.year);
+                const aLevel = a.payroll_level_id == null ? '' : String(a.payroll_level_id);
+                const bLevel = b.payroll_level_id == null ? '' : String(b.payroll_level_id);
+                return payrollLevelName(aLevel).localeCompare(payrollLevelName(bLevel));
+            });
+
+            const html = sorted.map(policy => `
+                <tr>
+                    <td>${escapeHtml(policy.year)}</td>
+                    <td>${escapeHtml(payrollLevelName(policy.payroll_level_id))}</td>
+                    <td>${escapeHtml(policy.byType.get('Annual') ?? '-')}</td>
+                    <td>${escapeHtml(policy.byType.get('Casual') ?? '-')}</td>
+                    <td>${escapeHtml(policy.byType.get('Compassionate') ?? '-')}</td>
+                    <td>${escapeHtml(policy.byType.get('Examination') ?? '-')}</td>
+                    <td>${escapeHtml(policy.byType.get('Maternity') ?? '-')}</td>
+                    <td>${escapeHtml(policy.byType.get('Paternity') ?? '-')}</td>
+                    <td>${escapeHtml(monthName(policy.carryover_until_month))}</td>
+                    <td>
+                        <button type="button" class="action-btn" data-policy-action="edit" data-policy-year="${escapeHtml(policy.year)}" data-policy-level="${escapeHtml(policy.payroll_level_id ?? '')}">Edit</button>
+                        <button type="button" class="action-btn danger" data-policy-action="delete" data-policy-year="${escapeHtml(policy.year)}" data-policy-level="${escapeHtml(policy.payroll_level_id ?? '')}">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+            bodies.forEach(tbody => {
+                tbody.innerHTML = html;
+            });
+        }
+
+        async function loadSavedLeavePolicies() {
+            const bodies = Array.from(document.querySelectorAll('[data-policy-list]'));
+            if (!currentOrg || !bodies.length) return;
+            bodies.forEach(tbody => {
+                tbody.innerHTML = '<tr><td colspan="9" class="loading-message">Loading saved policies...</td></tr>';
+            });
+
+            let result = await supabaseClient
+                .from('leave_entitlements')
+                .select('year, leave_type, total_days, carryover_until_month, payroll_level_id')
+                .eq('organization_id', currentOrg);
+
+            if (result.error && (/payroll_level_id/i.test(result.error.message || '') || result.error.code === '42703')) {
+                result = await supabaseClient
+                    .from('leave_entitlements')
+                    .select('year, leave_type, total_days, carryover_until_month')
+                    .eq('organization_id', currentOrg);
+            }
+
+            if (result.error) {
+                console.warn('Saved leave policies load warning:', result.error);
+                const html = `<tr><td colspan="9" class="error-message">${escapeHtml(formatLeavePolicyError(result.error))}</td></tr>`;
+                bodies.forEach(tbody => {
+                    tbody.innerHTML = html;
+                });
+                return;
+            }
+
+            savedLeavePolicyRows = (result.data || []).sort((a, b) =>
+                (Number(b.year) - Number(a.year))
+                || String(a.leave_type || '').localeCompare(String(b.leave_type || ''))
+            );
+            renderSavedLeavePolicies(savedLeavePolicyRows);
+            refreshPayrollLevelAvailability();
+        }
+
+        async function showLeavePolicyModal() {
+            editingPolicyKey = null;
+            document.getElementById('policyYear').value = new Date().getFullYear();
+            const levelSelect = document.getElementById('policyPayrollLevel');
+            if (levelSelect) levelSelect.value = '';
+            await loadSavedLeavePolicies();
+            refreshPayrollLevelAvailability();
+            await loadLeaveEntitlementsForYear();
+            document.getElementById('policyModal').style.display = 'block';
+        }
+
+        async function editLeavePolicy(year, payrollLevelId = '') {
+            const yearValue = Number(year) || new Date().getFullYear();
+            editingPolicyKey = leavePolicyKey(yearValue, payrollLevelId);
+            document.getElementById('policyYear').value = yearValue;
+            const levelSelect = document.getElementById('policyPayrollLevel');
+            if (levelSelect) levelSelect.value = payrollLevelId == null ? '' : String(payrollLevelId);
+            await loadLeaveEntitlementsForYear();
+            await loadSavedLeavePolicies();
+            refreshPayrollLevelAvailability();
+            document.getElementById('policyModal').style.display = 'block';
+        }
+
+        async function deleteLeavePolicy(year, payrollLevelId = '') {
+            if (!currentOrg) return;
+            const label = payrollLevelId ? payrollLevelName(payrollLevelId) : 'All payroll levels';
+            const confirmed = await AppDialog.confirm(`Delete leave policy for ${label} in ${year}?`, {
+                title: 'Delete Leave Policy',
+                okText: 'Delete',
+                tone: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                let query = supabaseClient
+                    .from('leave_entitlements')
+                    .delete()
+                    .eq('organization_id', currentOrg)
+                    .eq('year', Number(year));
+
+                query = payrollLevelId
+                    ? query.eq('payroll_level_id', Number(payrollLevelId))
+                    : query.is('payroll_level_id', null);
+
+                const { error } = await query;
+                if (error) throw error;
+
+                await loadSavedLeavePolicies();
+                if (document.getElementById('policyModal')?.style.display === 'block') {
+                    await loadLeaveEntitlementsForYear();
+                }
+                alert('Leave policy deleted successfully');
+            } catch (err) {
+                console.error('Delete leave policy error:', err);
+                alert(formatLeavePolicyError(err));
+            }
+        }
+
+        function switchLeaveTab(tabName) {
+            const next = ['policies', 'approvals'].includes(tabName) ? tabName : 'requests';
+            document.querySelectorAll('[data-leave-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.leaveTab === next);
+            });
+            document.getElementById('leaveTabRequests')?.classList.toggle('active', next !== 'policies');
+            document.getElementById('leaveTabPolicies')?.classList.toggle('active', next === 'policies');
+
+            if (next === 'policies') {
+                loadSavedLeavePolicies().catch(err => console.warn('Saved policy load warning:', err));
+            } else {
+                const statusFilter = document.getElementById('filterStatus');
+                if (statusFilter) statusFilter.value = next === 'approvals' ? 'pending_hr' : '';
+                currentPage = 1;
+                loadLeaveRequests();
+            }
+        }
+
+        function exportLeaveReport() {
+            alert('Exporting leave report...');
+        }
+
+        function updateMonthYear() {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+            // Just update the filter month default
+        }
+
+        const today = new Date();
+        document.getElementById('filterMonth').value = 
+            `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+        document.getElementById('searchStaff').addEventListener('input', debounce(applyLeaveFilters, 500));
+        document.getElementById('filterStatus').addEventListener('change', applyLeaveFilters);
+        document.getElementById('filterMonth').addEventListener('change', applyLeaveFilters);
+        document.querySelectorAll('[data-leave-tab]').forEach(btn => {
+            btn.addEventListener('click', () => switchLeaveTab(btn.dataset.leaveTab));
+        });
+        document.addEventListener('click', async (event) => {
+            const btn = event.target.closest('[data-policy-action]');
+            if (!btn) return;
+            event.preventDefault();
+            const action = btn.dataset.policyAction;
+            const year = btn.dataset.policyYear;
+            const level = btn.dataset.policyLevel || '';
+            if (action === 'edit') await editLeavePolicy(year, level);
+            if (action === 'delete') await deleteLeavePolicy(year, level);
+        });
+        document.getElementById('policyYear')?.addEventListener('change', () => {
+            refreshPayrollLevelAvailability();
+            loadLeaveEntitlementsForYear().catch(err => console.warn('Entitlements load warning:', err));
+            loadSavedLeavePolicies().catch(err => console.warn('Saved policy load warning:', err));
+        });
+        document.getElementById('policyPayrollLevel')?.addEventListener('change', () => {
+            loadLeaveEntitlementsForYear().catch(err => console.warn('Entitlements load warning:', err));
+        });
+
+        document.getElementById('prevPage').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                loadLeaveRequests();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', () => {
+            if (currentPage * itemsPerPage < totalCount) {
+                currentPage++;
+                loadLeaveRequests();
+            }
+        });
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalCount / itemsPerPage);
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages || 1}`;
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        document.getElementById('policyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentOrg) return;
+
+            const yearInput = document.getElementById('policyYear');
+            let year = parseInt(yearInput?.value, 10);
+            if (!Number.isFinite(year)) {
+                year = new Date().getFullYear();
+                if (yearInput) yearInput.value = year;
+            }
+            const carryoverUntilMonth = parseInt(document.getElementById('carryoverUntilMonth').value, 10) || 3;
+            const selectedLevelId = document.getElementById('policyPayrollLevel')?.value || '';
+            const selectedPolicyKey = leavePolicyKey(year, selectedLevelId);
+            const duplicateExists = savedLeavePolicyRows.some(row =>
+                leavePolicyKey(row.year, row.payroll_level_id) === selectedPolicyKey
+            );
+            if (duplicateExists && editingPolicyKey !== selectedPolicyKey) {
+                alert('A leave policy already exists for this year and payroll level. Use Edit to change it.');
+                refreshPayrollLevelAvailability();
+                return;
+            }
+
+            const rows = [
+                { leave_type: 'Annual', total_days: parseInt(document.getElementById('entAnnual').value, 10) || 0 },
+                { leave_type: 'Casual', total_days: parseInt(document.getElementById('entCasual').value, 10) || 0 },
+                { leave_type: 'Compassionate', total_days: parseInt(document.getElementById('entCompassionate').value, 10) || 0 },
+                { leave_type: 'Examination', total_days: parseInt(document.getElementById('entExamination').value, 10) || 0 },
+                { leave_type: 'Maternity', total_days: parseInt(document.getElementById('entMaternity').value, 10) || 0 },
+                { leave_type: 'Paternity', total_days: parseInt(document.getElementById('entPaternity').value, 10) || 0 }
+            ].map(r => ({
+                organization_id: currentOrg,
+                year,
+                payroll_level_id: selectedLevelId ? Number(selectedLevelId) : null,
+                leave_type: r.leave_type,
+                total_days: r.total_days,
+                carryover_until_month: carryoverUntilMonth,
+                updated_at: new Date().toISOString()
+            }));
+
+            try {
+                let deleteQuery = supabaseClient
+                    .from('leave_entitlements')
+                    .delete()
+                    .eq('organization_id', currentOrg)
+                    .eq('year', year);
+
+                deleteQuery = selectedLevelId
+                    ? deleteQuery.eq('payroll_level_id', Number(selectedLevelId))
+                    : deleteQuery.is('payroll_level_id', null);
+
+                const { error: deleteError } = await deleteQuery;
+                if (deleteError) throw deleteError;
+
+                const { error } = await supabaseClient
+                    .from('leave_entitlements')
+                    .insert(rows);
+
+                if (error) throw error;
+
+                alert(selectedLevelId ? 'Payroll-level leave entitlements saved successfully' : 'Default leave entitlements saved successfully');
+                editingPolicyKey = null;
+                await loadSavedLeavePolicies();
+            } catch (err) {
+                console.error('Save leave entitlements error:', err);
+                alert(formatLeavePolicyError(err));
+            }
+        });
+
+        function setupEventListeners() {
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.stopPropagation();
+                }
+            });
+
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+</body>
+</html>

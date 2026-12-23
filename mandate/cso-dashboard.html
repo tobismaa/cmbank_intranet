@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f2d">
+  <title>CMBank Mandate Portal | CSO Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260918">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cso-workspace.css?v=20260923-v2">
+  <link rel="stylesheet" href="cso-workspace-status.css?v=20260923-pending-rejected">
+  <link rel="stylesheet" href="cso-workspace-card-colors.css?v=20260923-coloured-cards">
+<link rel="stylesheet" href="../bank-brand.css?v=20261016-hr-brand"><link rel="stylesheet" href="cso-layout.css?v=20260925-fixed-sidebar"><link rel="stylesheet" href="change-password.css?v=20260924"><link rel="stylesheet" href="rejection-reason.css?v=20260928-compact-reasons"><link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><img class="cmbank-logo" src="../logo.png" alt="CMBank logo" width="48" height="48"><span>CMBank<small>MANDATE PORTAL</small></span></div>
+      <p class="sidebar-kicker">CSO WORKSPACE</p>
+      <nav class="sidebar-nav" aria-label="Mandate workspace navigation">
+        <button class="tab active" data-tab="dashboard" role="tab"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i><span>Dashboard</span></button><button class="tab" data-tab="drafts" role="tab"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8z M14 3v5h5 M8 12h8 M8 16h5"/></svg></i><span>My drafts <em id="draftTabCount">0</em></span></button>
+        <button class="tab" data-tab="pending" role="tab"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span>Pending <em id="pendingTabCount">0</em></span></button>
+        <button class="tab" data-tab="returned" role="tab"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></i><span>Rejected <em id="returnedTabCount">0</em></span></button>
+        <button class="tab" data-tab="history" role="tab"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7 M3 4v7h7 M12 7v5l4 2"/></svg></i><span>Submission history</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="support-mark">?</div><div><strong>Need assistance?</strong><span>Contact Compliance or IT Service Desk.</span></div></div>
+      <a class="exit-link" href="login.html">Sign out</a>
+    </aside>
+    <main class="main-area">
+      <header class="workspace-topbar"><div class="breadcrumb">MANDATE PORTAL <span>/</span> CSO WORKSPACE</div><div class="profile"><span class="profile-avatar">CS</span><span><strong>Customer Service Officer</strong><small>Authorised staff access</small></span></div></header>
+      <div class="content-wrap">
+        <section class="welcome-row"><div><p class="section-kicker">CUSTOMER MANDATES</p><h1 id="csoGreeting">Welcome, CSO.</h1><p>Manage your customer mandate submissions from one secure workspace.</p></div><button class="upload-button" id="openUpload"><span>+</span> New mandate</button></section>
+        <section class="metrics" aria-label="Mandate summary"><article><span class="metric-icon amber">◷</span><div><small>Pending</small><strong id="pendingCount">0</strong><p>With Compliance</p></div></article><article><span class="metric-icon gold">◫</span><div><small>Drafts</small><strong id="draftCount">0</strong><p>Waiting for completion</p></div></article><article><span class="metric-icon mint">✓</span><div><small>Approved</small><strong id="approvedCount">0</strong><p>Completed mandates</p></div></article><article><span class="metric-icon red">↶</span><div><small>Rejected</small><strong id="returnedCount">0</strong><p>Returned by Compliance</p></div></article></section>
+        <section class="records-card"><div id="dashboardPanel" class="tab-panel hidden"></div>
+          <div id="draftsPanel" class="tab-panel"><div class="records-head"><div><h2>My saved drafts</h2><p>Continue a customer mandate when you are ready.</p></div><button class="quiet-button" id="newDraft">+ Create draft</button></div><div class="cso-table-search"><label for="draftSearch">Search by customer name</label><input id="draftSearch" type="search" data-cso-search="draftList" placeholder="Enter customer name"></div><div id="draftList" class="record-list"></div></div>
+          <div id="pendingPanel" class="tab-panel hidden"><div class="records-head"><div><h2>Pending mandates</h2><p>Mandates currently awaiting Compliance review.</p></div></div><div class="cso-table-search"><label for="pendingSearch">Search by customer name</label><input id="pendingSearch" type="search" data-cso-search="pendingList" placeholder="Enter customer name"></div><div id="pendingList" class="record-list"></div></div>
+          <div id="returnedPanel" class="tab-panel hidden"><div class="records-head"><div><h2>Rejected mandates</h2><p>Mandates returned by Compliance for correction or clarification.</p></div></div><div class="cso-table-search"><label for="returnedSearch">Search by customer name</label><input id="returnedSearch" type="search" data-cso-search="returnedList" placeholder="Enter customer name"></div><div id="returnedList" class="record-list"></div></div>
+          <div id="historyPanel" class="tab-panel hidden"><div class="records-head"><div><h2>Submission history</h2><p>Review every mandate sent to Compliance.</p></div><select id="historyFilter" aria-label="Filter submission history"><option value="all">All submissions</option><option value="pending">Pending review</option><option value="approved">Approved</option><option value="returned">Returned</option></select></div><div class="cso-table-search"><label for="historySearch">Search by customer name</label><input id="historySearch" type="search" data-cso-search="historyList" placeholder="Enter customer name"></div><div id="historyList" class="record-list"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="modal" id="uploadModal" aria-hidden="true"><div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-titlebar"><div><p class="section-kicker">MANDATE SUBMISSION</p><h2 id="modalTitle">New customer mandate</h2><p>Enter the customer details and attach the mandate document.</p></div><button class="close-modal" type="button" id="closeUpload" aria-label="Close upload form">×</button></div><form id="mandateForm"><input type="hidden" id="draftId"><div class="form-section"><p>Customer account</p><div class="form-grid"><label>Account number<input id="accountNumber" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="e.g. 0123456789"></label><label>Customer name<input id="customerName" required placeholder="Customer's full name"></label><label>Account type<select id="accountType" required><option value="">Select account type</option><option>Savings account</option><option>Current account</option><option>Corporate account</option><option>Domiciliary account</option></select></label><label>Mandate type<select id="mandateType" required><option value="">Select mandate type</option><option>New mandate</option><option>Change of signatory</option><option>Change of instruction</option><option>Replacement mandate</option></select></label></div></div><div class="form-section"><p>Supporting document</p><div class="upload-documents"><label class="upload-field"><input id="document" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple><b><span aria-hidden="true">&#43;</span> Add supporting document</b><span id="documentName">PDF, JPG, or PNG &middot; up to 20 MB each</span></label><small class="upload-note">You can attach as many supporting documents as needed. Add them one at a time or select multiple files.</small><div id="documentList" class="document-list" aria-live="polite"></div><div id="uploadProgress" class="upload-progress" hidden><div><span id="uploadProgressLabel">Preparing upload</span><b id="uploadProgressValue">0%</b></div><i><em id="uploadProgressBar"></em></i></div></div></div><label class="note-field">Note for Compliance <textarea id="csoNote" rows="3" placeholder="Add any relevant note or instruction (optional)"></textarea></label><div class="modal-actions"><button type="button" class="draft-button" id="saveDraft">Save as draft</button><button type="submit" class="submit-button">Submit to Compliance <span>→</span></button></div><p class="form-message" id="formMessage" role="status"></p></form></div></div>
+  <div class="document-preview-modal" id="documentPreviewModal" aria-hidden="true"><div class="document-preview-dialog"><div class="document-preview-head"><div><b>Uploaded mandate document</b><span id="documentPreviewName"></span></div><button class="document-preview-close" id="closeDocumentPreview" aria-label="Close preview">×</button></div><div class="document-preview-body" id="documentPreviewBody"><p>Loading document…</p></div></div></div>
+  <link rel="stylesheet" href="cso-preview.css?v=20261026-streamed-preview">
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+  <script src="../hrms/js/firebase-config.js"></script>
+  <script src="../hrms/js/firebase-client.js?v=20261017-role-config-snapshot"></script>
+  <link rel="stylesheet" href="cso-tables.css?v=20261026-table-search">
+  <script src="mandate-store.js?v=20260928-compact-reasons"></script><script src="rejection-reason.js?v=20260928-compact-reasons"></script><script src="cso-dashboard.js?v=20261026-preview-fallback"></script>
+<script src="change-password.js?v=20260924"></script><script src="account-lookup.js?v=20260924-account-validation"></script><link rel="stylesheet" href="mobile-navigation.css?v=20260924-hr-menu-style"><script src="mobile-navigation.js?v=20260924-hr-menu-style"></script><script src="../auto-refresh.js?v=20260928" defer></script><script defer src="../app-switcher.js?v=20261016-hr-brand"></script>
+</body>
+</html>

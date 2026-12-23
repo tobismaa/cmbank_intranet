@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - HR HIVE</title>
+    <link rel="stylesheet" href="admin-style.css?v=20260908d">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="admin-sidebar.js?v=20260921-logo"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85">
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="content-header">
+                <h1 class="page-title">Reports & Analytics</h1>
+                <div class="header-actions">
+                    <span class="date-display" id="currentDate"></span>
+                </div>
+            </header>
+            <!-- Embedded Superset Dashboard -->
+            <section class="recent-section superset-section" aria-label="Superset analytics dashboard">
+                <div class="section-header">
+                    <h2>Analytics Dashboard</h2>
+                    <button class="btn btn-secondary btn-sm" type="button" id="reloadSupersetDashboard">Reload Dashboard</button>
+                </div>
+                <div class="superset-status" id="supersetStatus">Connecting to Superset...</div>
+                <div class="superset-frame" id="supersetDashboard"></div>
+            </section>
+
+            <!-- Report Filters -->
+            <div class="filters-bar">
+                <select id="reportType" class="filter-select">
+                    <option value="organizations">Organizations Report</option>
+                    <option value="staff">Staff Report</option>
+                    <option value="subscriptions">Revenue Report</option>
+                </select>
+                <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+            </div>
+
+            <!-- Report Summary Cards - Will be populated with REAL data -->
+            <div class="stats-grid" id="reportSummary">
+                <div class="stat-card">
+                    <div class="stat-icon">&#x1F3E2;</div>
+                    <div class="stat-details">
+                        <h3>Total Organizations</h3>
+                        <p class="stat-value" id="reportTotalOrgs">-</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">&#128101;</div>
+                    <div class="stat-details">
+                        <h3>Total Staff</h3>
+                        <p class="stat-value" id="reportTotalStaff">-</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">&#128176;</div>
+                    <div class="stat-details">
+                        <h3>Monthly Revenue</h3>
+                        <p class="stat-value" id="reportRevenue">-</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">&#9989;</div>
+                    <div class="stat-details">
+                        <h3>Active Orgs</h3>
+                        <p class="stat-value" id="reportActiveOrgs">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Reports Table -->
+            <div class="recent-section">
+                <div class="section-header">
+                    <h2 id="reportTitle">Organizations Report</h2>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table" id="reportTable">
+                        <thead id="reportTableHead">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th>Staff Count</th>
+                                <th>Joined Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr><td colspan="6" class="loading-message">Loading data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ============================================
+        // SUPABASE CONFIGURATION - FIXED
+        // ============================================
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Pricing plans
+        const planPricing = {
+            basic: 0,
+            professional: 50000,
+            enterprise: 100000
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            initializeSupersetDashboard();
+            await loadSummaryStats();
+            await generateReport();
+            if (window.ChatWidget) {
+                try { await window.ChatWidget.initForAdmin({ supabaseClient }); } catch (e) { console.warn('Chat init warning:', e); }
+            }
+            displayCurrentDate();
+            setupEventListeners();
+        });
+
+        // Check authentication
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+        }
+
+        async function describeSupabaseFunctionError(data, error, fallback) {
+            if (data?.error) return data.error;
+
+            const context = error?.context;
+            if (context) {
+                try {
+                    const response = typeof context.clone === 'function' ? context.clone() : context;
+                    const payload = typeof response.json === 'function' ? await response.json() : null;
+                    if (payload?.error) return payload.error;
+                    if (payload?.message) return payload.message;
+                } catch {}
+
+                try {
+                    const response = typeof context.clone === 'function' ? context.clone() : context;
+                    const text = typeof response.text === 'function' ? await response.text() : '';
+                    if (text) return text;
+                } catch {}
+            }
+
+            return error?.message || fallback;
+        }
+
+        async function requestSupersetGuestToken() {
+            if (!supabaseClient.functions || typeof supabaseClient.functions.invoke !== 'function') {
+                throw new Error('Supabase Functions client is not available.');
+            }
+
+            const { data, error } = await supabaseClient.functions.invoke('superset-guest-token', {
+                body: {}
+            });
+
+            if (error) {
+                const message = await describeSupabaseFunctionError(data, error, 'Unable to request Superset access.');
+                throw new Error(message);
+            }
+
+            if (!data?.token || !data?.supersetDomain || !data?.dashboardId) {
+                throw new Error(data?.error || 'Superset dashboard is not configured yet.');
+            }
+
+            return data;
+        }
+
+        function setSupersetStatus(message, type = 'info') {
+            const status = document.getElementById('supersetStatus');
+            if (!status) return;
+            status.className = `superset-status ${type}`;
+            status.textContent = message;
+        }
+
+        function sizeSupersetIframe() {
+            const iframe = document.querySelector('#supersetDashboard iframe');
+            if (!iframe) return;
+            iframe.style.width = '100%';
+            iframe.style.minHeight = '720px';
+            iframe.style.border = '0';
+            iframe.style.borderRadius = '12px';
+        }
+
+        async function initializeSupersetDashboard() {
+            const mountPoint = document.getElementById('supersetDashboard');
+            const reloadButton = document.getElementById('reloadSupersetDashboard');
+            if (!mountPoint) return;
+
+            try {
+                setSupersetStatus('Connecting to Superset...', 'info');
+                mountPoint.innerHTML = '';
+                if (reloadButton) reloadButton.disabled = true;
+
+                const [{ embedDashboard }, initialConfig] = await Promise.all([
+                    import('https://esm.sh/@superset-ui/embedded-sdk'),
+                    requestSupersetGuestToken()
+                ]);
+
+                let firstGuestToken = initialConfig.token;
+                await embedDashboard({
+                    id: initialConfig.dashboardId,
+                    supersetDomain: initialConfig.supersetDomain,
+                    mountPoint,
+                    fetchGuestToken: async () => {
+                        if (firstGuestToken) {
+                            const token = firstGuestToken;
+                            firstGuestToken = '';
+                            return token;
+                        }
+                        const nextConfig = await requestSupersetGuestToken();
+                        return nextConfig.token;
+                    },
+                    dashboardUiConfig: {
+                        hideTitle: false,
+                        hideChartControls: false,
+                        hideTab: false
+                    }
+                });
+
+                mountPoint.classList.add('is-loaded');
+                setSupersetStatus('Dashboard loaded', 'success');
+                sizeSupersetIframe();
+                setTimeout(sizeSupersetIframe, 600);
+            } catch (error) {
+                console.error('Superset dashboard error:', error);
+                mountPoint.innerHTML = '';
+                const emptyState = document.createElement('div');
+                const title = document.createElement('strong');
+                const message = document.createElement('span');
+                emptyState.className = 'superset-empty';
+                title.textContent = 'Superset dashboard is not available';
+                message.textContent = error.message || 'Check the Superset configuration and try again.';
+                emptyState.append(title, message);
+                mountPoint.appendChild(emptyState);
+                setSupersetStatus('Setup required', 'error');
+            } finally {
+                if (reloadButton) reloadButton.disabled = false;
+            }
+        }
+
+        // Display current date
+        function displayCurrentDate() {
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateElement.textContent = new Date().toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Load summary statistics from database
+        async function loadSummaryStats() {
+            try {
+                // Total organizations
+                const { count: totalOrgs } = await supabaseClient
+                    .from('organizations')
+                    .select('*', { count: 'exact', head: true });
+                document.getElementById('reportTotalOrgs').textContent = totalOrgs || 0;
+
+                // Total staff
+                const { count: totalStaff } = await supabaseClient
+                    .from('staff')
+                    .select('*', { count: 'exact', head: true });
+                document.getElementById('reportTotalStaff').textContent = totalStaff || 0;
+
+                // Active organizations
+                const { count: activeOrgs } = await supabaseClient
+                    .from('organizations')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('status', 'active');
+                document.getElementById('reportActiveOrgs').textContent = activeOrgs || 0;
+
+                // Calculate revenue
+                const { data: activeOrgsData } = await supabaseClient
+                    .from('organizations')
+                    .select('plan')
+                    .eq('status', 'active');
+
+                const monthlyRevenue = activeOrgsData?.reduce((sum, org) => 
+                    sum + (planPricing[org.plan] || 0), 0) || 0;
+                document.getElementById('reportRevenue').textContent = `₦${monthlyRevenue.toLocaleString()}`;
+
+            } catch (error) {
+                console.error('Error loading summary stats:', error);
+            }
+        }
+
+        // Generate report based on type
+        window.generateReport = async function() {
+            const reportType = document.getElementById('reportType').value;
+            
+            document.getElementById('reportTitle').textContent = 
+                reportType.charAt(0).toUpperCase() + reportType.slice(1) + ' Report';
+
+            switch(reportType) {
+                case 'organizations':
+                    await generateOrganizationsReport();
+                    break;
+                case 'staff':
+                    await generateStaffReport();
+                    break;
+                case 'subscriptions':
+                    await generateSubscriptionsReport();
+                    break;
+            }
+        };
+
+        // Generate Organizations Report
+        async function generateOrganizationsReport() {
+            try {
+                const { data: orgs, error } = await supabaseClient
+                    .from('organizations')
+                    .select(`
+                        *,
+                        staff:staff(count)
+                    `)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                // Update table header
+                document.getElementById('reportTableHead').innerHTML = `
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Plan</th>
+                        <th>Status</th>
+                        <th>Staff Count</th>
+                        <th>Joined Date</th>
+                    </tr>
+                `;
+
+                // Update table body
+                const tbody = document.getElementById('reportTableBody');
+                if (orgs && orgs.length > 0) {
+                    tbody.innerHTML = orgs.map(org => {
+                        const staffCount = org.staff?.[0]?.count || 0;
+                        return `
+                            <tr>
+                                <td><strong>${org.name}</strong></td>
+                                <td>${org.email || 'N/A'}</td>
+                                <td><span class="badge">${org.plan || 'basic'}</span></td>
+                                <td><span class="status ${org.status || 'active'}">${org.status || 'active'}</span></td>
+                                <td>${staffCount}</td>
+                                <td>${new Date(org.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" class="loading-message">No organizations found</td></tr>';
+                }
+
+            } catch (error) {
+                console.error('Error generating organizations report:', error);
+                document.getElementById('reportTableBody').innerHTML = 
+                    '<tr><td colspan="6" class="error-message">Error loading data</td></tr>';
+            }
+        }
+
+        // Generate Staff Report
+        async function generateStaffReport() {
+            try {
+                const { data: staff, error } = await supabaseClient
+                    .from('staff')
+                    .select(`
+                        *,
+                        organizations:organization_id(name)
+                    `)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                // Update table header
+                document.getElementById('reportTableHead').innerHTML = `
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Organization</th>
+                        <th>Role</th>
+                        <th>Level</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                    </tr>
+                `;
+
+                // Update table body
+                const tbody = document.getElementById('reportTableBody');
+                if (staff && staff.length > 0) {
+                    tbody.innerHTML = staff.map(s => {
+                        const orgName = s.organizations?.name || 'N/A';
+                        return `
+                            <tr>
+                                <td><strong>${s.name}</strong></td>
+                                <td>${s.email}</td>
+                                <td>${orgName}</td>
+                                <td>${s.role || 'N/A'}</td>
+                                <td>Level ${s.level || 1}</td>
+                                <td><span class="badge">${s.user_type || 'staff'}</span></td>
+                                <td><span class="status ${s.status || 'active'}">${s.status || 'active'}</span></td>
+                                <td>${new Date(s.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="8" class="loading-message">No staff found</td></tr>';
+                }
+
+            } catch (error) {
+                console.error('Error generating staff report:', error);
+                document.getElementById('reportTableBody').innerHTML = 
+                    '<tr><td colspan="8" class="error-message">Error loading data</td></tr>';
+            }
+        }
+
+        // Generate Subscriptions Report
+        async function generateSubscriptionsReport() {
+            try {
+                const { data: orgs, error } = await supabaseClient
+                    .from('organizations')
+                    .select('name, plan, status, created_at')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                // Update table header
+                document.getElementById('reportTableHead').innerHTML = `
+                    <tr>
+                        <th>Organization</th>
+                        <th>Plan</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                        <th>Joined</th>
+                    </tr>
+                `;
+
+                // Update table body
+                const tbody = document.getElementById('reportTableBody');
+                if (orgs && orgs.length > 0) {
+                    tbody.innerHTML = orgs.map(org => {
+                        const amount = planPricing[org.plan] || 0;
+                        return `
+                            <tr>
+                                <td><strong>${org.name}</strong></td>
+                                <td><span class="badge">${org.plan || 'basic'}</span></td>
+                                <td><span class="status ${org.status || 'active'}">${org.status || 'active'}</span></td>
+                                <td>₦${amount.toLocaleString()}</td>
+                                <td>${new Date(org.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="loading-message">No data found</td></tr>';
+                }
+
+            } catch (error) {
+                console.error('Error generating subscriptions report:', error);
+                document.getElementById('reportTableBody').innerHTML = 
+                    '<tr><td colspan="5" class="error-message">Error loading data</td></tr>';
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            const reloadSuperset = document.getElementById('reloadSupersetDashboard');
+            if (reloadSuperset) {
+                reloadSuperset.addEventListener('click', initializeSupersetDashboard);
+            }
+
+            // Logout
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

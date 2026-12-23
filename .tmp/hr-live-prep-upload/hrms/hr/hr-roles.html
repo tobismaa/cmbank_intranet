@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roles & Parameters - HR HIVE</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20260921-logo">
+    <link rel="stylesheet" href="hr-style.css?v=20260915">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20260923-record-visibility"></script>
+    <script src="../js/ui.js?v=20260910"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="../js/org-theme.js?v=20260711b"></script>
+    <script src="../js/brand-patch.js?v=20260324e"></script>
+    <style>
+        body.hr-dashboard-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff !important;
+            color: #14532d;
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+
+        body.hr-dashboard-reference .dashboard-container.modern {
+            display: block !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        body.hr-dashboard-reference .sidebar,
+        body.hr-dashboard-reference .sidebar-overlay,
+        body.hr-dashboard-reference .sidebar-toggle-btn,
+        body.hr-dashboard-reference .sidebar-refresh-btn {
+            display: none !important;
+        }
+
+        body.hr-dashboard-reference .main-content,
+        body.hr-dashboard-reference.hr-ref-sidebar-shell .dashboard-container.modern .main-content {
+            width: min(100%, 1080px) !important;
+            min-height: 100vh !important;
+            max-height: none !important;
+            margin: 0 auto !important;
+            padding: 0 0 28px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        .hr-staff-layout-dashboard {
+            display: block;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .hr-staff-layout-dashboard .menu-button-ref {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .hr-staff-layout-dashboard .ref-top-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #16a34a, #338d18);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-text {
+            line-height: 1;
+        }
+
+        .hr-staff-layout-dashboard .ref-brand-text span {
+            color: #16a34a;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            min-width: 0;
+            gap: 18px;
+            height: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 2px solid transparent;
+            color: #000000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-links a.active {
+            border-bottom-color: #9aae72;
+        }
+
+        .hr-staff-layout-dashboard .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hr-staff-layout-dashboard .ref-icon-circle {
+            position: relative;
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 0;
+            color: #ffffff;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.16);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hr-staff-layout-dashboard .ref-icon-circle.blue { background: #233f98; }
+        .hr-staff-layout-dashboard .ref-icon-circle.green { background: #338d18; }
+        .hr-staff-layout-dashboard .ref-icon-circle.yellow { background: #ffbd17; color: #233f98; }
+
+        .hr-staff-layout-dashboard .ref-icon-badge {
+            position: absolute;
+            top: -4px;
+            right: -3px;
+            min-width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ff1d25;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .hr-staff-layout-dashboard .ref-dashboard-wrap {
+            padding: 24px 46px 0;
+        }
+
+        .hr-staff-layout-dashboard .ref-page-title {
+            margin: 0 0 14px;
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-banner {
+            min-height: 80px;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 28px;
+            border-radius: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-banner::after {
+            content: '';
+            position: absolute;
+            top: 48px;
+            right: -18px;
+            width: 165px;
+            height: 46px;
+            border-top: 2px dashed rgba(255,255,255,0.8);
+            border-radius: 50%;
+            transform: rotate(-12deg);
+        }
+
+        .hr-staff-layout-dashboard .ref-hero-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ffbd17;
+            border: 3px solid #ffffff;
+            color: #16a34a;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-copy h2 {
+            margin: 0 0 4px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .hr-staff-layout-dashboard .ref-profile-copy p {
+            display: grid;
+            gap: 2px;
+            margin: 0;
+            color: #ffffff;
+            font-size: 12px;
+        }
+
+        .hr-staff-layout-dashboard .ref-edit-btn {
+            min-width: 100px;
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #ffbd17;
+            color: #000000;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        /* Roles Grid */
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+
+        .role-card {
+            position: relative;
+            min-height: 100%;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,251,255,0.96));
+            border: 1px solid rgba(216, 228, 246, 0.95);
+            border-radius: 16px;
+            padding: 14px 15px;
+            box-shadow: 0 18px 42px rgba(22, 42, 90, 0.10);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--org-primary, #16a34a), #ffbd17);
+        }
+
+        .role-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(36, 63, 152, 0.28);
+            box-shadow: 0 24px 56px rgba(22, 42, 90, 0.16);
+        }
+
+        .role-card h3 {
+            color: #14532d;
+            margin: 0;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .role-description {
+            color: #5b6c84;
+            font-size: 11px;
+            margin: 8px 0 10px;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .role-params {
+            display: grid;
+            gap: 5px;
+            margin-bottom: 10px;
+            padding: 9px 10px;
+            border: 1px solid #e3ecf8;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.74);
+        }
+
+        .role-params h4 {
+            font-size: 10px;
+            color: #52647a;
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .param-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            gap: 6px;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 10px;
+            border-bottom: 1px solid rgba(36, 63, 152, 0.08);
+        }
+
+        .param-item .param-name {
+            min-width: 0;
+            color: #14532d;
+            font-weight: 750;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .param-item .param-weight {
+            color: var(--org-primary, #16a34a);
+            font-weight: 900;
+        }
+
+        .param-type {
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #eef5ff;
+            color: #52647a;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .param-more {
+            color: #6b7f9c;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .param-total {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: fit-content;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #ecfdf3;
+            color: #16803a;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .param-total.invalid {
+            background: #fff1f2;
+            color: #dc2626;
+        }
+
+        .role-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .action-btn {
+            min-height: 30px;
+            padding: 6px 10px;
+            border: 1px solid #dbe7f6;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 10px;
+            background: #ffffff;
+            color: var(--org-primary, #16a34a);
+            font-weight: 850;
+            box-shadow: 0 8px 18px rgba(22, 42, 90, 0.08);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .action-btn:hover {
+            background: #eef5ff;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(22, 42, 90, 0.14);
+        }
+
+        .action-btn.danger {
+            color: #dc2626;
+            border-color: #fecdd3;
+            background: #fff7f8;
+        }
+
+        .action-btn.danger:hover {
+            background: #fff1f2;
+            box-shadow: 0 12px 24px rgba(220, 38, 38, 0.12);
+        }
+
+        .loading-message {
+            text-align: center;
+            color: #6b8f7d;
+            padding: 28px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            text-align: center;
+            color: #dc2626;
+            padding: 28px;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #eef5ff;
+            color: var(--org-primary, #16a34a);
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+
+        .role-assignees-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .role-assignees-title {
+            display: grid;
+            gap: 3px;
+        }
+
+        .role-assignees-title strong {
+            color: #14532d;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .role-assignees-title span {
+            color: #5b6c84;
+            font-size: 12px;
+        }
+
+        .role-assignee-list {
+            display: grid;
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .role-assignee-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e3ecf8;
+            border-radius: 12px;
+            background: #f8fbff;
+        }
+
+        .role-assignee-avatar {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--org-primary, #16a34a), #15803d);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .role-assignee-copy {
+            min-width: 0;
+            display: grid;
+            gap: 2px;
+        }
+
+        .role-assignee-copy strong {
+            color: #14532d;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .role-assignee-copy span {
+            color: #5b6c84;
+            font-size: 11px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .role-empty-state {
+            padding: 22px 14px;
+            border: 1px dashed #cfe0f6;
+            border-radius: 12px;
+            background: #f8fbff;
+            color: #5b6c84;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .assign-search {
+            margin-bottom: 10px;
+            background: #ffffff;
+        }
+
+        .assign-suggestion-list {
+            display: grid;
+            gap: 8px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .assign-suggestion-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e3ecf8;
+            border-radius: 12px;
+            background: #f8fbff;
+            color: inherit;
+            cursor: pointer;
+            font: inherit;
+            text-align: left;
+            transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        }
+
+        .assign-suggestion-row:hover,
+        .assign-suggestion-row:focus-visible {
+            border-color: rgba(36, 63, 152, 0.28);
+            background: #ffffff;
+            box-shadow: 0 12px 24px rgba(22, 42, 90, 0.12);
+            outline: 0;
+            transform: translateY(-1px);
+        }
+
+        .assign-suggestion-meta {
+            min-width: 0;
+            display: grid;
+            gap: 2px;
+        }
+
+        .assign-suggestion-meta strong {
+            color: #14532d;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .assign-suggestion-meta span {
+            color: #5b6c84;
+            font-size: 11px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #assignUserModal {
+            z-index: 4200;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(5px);
+        }
+
+        /* KPI Template Badge */
+        .template-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 600;
+            background: #338d18;
+            color: white;
+            margin-left: 6px;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 40px auto;
+            padding: 0;
+            width: 92%;
+            max-width: 900px;
+            border-radius: 12px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: #14532d;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #95a5a6;
+            transition: color 0.2s ease;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+
+        .modal-body {
+            padding: 16px 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 3px;
+            color: #14532d;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(36, 63, 152, 0.12);
+        }
+
+        .form-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 0.8fr 1.5fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .text-muted {
+            color: #6b8f7d;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .form-text {
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            color: #14532d;
+            font-size: 12px;
+        }
+
+        .btn {
+            padding: 7px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        .btn-primary {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a307a;
+        }
+
+        .btn-secondary {
+            background: #eef5ff;
+            color: #16a34a;
+        }
+
+        .btn-secondary:hover {
+            background: #dceafa;
+        }
+
+        .btn-success {
+            background: #338d18;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2a7314;
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 9px;
+        }
+
+        .btn-remove-param {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px 6px;
+            transition: transform 0.2s ease;
+            line-height: 1;
+        }
+
+        .btn-remove-param:hover {
+            transform: scale(1.2);
+        }
+
+        .parameter-item {
+            background: #f8f9fa;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .parameter-item .form-row {
+            grid-template-columns: 2fr 0.8fr 1.5fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        /* Compact Create New Role dialog; other role dialogs keep their default sizing. */
+        body.hr-dashboard-reference #roleModal .modal-content {
+            width: min(92vw, 520px);
+            max-width: 520px;
+            height: min(520px, calc(100vh - 36px));
+            max-height: calc(100vh - 36px);
+            margin: 18px auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.hr-dashboard-reference #roleModal .modal-header {
+            min-height: 36px;
+            padding: 6px 10px;
+        }
+
+        body.hr-dashboard-reference #roleModal .modal-header h2 {
+            font-size: 14px;
+        }
+
+        body.hr-dashboard-reference #roleModal .modal-body {
+            padding: 8px 10px;
+            flex: 1;
+            min-height: 0;
+            max-height: none;
+            overflow-y: auto;
+        }
+
+        body.hr-dashboard-reference #roleModal form {
+            display: grid;
+            gap: 7px;
+        }
+
+        body.hr-dashboard-reference #roleModal .form-group {
+            margin-bottom: 0;
+        }
+
+        body.hr-dashboard-reference #roleModal .form-group label {
+            margin-bottom: 2px;
+            font-size: 10px;
+        }
+
+        body.hr-dashboard-reference #roleModal .form-group input,
+        body.hr-dashboard-reference #roleModal .form-group select,
+        body.hr-dashboard-reference #roleModal .form-group textarea {
+            min-height: 30px;
+            padding: 5px 7px;
+            font-size: 11px;
+            border-radius: 5px;
+        }
+
+        body.hr-dashboard-reference #roleModal .form-group textarea {
+            min-height: 48px;
+        }
+
+        body.hr-dashboard-reference #roleModal h3 {
+            margin: 1px 0 0;
+            font-size: 12px;
+        }
+
+        body.hr-dashboard-reference #roleModal .text-muted {
+            margin: 0;
+            font-size: 9px;
+            line-height: 1.25;
+        }
+
+        body.hr-dashboard-reference #roleModal .parameter-item {
+            padding: 6px 7px;
+            margin-bottom: 3px;
+            border-radius: 6px;
+        }
+
+        body.hr-dashboard-reference #roleModal .parameter-item .form-row {
+            grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr) 24px;
+            gap: 5px;
+        }
+
+        body.hr-dashboard-reference #roleModal .param-textarea {
+            min-height: 30px !important;
+        }
+
+        body.hr-dashboard-reference #roleModal .btn {
+            min-height: 28px;
+            padding: 4px 7px;
+            font-size: 10px;
+        }
+
+        body.hr-dashboard-reference #roleModal hr {
+            margin: 4px 0;
+        }
+
+        .param-textarea {
+            min-height: 40px !important;
+            resize: vertical;
+            font-size: 12px !important;
+        }
+
+        .param-weight {
+            font-size: 12px !important;
+        }
+
+        h3 {
+            font-size: 14px;
+            margin-bottom: 2px;
+            color: #14532d;
+            font-weight: 700;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e9ecef;
+            margin: 14px 0;
+        }
+
+        /* KPI Template Section */
+        .template-section {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f0fdf4;
+            border: 1px solid #d1fae5;
+            border-radius: 8px;
+        }
+
+        .template-section h4 {
+            color: #065f46;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .template-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: 12px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .template-item .template-name {
+            font-weight: 600;
+            color: #065f46;
+        }
+
+        .template-item .template-count {
+            color: #6b8f7d;
+            font-size: 11px;
+        }
+
+        @media (max-width: 1024px) {
+            .roles-grid {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            }
+
+            .parameter-item .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-content {
+                max-width: 95%;
+                margin: 20px auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hr-staff-layout-dashboard .ref-top-nav {
+                grid-template-columns: 40px minmax(0, 1fr) auto;
+                gap: 10px;
+                padding: 9px 14px;
+            }
+
+            .hr-staff-layout-dashboard .menu-button-ref {
+                display: grid;
+                place-items: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-brand {
+                grid-column: 2;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links {
+                position: absolute;
+                top: 60px;
+                left: 10px;
+                right: 10px;
+                z-index: 1000;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                height: auto;
+                max-height: 0;
+                overflow: hidden;
+                padding: 0;
+                border-radius: 14px;
+                background: #ffffff;
+                box-shadow: none;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(-6px);
+                transition: max-height 220ms ease, padding 220ms ease, opacity 180ms ease, transform 180ms ease;
+            }
+
+            body.sidebar-open .hr-staff-layout-dashboard .ref-top-links {
+                max-height: min(70vh, 520px);
+                overflow-y: auto;
+                padding: 10px;
+                opacity: 1;
+                pointer-events: auto;
+                box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+                transform: translateY(0);
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links a {
+                min-height: 38px;
+                justify-content: center;
+                border: 0;
+                border-radius: 8px;
+                background: #eef5ff;
+                color: #16a34a;
+                font-size: 11px;
+                font-weight: 800;
+                text-align: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-top-links a.active {
+                background: transparent;
+                color: #365a3d;
+                border-bottom: 2px solid #9aae72;
+                border-radius: 0;
+            }
+
+            .hr-staff-layout-dashboard .ref-dashboard-wrap {
+                padding: 16px 14px 24px;
+            }
+
+            .hr-staff-layout-dashboard .ref-profile-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hr-staff-layout-dashboard .ref-profile-banner::after {
+                display: none;
+            }
+
+            .hr-staff-layout-dashboard .ref-hero-avatar {
+                margin: 0 auto;
+            }
+
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .role-card {
+                padding: 14px 16px;
+            }
+
+            .param-item {
+                grid-template-columns: 1fr auto;
+            }
+
+            .param-type {
+                grid-column: 1 / -1;
+                width: fit-content;
+            }
+
+            .parameter-item .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 98%;
+                margin: 10px auto;
+                max-width: 100%;
+            }
+
+            .modal-body {
+                padding: 12px 14px;
+            }
+
+            .modal-header {
+                padding: 12px 14px;
+            }
+
+            .modal-header h2 {
+                font-size: 15px;
+            }
+
+            .role-actions {
+                flex-wrap: wrap;
+            }
+
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hr-staff-layout-dashboard .ref-dashboard-wrap {
+                padding: 12px 10px 20px;
+            }
+
+            .role-card {
+                padding: 12px 14px;
+            }
+
+            .role-card h3 {
+                font-size: 14px;
+            }
+
+            .modal-content {
+                width: 100%;
+                border-radius: 0;
+                margin: 0;
+                max-height: 100vh;
+            }
+
+            .modal-body {
+                max-height: calc(100vh - 56px);
+                padding: 10px 12px;
+            }
+
+            .modal-header {
+                padding: 10px 12px;
+            }
+
+            .parameter-item {
+                padding: 8px 10px;
+            }
+
+            .parameter-item .form-row {
+                gap: 6px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <link rel="stylesheet" href="dashboard-design.css?v=20260912">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="workspace-design.css?v=20260918-compact-tables">
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20260921-logo">
+</head>
+<body data-app-zoom="85" id="hrWorkspacePage" class="hr-dashboard-reference hr-redesign">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <section class="hr-staff-layout-dashboard" aria-label="HR dashboard">
+                <header class="ref-top-nav">
+                    <button class="menu-button-ref" id="dashboardMenuBtn" type="button" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+
+                    <a class="ref-top-brand" href="hr-dashboard.html" aria-label="HR HIVE Dashboard"><img class="hr-hive-logo" src="../assets/hr-hive-logo.svg" width="1250" height="355" alt="HR HIVE - Human Intelligence Value and Engagement"></a>
+
+                    <nav class="ref-top-links nav-menu" aria-label="HR navigation">
+                        <a href="hr-dashboard.html">Dashboard</a>
+                        <a href="hr-staff.html">Staff Management</a>
+                        <a class="active" href="hr-roles.html">Roles</a>
+                        <a href="hr-kpi.html">KPI Manager</a>
+                        <a href="hr-deposits.html">Deposits Manager</a>
+                        <a href="hr-leave.html">Leave</a>
+                        <a href="hr-payroll.html">Payroll</a>
+                        <a href="hr-appraisal.html">Performance</a>
+                    </nav>
+
+                    <div class="ref-top-icons">
+                        <a class="ref-icon-circle blue" href="#" id="topNotificationBtn" aria-label="Notifications" title="Notifications">
+                            &#128276;
+                            <span class="ref-icon-badge" id="topNotificationBadge" style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle green" href="#" data-chat-open="true" aria-label="Messages" title="Messages">
+                            &#128172;
+                            <span class="ref-icon-badge" data-chat-badge style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle yellow" href="#" aria-label="HR profile">
+                            <span>HR</span>
+                        </a>
+                        <a class="ref-icon-circle blue logout-button" href="#" id="logout" aria-label="Logout" title="Logout">Logout</a>
+                    </div>
+                </header>
+
+                <div class="ref-dashboard-wrap">
+                    <section class="ref-profile-banner">
+                        <div class="ref-hero-avatar" id="hrProfileAvatar">HR</div>
+                        <div class="ref-profile-copy">
+                            <h2 id="welcomeHeading">Roles &amp; Performance Setup</h2>
+                            <p>
+                                <span id="hrProfileName">HR Administrator</span>
+                                <span id="hrProfileMeta">Manage role definitions and appraisal parameters</span>
+                            </p>
+                        </div>
+                        <button class="ref-edit-btn" onclick="showCreateRoleModal()">+ Create Role</button>
+                    </section>
+
+                    <div class="roles-grid" id="rolesGrid">
+                        <div class="loading-message">Loading roles...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Create/Edit Role Modal -->
+    <div id="roleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create New Role</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="roleForm">
+                    <input type="hidden" id="roleId">
+                    
+                    <div class="form-group">
+                        <label>Role Name *</label>
+                        <input type="text" id="roleName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="roleDescription" rows="2" class="form-control"></textarea>
+                    </div>
+                    
+                    <h3>Role Parameters</h3>
+                    <p class="text-muted">Define appraisal parameters for this role. KPIs are assigned separately from KPI Manager.</p>
+                    
+                    <div id="parametersList">
+                        <!-- Parameters will be added here dynamically -->
+                    </div>
+                    
+                    <button type="button" class="btn btn-secondary" id="addParameterBtn" style="margin-top:6px; font-size:11px; padding:5px 12px;">+ Add Parameter</button>
+                    
+                    <hr>
+                    
+                    <button type="submit" class="btn btn-primary btn-block" id="saveRoleBtn">Create Role</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Role Modal -->
+    <div id="viewRoleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Role Details</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="roleDetails">
+                <div class="loading-message">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Assignees Modal -->
+    <div id="assignRoleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Role Assignees</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="currentAssignRoleId">
+                <div class="role-assignees-head">
+                    <div class="role-assignees-title">
+                        <strong id="assignRoleName">Role</strong>
+                        <span id="assignRoleCount">No staff assigned yet</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="openAssignUserBtn">Assign New User</button>
+                </div>
+                <div class="role-assignee-list" id="roleAssigneesList">
+                    <div class="loading-message">Loading assignees...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign User Modal -->
+    <div id="assignUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Assign New User</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="assignRoleForm">
+                    <input type="hidden" id="assignRoleId">
+                    
+                    <div class="form-group">
+                        <label>Role</label>
+                        <p id="assignFormRoleName" class="form-text"></p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Search Staff</label>
+                        <input type="search" id="assignStaffSearch" class="form-control assign-search" placeholder="Search name, email, staff no.">
+                    </div>
+
+                    <div class="assign-suggestion-list" id="assignStaffSuggestions">
+                        <div class="role-empty-state">Start typing to search staff.</div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="hr-profile.js?v=20260930-shared-access"></script>
+    <script src="hr-sidebar.js?v=20260930-restore-hr-tabs"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentOrg = null;
+        let roles = [];
+        let staff = [];
+        let currentAssignRoleId = null;
+        let assignStaffOptions = [];
+
+        // Parameter Measurement Types
+        const KPI_MEASUREMENT_TYPES = [
+            { value: 'percentage', label: 'Percentage (%)' },
+            { value: 'amount', label: 'Amount (₦)' },
+            { value: 'number', label: 'Number (Count)' },
+            { value: 'rating', label: 'Rating (1-5)' },
+            { value: 'yesno', label: 'Yes/No (Binary)' },
+            { value: 'date', label: 'Date (Milestone)' },
+            { value: 'time', label: 'Time (Hours/Days)' },
+            { value: 'ratio', label: 'Ratio' },
+            { value: 'index', label: 'Index/Score' }
+        ];
+
+        function normalizeRoleParameters(parameters) {
+            if (!parameters) return [];
+
+            if (Array.isArray(parameters)) {
+                return parameters
+                    .map(parameter => {
+                        if (typeof parameter === 'string') {
+                            return { name: parameter, weight: 0, target: '', measurement_type: 'percentage' };
+                        }
+                        return {
+                            name: parameter?.name || parameter?.parameter || '',
+                            weight: Number(parameter?.weight || 0),
+                            target: parameter?.target || '',
+                            measurement_type: parameter?.measurement_type || 'percentage'
+                        };
+                    })
+                    .filter(parameter => parameter.name);
+            }
+
+            if (typeof parameters === 'string') {
+                try {
+                    return normalizeRoleParameters(JSON.parse(parameters));
+                } catch {
+                    return parameters
+                        .split(',')
+                        .map(text => text.trim())
+                        .filter(Boolean)
+                        .map(name => ({ name, weight: 0, target: '', measurement_type: 'percentage' }));
+                }
+            }
+
+            return [];
+        }
+
+        function appraisalRoleMetrics(roleName, fallback = []) {
+            const individual = [
+                { name: 'Goal Achievement', weight: 25, target: '', measurement_type: 'percentage' },
+                { name: 'Target Delivery', weight: 20, target: '', measurement_type: 'percentage' },
+                { name: 'Work Quality', weight: 15, target: '', measurement_type: 'rating' },
+                { name: 'Productivity', weight: 10, target: '', measurement_type: 'number' },
+                { name: 'Communication', weight: 10, target: '', measurement_type: 'rating' },
+                { name: 'Collaboration', weight: 10, target: '', measurement_type: 'rating' },
+                { name: 'Initiative & Innovation', weight: 5, target: '', measurement_type: 'rating' },
+                { name: 'Reliability & Compliance', weight: 5, target: '', measurement_type: 'yesno' }
+            ];
+
+            const manager = [
+                { name: 'Goal Achievement', weight: 20, target: '', measurement_type: 'percentage' },
+                { name: 'Target Delivery', weight: 15, target: '', measurement_type: 'percentage' },
+                { name: 'Work Quality', weight: 10, target: '', measurement_type: 'rating' },
+                { name: 'Productivity', weight: 10, target: '', measurement_type: 'number' },
+                { name: 'Leadership', weight: 15, target: '', measurement_type: 'rating' },
+                { name: 'People Management', weight: 15, target: '', measurement_type: 'rating' },
+                { name: 'Communication', weight: 5, target: '', measurement_type: 'rating' },
+                { name: 'Collaboration', weight: 5, target: '', measurement_type: 'rating' },
+                { name: 'Initiative & Innovation', weight: 3, target: '', measurement_type: 'rating' },
+                { name: 'Reliability & Compliance', weight: 2, target: '', measurement_type: 'yesno' }
+            ];
+
+            const cleanFallback = normalizeRoleParameters(fallback);
+            const legacyMetricNames = new Set([
+                'quality of work',
+                'team collaboration',
+                'initiative'
+            ]);
+            const hasLegacyOnlyMetrics =
+                cleanFallback.length > 0 &&
+                cleanFallback.length <= 3 &&
+                cleanFallback.every(parameter => legacyMetricNames.has(String(parameter.name || '').trim().toLowerCase()));
+
+            if (cleanFallback.length && !hasLegacyOnlyMetrics) return cleanFallback;
+
+            const role = String(roleName || '').toLowerCase();
+            return /(manager|lead|supervisor|head)/.test(role) ? manager : individual;
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parameterRowHTML(parameter = {}) {
+            const typeOptions = KPI_MEASUREMENT_TYPES.map(t => 
+                `<option value="${t.value}" ${parameter.measurement_type === t.value ? 'selected' : ''}>${t.label}</option>`
+            ).join('');
+
+            return `
+                <div class="parameter-item">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <textarea class="param-name param-textarea" placeholder="Parameter name" rows="1">${escapeHtml(parameter.name || '')}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <input type="number" class="param-weight" placeholder="Weight %" min="1" max="100" value="${Number(parameter.weight || 0) || ''}">
+                        </div>
+                        <div class="form-group">
+                            <select class="param-type" style="width:100%; padding:7px 10px; border:1px solid #ddd; border-radius:5px; font-size:12px;">
+                                ${typeOptions}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <textarea class="param-target param-textarea" placeholder="Target (optional)" rows="1">${escapeHtml(parameter.target || '')}</textarea>
+                        </div>
+                        <button type="button" class="btn-remove-param" onclick="removeParameter(this)">✕</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            uiPageSpinner?.show('Loading role records...');
+            try {
+            await checkAuth();
+            await loadOrgData();
+            await loadRoles();
+            await loadStaffList();
+            setupEventListeners();
+            } finally {
+                uiPageSpinner?.hide();
+            }
+        });
+
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+        }
+
+        async function loadOrgData() {
+            try {
+                const hrUser = await window.getCurrentHRProfile(supabaseClient);
+
+                if (hrUser) {
+                    currentOrg = hrUser.organization_id;
+                    document.getElementById('hrProfileName').textContent = hrUser.name || 'HR Administrator';
+                }
+            } catch (error) {
+                console.error('Error loading org:', error);
+            }
+        }
+
+        async function loadStaffList() {
+            if (!currentOrg) {
+                staff = [];
+                return;
+            }
+            try {
+                const { data, error } = await supabaseClient
+                    .from('staff')
+                    .select('id, name, surname, other_names, email, staff_number, employee_id, phone_number, role, role_id, status')
+                    .eq('organization_id', currentOrg);
+                if (error) throw error;
+                staff = (data || []).sort((a, b) =>
+                    String(a.surname || a.name || '').localeCompare(String(b.surname || b.name || ''))
+                );
+            } catch (error) {
+                console.error('Error loading staff:', error);
+            }
+        }
+
+        async function loadRoles() {
+            if (!currentOrg) return;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('roles')
+                    .select('*')
+                    .eq('organization_id', currentOrg);
+
+                if (error) throw error;
+
+                roles = (data || []).sort((a, b) =>
+                    new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+                );
+                renderRoles();
+
+            } catch (error) {
+                console.error('Error loading roles:', error);
+                document.getElementById('rolesGrid').innerHTML = 
+                    '<div class="error-message">Error loading roles</div>';
+            }
+        }
+
+        function renderRoles() {
+            const grid = document.getElementById('rolesGrid');
+            
+            if (roles.length === 0) {
+                grid.innerHTML = `
+                    <div style="text-align: center; padding: 50px 30px; background: rgba(255,255,255,0.94); border-radius: 12px; grid-column: 1 / -1;">
+                        <h3 style="color: #95a5a6; margin-bottom: 12px; font-size: 16px;">No roles created yet</h3>
+                        <p style="color: #6b8f7d; margin-bottom: 16px; font-size: 13px;">Create your first role to start managing staff and appraisals</p>
+                        <button class="btn btn-primary" onclick="showCreateRoleModal()">Create Your First Role</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = roles.map(role => {
+                const params = appraisalRoleMetrics(role.name, normalizeRoleParameters(role.parameters));
+                const totalWeight = params.reduce((sum, p) => sum + (p.weight || 0), 0);
+                const weightValid = totalWeight === 100;
+                const previewParams = params.slice(0, 4);
+                const extraCount = Math.max(0, params.length - previewParams.length);
+                
+                return `
+                    <article class="role-card">
+                        <div class="role-header">
+                            <h3>${escapeHtml(role.name)}</h3>
+                            <span class="role-badge">${params.length} Params</span>
+                        </div>
+                        
+                        <p class="role-description">${escapeHtml(role.description || 'No description provided')}</p>
+                        
+                        <div class="role-params">
+                            <h4>Appraisal Parameters:</h4>
+                            ${previewParams.map(p => `
+                                <div class="param-item">
+                                    <span class="param-name">${escapeHtml(p.name)}</span>
+                                    <span class="param-weight">${p.weight}%</span>
+                                    <span class="param-type">${escapeHtml(p.measurement_type || 'percentage')}</span>
+                                </div>
+                            `).join('')}
+                            ${extraCount ? `<div class="param-more">+ ${extraCount} more parameter${extraCount === 1 ? '' : 's'}</div>` : ''}
+                            
+                            <div class="param-total ${!weightValid ? 'invalid' : ''}">
+                                Total: ${totalWeight}% ${!weightValid ? '(Should be 100%)' : '✓'}
+                            </div>
+                        </div>
+                        
+                        <div class="role-actions">
+                            <button class="action-btn" onclick="viewRole('${role.id}')">View</button>
+                            <button class="action-btn" onclick="editRole('${role.id}')">Edit</button>
+                            <button class="action-btn" onclick="assignRole('${role.id}')">Assign</button>
+                            <button class="action-btn danger" onclick="deleteRole('${role.id}')">Delete</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function showCreateRoleModal() {
+            document.getElementById('modalTitle').textContent = 'Create New Role';
+            document.getElementById('roleId').value = '';
+            document.getElementById('roleName').value = '';
+            document.getElementById('roleDescription').value = '';
+            const parametersList = document.getElementById('parametersList');
+            parametersList.innerHTML = getDefaultParameterHTML();
+            parametersList.dataset.autofill = 'true';
+            document.getElementById('saveRoleBtn').textContent = 'Create Role';
+            document.getElementById('roleModal').style.display = 'block';
+        }
+
+        function getDefaultParameterHTML() {
+            return appraisalRoleMetrics('').map(parameter => parameterRowHTML(parameter)).join('');
+        }
+
+        window.addParameterField = function() {
+            const container = document.getElementById('parametersList');
+            const newParam = document.createElement('div');
+            newParam.className = 'parameter-item';
+            newParam.innerHTML = parameterRowHTML({}).trim();
+            container.appendChild(newParam);
+            container.dataset.autofill = 'false';
+        };
+
+        window.removeParameter = function(btn) {
+            btn.closest('.parameter-item').remove();
+        };
+
+        async function editRole(id) {
+            try {
+                const { data: role, error } = await supabaseClient
+                    .from('roles')
+                    .select('*')
+                    .eq('id', id)
+                    .single();
+
+                if (error) throw error;
+
+                document.getElementById('modalTitle').textContent = 'Edit Role';
+                document.getElementById('roleId').value = role.id;
+                document.getElementById('roleName').value = role.name;
+                document.getElementById('roleDescription').value = role.description || '';
+                
+                const params = appraisalRoleMetrics(role.name, normalizeRoleParameters(role.parameters));
+                const container = document.getElementById('parametersList');
+                container.innerHTML = params.map(parameter => parameterRowHTML(parameter)).join('');
+                container.dataset.autofill = 'false';
+
+                document.getElementById('saveRoleBtn').textContent = 'Update Role';
+                document.getElementById('roleModal').style.display = 'block';
+
+            } catch (error) {
+                alert('Error loading role: ' + error.message);
+            }
+        }
+
+        async function viewRole(id) {
+            try {
+                const { data: role, error } = await supabaseClient
+                    .from('roles')
+                    .select('*')
+                    .eq('id', id)
+                    .single();
+
+                if (error) throw error;
+
+                const params = appraisalRoleMetrics(role.name, normalizeRoleParameters(role.parameters));
+                const totalWeight = params.reduce((sum, p) => sum + (p.weight || 0), 0);
+
+                document.getElementById('roleDetails').innerHTML = `
+                    <div style="display: grid; gap: 14px;">
+                        <div style="background: #f8f9fa; padding: 14px 18px; border-radius: 8px;">
+                            <h3 style="margin-bottom:4px; font-size:16px;">${escapeHtml(role.name)}</h3>
+                            <p style="font-size:13px;"><strong>Description:</strong> ${escapeHtml(role.description || 'No description')}</p>
+                            <p style="font-size:13px;"><strong>Created:</strong> ${new Date(role.created_at).toLocaleDateString()}</p>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 14px 18px; border-radius: 8px;">
+                            <h4 style="margin-bottom:6px; font-size:14px;">Appraisal Parameters (Total: ${totalWeight}%)</h4>
+                            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                                <thead>
+                                    <tr style="border-bottom:2px solid #ddd;">
+                                        <th style="text-align:left; padding:6px 4px;">Parameter</th>
+                                        <th style="text-align:left; padding:6px 4px;">Weight</th>
+                                        <th style="text-align:left; padding:6px 4px;">Type</th>
+                                        <th style="text-align:left; padding:6px 4px;">Target</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${params.map(p => `
+                                        <tr style="border-bottom:1px solid #eee;">
+                                            <td style="padding:5px 4px;">${escapeHtml(p.name)}</td>
+                                            <td style="padding:5px 4px;">${p.weight}%</td>
+                                            <td style="padding:5px 4px;">${escapeHtml(p.measurement_type || 'percentage')}</td>
+                                            <td style="padding:5px 4px;">${escapeHtml(p.target || '')}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                            ${totalWeight !== 100 ? 
+                                '<p style="color: #dc2626; margin-top: 8px; font-size:12px;">⚠ Total weight should be 100%</p>' : 
+                                '<p style="color: #27ae60; margin-top: 8px; font-size:12px;">✓ Weight distribution is valid</p>'}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('viewRoleModal').style.display = 'block';
+
+            } catch (error) {
+                alert('Error loading role: ' + error.message);
+            }
+        }
+
+        function staffDisplayName(row) {
+            if (!row) return 'Unnamed staff';
+            const composedName = [row.other_names, row.surname].filter(Boolean).join(' ').trim();
+            return composedName || row.name || row.email || row.staff_number || row.employee_id || 'Unnamed staff';
+        }
+
+        function staffSubLabel(row) {
+            const code = row?.staff_number || row?.employee_id || '';
+            const email = row?.email || '';
+            return [email, code].filter(Boolean).join(' | ') || 'No email or staff number';
+        }
+
+        function staffSearchText(row) {
+            return [
+                staffDisplayName(row),
+                row?.name,
+                row?.surname,
+                row?.other_names,
+                row?.email,
+                row?.staff_number,
+                row?.employee_id,
+                row?.phone_number,
+                row?.role,
+                row?.status
+            ].map(value => String(value || '').toLowerCase()).join(' ');
+        }
+
+        function staffInitials(row) {
+            const source = staffDisplayName(row);
+            return String(source)
+                .split(/\s+/)
+                .map(part => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+        }
+
+        function isAssignedToRole(row, role) {
+            if (!row || !role) return false;
+            if (String(row.role_id || '') === String(role.id || '')) return true;
+            return String(row.role || '').trim().toLowerCase() === String(role.name || '').trim().toLowerCase();
+        }
+
+        function renderRoleAssignees(role) {
+            const list = document.getElementById('roleAssigneesList');
+            const count = document.getElementById('assignRoleCount');
+            if (!list || !count) return;
+
+            const assignees = staff.filter(row => isAssignedToRole(row, role));
+            count.textContent = assignees.length
+                ? `${assignees.length} assigned staff member${assignees.length === 1 ? '' : 's'}`
+                : 'No staff assigned yet';
+
+            if (!assignees.length) {
+                list.innerHTML = '<div class="role-empty-state">No staff member currently has this role.</div>';
+                return;
+            }
+
+            list.innerHTML = assignees.map(row => `
+                <div class="role-assignee-row">
+                    <div class="role-assignee-avatar">${escapeHtml(staffInitials(row))}</div>
+                    <div class="role-assignee-copy">
+                        <strong>${escapeHtml(staffDisplayName(row))}</strong>
+                        <span>${escapeHtml(staffSubLabel(row))}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAssignStaffOptions() {
+            const list = document.getElementById('assignStaffSuggestions');
+            if (!list) return;
+
+            const search = String(document.getElementById('assignStaffSearch')?.value || '').trim().toLowerCase();
+            if (!assignStaffOptions.length) {
+                list.innerHTML = '<div class="role-empty-state">No available registered staff found for this role.</div>';
+                return;
+            }
+
+            if (!search) {
+                list.innerHTML = '<div class="role-empty-state">Start typing to search staff.</div>';
+                return;
+            }
+
+            const filtered = assignStaffOptions
+                .filter(row => staffSearchText(row).includes(search))
+                .slice(0, 8);
+
+            list.innerHTML = filtered.length
+                ? filtered.map(row => `
+                    <button type="button" class="assign-suggestion-row" data-staff-id="${row.id}">
+                        <span class="role-assignee-avatar">${escapeHtml(staffInitials(row))}</span>
+                        <span class="assign-suggestion-meta">
+                            <strong>${escapeHtml(staffDisplayName(row))}</strong>
+                            <span>${escapeHtml(staffSubLabel(row))}</span>
+                        </span>
+                    </button>
+                `).join('')
+                : '<div class="role-empty-state">No matching staff found. Try surname, other name, email, or staff number.</div>';
+        }
+
+        function openAssignNewUserModal() {
+            const role = roles.find(r => String(r.id) === String(currentAssignRoleId));
+            if (!role) return;
+
+            document.getElementById('assignRoleId').value = role.id;
+            document.getElementById('assignFormRoleName').textContent = role.name;
+            document.getElementById('assignStaffSearch').value = '';
+            assignStaffOptions = staff.filter(row => !isAssignedToRole(row, role));
+            renderAssignStaffOptions();
+            document.getElementById('assignUserModal').style.display = 'block';
+            setTimeout(() => document.getElementById('assignStaffSearch')?.focus(), 0);
+        }
+
+        async function assignStaffToCurrentRole(staffId) {
+            const role = roles.find(r => String(r.id) === String(currentAssignRoleId));
+            const selectedStaff = staff.find(row => String(row.id) === String(staffId));
+            if (!role || !selectedStaff) {
+                alert('Please select a valid staff member.');
+                return;
+            }
+
+            const confirmed = await AppDialog.confirm(
+                `Assign ${staffDisplayName(selectedStaff)} to ${role.name}?`,
+                {
+                    title: 'Assign Role',
+                    okText: 'Assign',
+                    tone: 'primary'
+                }
+            );
+            if (!confirmed) return;
+
+            try {
+                const { error } = await supabaseClient
+                    .from('staff')
+                    .update({
+                        role: role.name,
+                        role_id: role.id,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', staffId);
+
+                if (error) throw error;
+
+                alert('Role assigned successfully');
+                document.getElementById('assignUserModal').style.display = 'none';
+                await loadStaffList();
+                renderRoleAssignees(role);
+                await loadRoles();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function assignRole(id) {
+            try {
+                const role = roles.find(r => String(r.id) === String(id));
+                if (!role) return;
+
+                await loadStaffList();
+
+                currentAssignRoleId = id;
+                document.getElementById('currentAssignRoleId').value = id;
+                document.getElementById('assignRoleName').textContent = role.name;
+                renderRoleAssignees(role);
+
+                document.getElementById('assignRoleModal').style.display = 'block';
+
+            } catch (error) {
+                alert('Error loading staff: ' + error.message);
+            }
+        }
+
+        async function deleteRole(id) {
+            try {
+                const role = roles.find(r => String(r.id) === String(id));
+                if (!role) {
+                    alert('Role not found.');
+                    return;
+                }
+
+                await loadStaffList();
+                const assignees = staff.filter(row => isAssignedToRole(row, role));
+                if (assignees.length) {
+                    const sample = assignees.slice(0, 5).map(row => staffDisplayName(row)).join(', ');
+                    await AppDialog.alert(
+                        `This role is assigned to ${assignees.length} staff member${assignees.length === 1 ? '' : 's'} and cannot be deleted.\n\nAssigned: ${sample}${assignees.length > 5 ? ', ...' : ''}`,
+                        {
+                            title: 'Role In Use',
+                            tone: 'warning',
+                            okText: 'OK'
+                        }
+                    );
+                    return;
+                }
+
+                const confirmed = await AppDialog.confirm('This role is not assigned to any staff member. Delete it permanently?', {
+                    title: 'Delete Role',
+                    okText: 'Delete',
+                    tone: 'danger'
+                });
+                if (!confirmed) return;
+
+                const { error } = await supabaseClient
+                    .from('roles')
+                    .delete()
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                alert('Role deleted successfully');
+                await loadRoles();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Form submissions
+        document.getElementById('roleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('roleId').value;
+            const name = document.getElementById('roleName').value;
+            const description = document.getElementById('roleDescription').value;
+
+            const parameters = [];
+            document.querySelectorAll('.parameter-item').forEach(item => {
+                const nameInput = item.querySelector('.param-name');
+                const weightInput = item.querySelector('.param-weight');
+                const typeSelect = item.querySelector('.param-type');
+                const targetInput = item.querySelector('.param-target');
+                
+                if (nameInput && nameInput.value && weightInput && weightInput.value) {
+                    parameters.push({
+                        name: nameInput.value,
+                        weight: parseInt(weightInput.value),
+                        measurement_type: typeSelect ? typeSelect.value : 'percentage',
+                        target: targetInput?.value || ''
+                    });
+                }
+            });
+
+            const totalWeight = parameters.reduce((sum, p) => sum + p.weight, 0);
+            if (totalWeight !== 100) {
+                alert('Total weight must equal 100%');
+                return;
+            }
+
+            const roleData = {
+                name: name,
+                description: description,
+                parameters: parameters,
+                organization_id: currentOrg,
+                updated_at: new Date().toISOString()
+            };
+
+            try {
+                let error;
+                if (id) {
+                    ({ error } = await supabaseClient
+                        .from('roles')
+                        .update(roleData)
+                        .eq('id', id));
+                } else {
+                    roleData.created_at = new Date().toISOString();
+                    ({ error } = await supabaseClient
+                        .from('roles')
+                        .insert([roleData]));
+                }
+
+                if (error) throw error;
+
+                alert(id ? 'Role updated successfully' : 'Role created successfully');
+                document.getElementById('roleModal').style.display = 'none';
+                await loadRoles();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        document.getElementById('assignRoleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const firstSuggestion = document.querySelector('#assignStaffSuggestions [data-staff-id]');
+            if (firstSuggestion) await assignStaffToCurrentRole(firstSuggestion.dataset.staffId);
+        });
+
+        function setupEventListeners() {
+            document.getElementById('addParameterBtn').addEventListener('click', addParameterField);
+            document.getElementById('openAssignUserBtn')?.addEventListener('click', openAssignNewUserModal);
+            document.getElementById('assignStaffSearch')?.addEventListener('input', renderAssignStaffOptions);
+            document.getElementById('assignStaffSearch')?.addEventListener('keydown', async (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                const firstSuggestion = document.querySelector('#assignStaffSuggestions [data-staff-id]');
+                if (firstSuggestion) await assignStaffToCurrentRole(firstSuggestion.dataset.staffId);
+            });
+            document.getElementById('assignStaffSuggestions')?.addEventListener('click', async (event) => {
+                const row = event.target.closest('[data-staff-id]');
+                if (!row) return;
+                await assignStaffToCurrentRole(row.dataset.staffId);
+            });
+
+            document.getElementById('roleName').addEventListener('input', (e) => {
+                const roleId = document.getElementById('roleId').value;
+                if (roleId) return;
+
+                const container = document.getElementById('parametersList');
+                if (container.dataset.autofill === 'false') return;
+
+                container.innerHTML = appraisalRoleMetrics(e.target.value).map(parameter => parameterRowHTML(parameter)).join('');
+            });
+
+            document.getElementById('parametersList').addEventListener('input', () => {
+                document.getElementById('parametersList').dataset.autofill = 'false';
+            });
+
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.stopPropagation();
+                }
+            });
+
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+﻿const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require('C:/Users/USER/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright-core');
+const html=fs.readFileSync('e_voucher/dashboard.html','utf8');
+const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+(async()=>{const browser=await chromium.launch({headless:true});try{
+ const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>r.abort());await page.setContent(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<link\b[^>]*>/g,''));await page.addStyleTag({content:fs.readFileSync('e_voucher/voucher-entry.css','utf8')});
+ await page.addScriptTag({content:`let currentUser={role:'operations',uid:'op'},glCache=[{code:'1000',name:'Travel expenses'},{code:'2000',name:'Main bank account'},{code:'2010',name:'Branch bank account'}],schedEditId=null,schedResumeStep=null,generalLedgerFiles=[],generalLedgerExistingFiles=[],generalLedgerCcUsers=[],allUsers=[{role:'fincon',id:'fin',name:'Finance'}];const SCHED_NEXT={};function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}function formatMoneyValue(v){return v||'';}function renderGeneralLedgerFiles(){}function renderGeneralLedgerCc(){} ${cut('    window.startGeneralLedgerEntry =','    window.addGeneralLedgerCc =')}${cut('    window.navigateGlSearch =','    document.addEventListener("click"')}`});
+ await page.evaluate(()=>startGeneralLedgerEntry());
+ assert.equal(await page.locator('#glEntryTitle,#glEntryTo,#glEntryToSelect').count(),0);
+ assert.equal(await page.locator('#modalBody textarea,#modalBody input:not([type=hidden])').first().getAttribute('id'),'glEntryNarration');
+ await page.locator('#glDebitCode').fill('travel');assert.equal(await page.locator('#glDebitSearchList [role=option]').count(),1);await page.locator('#glDebitSearchList [role=option]').click();assert.equal(await page.locator('#glDebitCode').inputValue(),'1000');assert.equal(await page.locator('#glDebitName').inputValue(),'Travel expenses');
+ await page.locator('#glCreditCode').fill('bank');assert.equal(await page.locator('#glCreditSearchList [role=option]').count(),2);await page.locator('#glCreditCode').press('ArrowDown');await page.locator('#glCreditCode').press('ArrowDown');await page.locator('#glCreditCode').press('Enter');assert.equal(await page.locator('#glCreditCode').inputValue(),'2010');assert.equal(await page.locator('#glCreditName').inputValue(),'Branch bank account');
+ await page.locator('#glCreditCode').fill('200');assert.equal(await page.locator('#glCreditName').inputValue(),'');assert.equal(await page.locator('#glCreditSearchList [role=option]').count(),1);await page.locator('#glCreditCode').press('Escape');assert.equal(await page.locator('#glCreditSearchList [role=option]').count(),0);
+ await page.evaluate(()=>startGeneralLedgerEntry({id:'saved',entries:[{debit:{code:'1000',name:'Travel expenses'},credit:{code:'2000',name:'Main bank account'},amount:50}]}));assert.equal(await page.locator('#glDebitCode').inputValue(),'1000');assert.equal(await page.locator('#glCreditName').inputValue(),'Main bank account');
+ for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});await page.locator('#glCreditCode').fill('bank');const r=await page.locator('#glCreditSearchList').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right};});assert.ok(r.left>=0&&r.right<=width+1,JSON.stringify(r));}
+ await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'.tmp/general-ledger-redesign-desktop.png'});
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.tmp/general-ledger-redesign-mobile.png'});
+ assert.deepEqual(errors,[]);console.log('PASS: debit/credit search by name/code, mouse and keyboard selection, clearing stale name, Escape, editing saved values and mobile result containment.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

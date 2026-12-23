@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="tab-session.js?v=20261016-idle-logout"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#143f32" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260918">
+  <title>CMBank | Staff Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="intranet.css?v=20261203-card-motion" />
+<link rel="stylesheet" href="staff-login.css?v=20261203-index-signout">
+<link rel="stylesheet" href="app-font.css?v=20261021-aptos">
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h10v13H3Z"/></symbol><symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-voucher" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 7h6 M9 11h6 M9 15h3"/></symbol>
+    <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3 M16 5a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 4 5v2"/></symbol>
+    <symbol id="icon-assets" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z M3 8v9l9 5 9-5V8 M12 13v9 M7 5.8l9 5"/></symbol>
+    <symbol id="icon-mandate" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z M15 3v4h4 M9 12h6 M9 16h4"/><path d="m9 20 5-5 2 2-4 4H9z"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z m-4 9 3 3 5-6"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  </defs></svg>
+  <header class="topbar"><div class="page-width header-inner">
+    <a class="brand" href="index.html" aria-label="CMBank Intranet home"><img class="bank-brand-logo" src="logo.png" alt="CMBank logo" width="64" height="64"><span>CMBank<span class="brand-sub">STAFF WORKSPACE</span></span></a>
+    <span class="intranet-header-note">ONE ACCOUNT ? YOUR WORKSPACE</span>
+    <div class="header-actions"><span class="staff-label"><span></span> Built for our people</span><button id="staffSignOut" class="staff-signout-button" type="button" hidden>Sign out</button><span id="staffSessionMessage" class="staff-session-message" role="status" aria-live="polite" hidden></span></div>
+  </div></header>
+  <main class="page-width">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><p class="eyebrow"><span></span> THE CMBANK INTRANET</p><h1 id="hero-title">Great work starts<br>with <em>connection.</em></h1><p class="hero-description">Your people, processes, and resources.<br>One familiar place to bring it all together.</p><button type="button" class="hero-button" id="openStaffLogin"><span id="workspaceActionLabel">Sign in to your workspace</span><svg><use href="#icon-arrow"/></svg></button><div class="hero-footnote"><span class="mini-grid"><svg><use href="#icon-grid"/></svg></span> Five applications. One connected workplace.</div></div>
+      <div class="connection-art" aria-hidden="true">
+        <div class="art-grid"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+        <svg class="connection-lines" viewBox="0 0 500 380"><path d="M250 190 135 85 M250 190 390 35 M250 190 92 324 M250 190 430 290"/></svg>
+        <div class="hub"><span class="hub-mark">CM</span><span>CONNECTED BY CMBANK</span></div>
+        <div class="floating-app float-voucher"><span class="float-icon"><svg><use href="#icon-voucher"/></svg></span><div><strong>E-Voucher</strong><span>Keep work moving</span></div><i></i></div>
+        <div class="floating-app float-hr"><span class="float-icon"><svg><use href="#icon-people"/></svg></span><div><strong>HR</strong><span>People come first</span></div><i></i></div>
+        <div class="floating-app float-assets"><span class="float-icon"><svg><use href="#icon-assets"/></svg></span><div><strong>Asset Manager</strong><span>Every detail matters</span></div><i></i></div>
+        <div class="floating-app float-mandate"><span class="float-icon"><svg><use href="#icon-mandate"/></svg></span><div><strong>Mandate</strong><span>Customer mandates</span></div><i></i></div>
+        <span class="spark spark-one"></span><span class="spark spark-two"></span><span class="spark spark-three"></span><span class="art-caption">BETTER TOGETHER, EVERY DAY.</span>
+      </div>
+    </section>
+
+    <aside class="access-strip" aria-label="Access information"><div class="access-detail"><span class="access-icon"><svg><use href="#icon-shield"/></svg></span><div><strong>Your workspace. Your authorised access.</strong><p>Sign in once with your CMBank account, then choose an application assigned to you.</p></div></div><span class="access-badge">FOR CMBANK STAFF</span></aside>
+  </main>
+  <footer class="page-width"><span>&copy; <span id="year">2026</span> CMBank. All rights reserved.</span><span>One team. <strong>Endless possibilities.</strong></span></footer>
+  <script src="intranet.js?v=20260924-picker-splash"></script>
+<dialog id="staffLoginDialog" aria-labelledby="staffLoginTitle"><button id="closeStaffLogin" type="button" aria-label="Close login">&times;</button><p class="login-kicker">CMBANK INTRANET</p><h2 id="staffLoginTitle">Staff Login</h2><p class="login-intro">Sign in to access your workspace.</p><form id="staffLoginForm"><label for="staffEmail">Work email</label><input id="staffEmail" name="email" type="email" autocomplete="username" placeholder="you@cmbankng.com" required><label for="staffPassword">Password</label><input id="staffPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="submit">Sign in to the index</button><button type="button" id="staffResetPassword" class="staff-reset-password">Change password</button><p id="staffLoginMessage" role="status" aria-live="polite"></p></form></dialog>
+<dialog id="staffResetDialog" aria-labelledby="staffResetTitle">
+  <div class="reset-panel-head">
+    <button id="closeStaffReset" type="button" aria-label="Close password reset">&times;</button>
+    <span class="reset-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M12 15v3"/></svg></span>
+    <p class="login-kicker">ACCOUNT SECURITY</p>
+    <h2 id="staffResetTitle">Reset your password</h2>
+    <p class="reset-intro">Enter your CMBank work email and we will send you a secure password-reset link.</p>
+  </div>
+  <form id="staffResetForm">
+    <label for="staffResetEmail">Work email</label>
+    <input id="staffResetEmail" name="email" type="email" autocomplete="email" placeholder="you@cmbankng.com" required>
+    <p class="reset-security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><span>The link is sent only to the registered email address and expires for your security.</span></p>
+    <button type="submit" class="reset-primary">Send reset link</button>
+    <button type="button" id="backToStaffLogin" class="reset-secondary">Back to staff login</button>
+    <p id="staffResetMessage" class="reset-message" role="status" aria-live="polite"></p>
+  </form>
+</dialog><dialog id="staffAppPicker" aria-labelledby="staffPickerTitle"><button id="closeStaffPicker" type="button" aria-label="Close app selection">&times;</button><div class="picker-heading"><span class="picker-brand">CM</span><p class="picker-kicker">YOUR CMBANK WORKSPACE</p><h2 id="staffPickerTitle">Choose an application</h2><p>You can choose an application assigned to you.</p></div><p id="staffAppPickerMessage" class="app-picker-message" role="status" aria-live="polite"></p><div id="staffAppChoices"></div></dialog>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script><script src="hrms/js/firebase-config.js"></script><script src="staff-login.js?v=20261209-auto-app-picker"></script>
+  <script src="auto-refresh.js?v=20260928" defer></script>
+</body>
+</html>

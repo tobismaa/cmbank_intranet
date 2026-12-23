@@ -1,0 +1,13 @@
+/* Draft and submission navigation sits in a dedicated workspace sidebar. */
+@media(min-width:681px){
+  .workspace-card{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:stretch;min-height:390px}
+  .tabs{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:18px 12px;border-right:1px solid #d8e6d5;border-bottom:0;background:#f8fbf6}
+  .tab{display:flex;align-items:center;justify-content:space-between;padding:12px 13px;border-radius:8px;text-align:left}
+  .tab.active{background:#e6f2e1}
+  .tab.active:after{display:none}
+  .tab span{margin-left:7px;background:#fff}
+  .tab-panel{grid-column:2;grid-row:1;padding:29px}
+}
+@media(max-width:680px){
+  .tabs{overflow-x:auto;white-space:nowrap}
+}

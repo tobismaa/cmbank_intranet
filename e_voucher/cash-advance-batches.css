@@ -1,0 +1,53 @@
+#cashAdvanceBatchDialog { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(860px,calc(100vw - 32px)); max-width:860px; max-height:90dvh; padding:0; border:1px solid #cfddd5; border-radius:16px; color:#203c2e; box-shadow:0 24px 80px #082c2840; }
+#cashAdvanceBatchDialog[open] { display:flex; flex-direction:column; }
+#cashAdvanceBatchDialog::backdrop { background:#102b266b; }
+.cash-batch-head { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; background:#165e40; color:#fff; gap:16px; }
+.cash-batch-head h2 { margin:0; font-size:18px; }
+.cash-batch-head button { background:transparent; color:white; border:0; font-size:28px; cursor:pointer; }
+.cash-batch-body { padding:16px 18px; overflow:auto; min-height:0; }
+.cash-batch-body > p { margin:0 0 12px; font-size:13px; line-height:1.45; }
+.cash-batch-request { padding:12px; margin:0 0 10px; border:1px solid #d9e5de; border-radius:12px; background:#f8fbf9; }
+.cash-batch-row-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:10px; }
+.cash-batch-row-head h3 { margin:0; font-size:15px; }
+.cash-batch-fields { display:grid; grid-template-columns:2fr 1fr; gap:12px; }
+.cash-batch-body label { display:flex; flex-direction:column; gap:5px; margin-bottom:9px; font-size:12px; font-weight:600; }
+.cash-batch-body :is(input,textarea) { box-sizing:border-box; width:100%; min-width:0; padding:7px 10px; border:1px solid #ccdad2; border-radius:8px; background:#fff; color:#203c2e; }
+.cash-batch-body textarea { min-height:50px; resize:vertical; }
+.cash-batch-footer { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:10px 18px; border-top:1px solid #dde7e1; }
+.cash-batch-table-wrap { overflow:auto; margin-bottom:12px; }
+.cash-batch-table-wrap table { width:100%; border-collapse:collapse; min-width:540px; }
+.cash-batch-table-wrap :is(th,td) { padding:9px 10px; border-bottom:1px solid #e0e9e3; text-align:left; }
+.cash-batch-table-wrap th { background:#edf5ef; }
+[data-batch-error] { color:#a72222; }
+@media(max-width:600px) { .cash-batch-fields { grid-template-columns:1fr; gap:0; } .cash-batch-body { padding:16px; } .cash-batch-head,.cash-batch-footer { padding:14px 16px; } }
+
+#cashAdvanceBatchDialog .btn { min-height:32px; padding:6px 12px; font-size:12px; }
+.cash-batch-head, .cash-batch-footer { flex-shrink:0; }
+
+/* Keep multiple requests side by side without oversized controls. */
+#cashAdvanceBatchDialog [data-batch-items] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:12px;
+    margin-bottom:12px;
+}
+#cashAdvanceBatchDialog .cash-batch-request { min-width:0; padding:10px; margin:0; border-radius:9px; }
+#cashAdvanceBatchDialog .cash-batch-row-head { margin-bottom:6px; }
+#cashAdvanceBatchDialog .cash-batch-row-head h3 { font-size:13px; }
+#cashAdvanceBatchDialog .cash-batch-fields { grid-template-columns:minmax(0, 1.5fr) minmax(100px, 1fr); gap:8px; }
+#cashAdvanceBatchDialog .cash-batch-request label { font-size:11px; gap:4px; margin-bottom:7px; }
+#cashAdvanceBatchDialog .cash-batch-request :is(input,textarea) { font-size:12px; padding:6px 8px; border-radius:6px; }
+#cashAdvanceBatchDialog .cash-batch-request textarea { min-height:42px; height:42px; }
+#cashAdvanceBatchDialog .cash-batch-request input[type=file] { padding:5px; font-size:11px; }
+#cashAdvanceBatchDialog .cash-batch-request .btn { min-height:28px; padding:4px 8px; font-size:11px; }
+@media(max-width:640px) {
+    #cashAdvanceBatchDialog [data-batch-items] { grid-template-columns:1fr; }
+}
+
+.cash-batch-payment { padding:14px; border:1px solid #d5e4d9; border-radius:10px; background:#f4f9f5; margin:14px 0; }
+.cash-batch-payment h3 { margin:0 0 10px; font-size:14px; }
+.cash-batch-payment p { margin:0 0 12px; font-size:13px; color:#246641; }
+.cash-batch-payment small { color:#738278; font-size:11px; }
+.cash-batch-table-wrap input[type=checkbox] { width:16px; height:16px; min-width:16px; accent-color:#196a45; cursor:pointer; }
+.cash-batch-group-note { display:block; max-width:360px; overflow-wrap:anywhere; margin-top:6px; font-size:11px; line-height:1.5; color:#54745e; }

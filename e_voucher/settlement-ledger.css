@@ -1,0 +1,54 @@
+.settlement-ledger{margin:12px 0;border:1px solid #dce7df;border-radius:10px;overflow:hidden;background:#fff}
+.settlement-ledger header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:11px 13px;background:#f4f8f5;border-bottom:1px solid #e4ece6}
+.settlement-ledger header h3{margin:0;font-size:.85rem;color:#214b36}
+.settlement-ledger header span{font-size:.72rem;color:#677b6e;overflow-wrap:anywhere}
+.settlement-ledger>p{margin:9px 13px;font-size:.72rem;color:#718277}
+.settlement-ledger-scroll{overflow:auto}
+.settlement-ledger table{width:100%;min-width:520px;border-collapse:collapse}
+.settlement-ledger :is(th,td){padding:9px 11px!important;font-size:.74rem!important;border-bottom:1px solid #e8eee9;vertical-align:top}
+.settlement-ledger thead th{background:#fafcfb;color:#61796b;text-align:left;font-size:.65rem!important;letter-spacing:.04em;text-transform:uppercase}
+.settlement-ledger td:nth-child(3){min-width:140px;white-space:normal;overflow-wrap:anywhere}
+.settlement-ledger .ledger-debit{color:#b42318;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;background:#fff8f7}
+.settlement-ledger .ledger-credit{color:#167047;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;background:#f2faf5}
+.settlement-ledger thead th:nth-last-child(-n+2){text-align:right}
+.settlement-ledger tfoot th{border-top:2px solid #a8bcaf;border-bottom:0;font-weight:700;text-align:right}
+.settlement-editor{margin:12px 0;padding:16px;border:1px solid #d9e5dc;border-radius:13px;background:#fff;color:#234735}
+.settlement-editor-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:13px}
+.settlement-eyebrow{font-size:9px;font-weight:700;letter-spacing:.12em;color:#7b9081}
+.settlement-editor-header h3{font-size:15px;letter-spacing:-.2px;margin:4px 0}
+.settlement-editor-header p{font-size:11px;color:#77887c;margin:0;line-height:1.5}
+.settlement-ref{font-size:10px;color:#77887c;text-align:right;max-width:35%;overflow-wrap:anywhere}
+.settlement-ref strong{display:block;font-size:12px;color:#355b43;margin-top:4px}
+.settlement-credit-summary{display:flex;gap:11px;align-items:center;background:#edf7f0;border:1px solid #d2e9da;border-radius:10px;padding:12px;margin-bottom:16px}
+.settlement-side-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:#fff;background:#22754e;font-size:11px;font-weight:700;flex-shrink:0}
+.settlement-credit-account{flex:1;min-width:0;overflow-wrap:anywhere}
+.settlement-credit-summary small{display:block;font-size:10px;color:#668473;margin-bottom:3px}
+.settlement-credit-summary strong{font-size:13px;color:#185c3d}
+.settlement-credit-value{text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+.settlement-credit-value strong{font-size:17px;letter-spacing:-.3px}
+.settlement-debit-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.settlement-debit-heading h4{font-size:12px;margin:0}
+.settlement-debit-heading>span{font-size:10px;color:#859388}
+.settlement-debit-leg{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e3e8e4;border-left:3px solid #c7847b;border-radius:9px;margin-bottom:9px;background:#fdfefd}
+.settlement-leg-number{display:flex;flex-direction:column;align-items:center;gap:3px;width:28px;padding-top:4px;flex-shrink:0}
+.settlement-leg-number span{font-size:9px;color:#a66860;font-weight:700;letter-spacing:.06em}
+.settlement-leg-number strong{font-size:15px;color:#435f4e}
+.settlement-leg-fields{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(120px,1fr);gap:9px 12px;flex:1;min-width:0}
+.settlement-leg-fields label{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:600;color:#627668;margin:0!important}
+.settlement-leg-fields :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:35px;padding:7px 10px!important;background:#fff;border:1px solid #d6e1d9;border-radius:7px;font:12px 'Segoe UI',sans-serif;color:#294c37;outline:none;box-shadow:0 1px 2px #183e2404}
+.settlement-leg-fields :is(input,select):focus{border-color:#39805a;box-shadow:0 0 0 3px #39805a15}
+.settlement-leg-fields .settlement-amount-field input{color:#ac4638;text-align:right;font-variant-numeric:tabular-nums;background:#fffcfb}
+.settlement-detail-field{grid-column:1/-1}
+.settlement-remove-leg{display:grid;place-items:center;width:28px;height:28px;margin-top:19px;padding:0;border:1px solid #e8dad7;border-radius:7px;background:#fff8f6;color:#a65043;cursor:pointer;font-size:18px;flex-shrink:0}
+.settlement-remove-leg:disabled{opacity:.35;cursor:default}
+.settlement-add-leg{display:inline-flex;align-items:center;gap:7px;border:1px solid #cadfcf;border-radius:7px;padding:7px 11px;background:#f3f8f4;color:#27633f;font-size:11px;font-weight:600;cursor:pointer}
+.settlement-add-leg:hover{background:#e8f3eb}
+.settlement-add-leg span{font-size:16px;line-height:1}
+.settlement-balance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;padding:12px;background:#f6f9f7;border:1px solid #e0e9e2;border-radius:9px;gap:12px}
+.settlement-balance small{display:block;color:#7a8b80;font-size:10px;margin-bottom:4px}
+.settlement-balance strong{font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.settlement-balance .debit-total{color:#a5483b}.settlement-balance .credit-total{color:#22704a}
+.settlement-difference{text-align:right;color:#a5483b;border-left:1px solid #dfe7e1;padding-left:10px}
+.settlement-balance.is-balanced .settlement-difference{color:#22704a}
+.settlement-editor button:focus-visible{outline:2px solid #357653;outline-offset:2px}
+@media(max-width:580px){.settlement-editor{padding:12px}.settlement-editor-header{flex-direction:column;gap:8px}.settlement-ref{max-width:100%;text-align:left}.settlement-leg-fields{grid-template-columns:minmax(0,1fr)}.settlement-credit-value strong{font-size:14px}.settlement-debit-heading>span{display:none}.settlement-balance{gap:8px;padding:10px}.settlement-balance strong{font-size:12px}}

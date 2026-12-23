@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../hrms/staff/staff-style.css?v=20261014-dashboard-appraisal-workspace"><style>
+        #reviewModal .persp-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; }
+        #reviewModal .persp-nav { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; }
+        #reviewModal .persp-nav-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 11px; border: 1px solid #dce9e3; border-left: 4px solid #c9d9d1; border-radius: 8px; background: #fff; color: #254b3c; text-align: left; cursor: pointer; font: inherit; }
+        #reviewModal .persp-nav-item span { font-size: 12.5px; font-weight: 700; }
+        #reviewModal .persp-nav-item small { font-size: 10.5px; color: #657a71; }
+        #reviewModal .persp-nav-item:hover { background: #f1f8f4; }
+        #reviewModal .persp-nav-item.active { border-left-color: #16a34a; background: #e7f6ef; box-shadow: 0 1px 4px rgba(22,101,52,.12); }
+        #reviewModal .persp-nav-item.complete { border-left-color: #16a34a; }
+        #reviewModal .persp-nav-item.complete small { color: #15803d; font-weight: 700; }
+        #reviewModal .persp-pane { display: none; padding: 10px; border: 1px solid #d5e5dc; border-left: 4px solid #22865f; border-radius: 10px; background: #fff; }
+        #reviewModal .persp-pane.active { display: block; }
+        #reviewModal .persp-pane-head { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #e2ebe7; }
+        #reviewModal .persp-pane-head small { color: #16815a; font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+        #reviewModal .persp-pane-head h4 { margin: 2px 0 0; color: #163f30; font-size: 14px; }
+        #reviewModal .persp-pane-head p { margin: 3px 0 0; color: #657a71; font-size: 11px; }
+        #reviewModal .review-param { display: grid; gap: 8px; padding: 11px; margin-bottom: 8px; border: 1px solid #dce9e3; border-left: 3px solid #9fd3bb; border-radius: 9px; background: #fff; }
+        #reviewModal .review-param-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        #reviewModal .review-param-top > div { display: grid; gap: 2px; }
+        #reviewModal .review-param-top label { display: block; font-weight: 700; color: #254b3c; font-size: 11px; }
+        #reviewModal .review-param-top small { color: #657a71; font-size: 9px; }
+        #reviewModal .review-field-label { display: block; color: #657a71; font-size: 9px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+        #reviewModal .review-staff-says { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 3px 8px; align-items: center; margin: 0; padding: 6px 8px; border: 1px solid #dce9e3; border-left: 3px solid #71ad8b; border-radius: 7px; background: #f1f7f3; color: #34594a; }
+        #reviewModal .review-rating-value { grid-column: 2; width: fit-content; padding: 2px 7px; border-radius: 999px; background: #e1f0e7; color: #17623e; font-size: 10px; font-weight: 750; }
+        #reviewModal .review-staff-comment { grid-column: 1 / -1; margin: 2px 0 0; color: #52665b; font-size: 10px; line-height: 1.35; }
+        #reviewModal .review-supervisor-rating-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 220px); gap: 12px; align-items: center; margin: 0; }
+        #reviewModal .review-supervisor-rating-field select { width: 100%; min-height: 36px; }
+        #reviewModal .review-supervisor-comment-field { display: grid; gap: 4px; max-width: 560px; margin: 0; }
+        #reviewModal .review-supervisor-comment-field textarea { width: 100%; min-height: 38px; padding: 6px 8px; font-size: 10px; resize: vertical; }
+        #reviewModal .review-supervisor-comment-field .review-field-label small { color: #7c8e83; font-size: 9px; font-weight: 500; text-transform: none; }
+        #reviewModal .review-empty { padding: 10px 12px; border: 1px dashed #c9d9d1; border-radius: 8px; background: #f7fbf9; color: #577066; font-size: 12px; }
+        #reviewModal .review-overall { margin-top: 8px; }
+        @media (max-width: 860px) {
+            #reviewModal .persp-layout { grid-template-columns: 1fr; }
+            #reviewModal .persp-nav { flex-direction: row; overflow-x: auto; position: static; }
+            #reviewModal .persp-nav-item { min-width: 150px; width: auto; }
+        }
+        @media (max-width: 560px) {
+            #reviewModal .review-supervisor-rating-field { grid-template-columns: 1fr; gap: 4px; }
+            #reviewModal .review-staff-says { grid-template-columns: 82px minmax(0, 1fr); }
+        }
+        #reviewModal.modal { padding: 0 !important; background: rgba(12,35,26,.58); backdrop-filter: blur(5px); }
+        body #reviewModal.modal .modal-content.modal-lg { width: min(94vw, 1160px) !important; max-width: 1160px !important; height: calc(100dvh - 56px) !important; min-height: calc(100dvh - 56px) !important; max-height: calc(100dvh - 56px) !important; margin: 28px auto !important; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #d4e2d9; border-radius: 16px !important; background: #f8fbf9; box-shadow: 0 24px 90px rgba(11,38,27,.25); }
+        #reviewModal .modal-header { flex: 0 0 auto; min-height: 48px; padding: 16px 22px; border: 0; background: #174c37 !important; }
+        #reviewModal .modal-header h2 { color: #fff !important; font-size: 18px !important; letter-spacing: -.02em; }
+        #reviewModal .modal-header .close-modal { padding: 2px 8px; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff !important; }
+        #reviewModal .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 22px !important; background: #f8fbf9 !important; }
+        #reviewModal .modal-body > .card { margin: 0 0 12px; padding: 14px 16px !important; border: 1px solid #dce9df !important; border-left: 4px solid #2c8657 !important; border-radius: 12px !important; background: linear-gradient(135deg,#ffffff,#f3fbf6) !important; color: #315e42; font-size: 12px; box-shadow: 0 4px 16px rgba(16,72,39,.06); }
+        #reviewModal #reviewEmployeeInfo { display: grid; gap: 6px; font-size: 11px; line-height: 1.45; }
+        #reviewModal #reviewEmployeeInfo strong { color: #1f5f40; }
+        #reviewModal #supervisorReviewForm { color: #234332; font-size: 11px; }
+        #reviewModal .persp-layout { grid-template-columns: 280px minmax(0, 1fr) !important; gap: 24px !important; align-items: stretch !important; min-height: 420px; padding: 0 !important; border: 1px solid #d8e8dd !important; border-left: 3px solid #73b65a !important; border-radius: 12px !important; background: #fff !important; box-shadow: 0 8px 28px rgba(16,72,39,.06); overflow: hidden; }
+        #reviewModal .persp-nav { gap: 0 !important; position: static !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #f1f7f2 !important; }
+        #reviewModal .persp-nav-item { justify-content: center !important; align-items: center !important; min-height: 74px; padding: 10px 14px !important; border: 0 !important; border-bottom: 1px solid #e0ebe3 !important; border-radius: 0 !important; background: transparent !important; color: #52715b !important; text-align: center !important; }
+        #reviewModal .persp-nav-item span { font-size: 12px !important; font-weight: 500 !important; }
+        #reviewModal .persp-nav-item small { margin-top: 4px; font-size: 10px !important; }
+        #reviewModal .persp-nav-item:hover { background: #e5f1e8 !important; color: #1f6040 !important; }
+        #reviewModal .persp-nav-item.active { border-color: transparent !important; background: #fff !important; color: #176c43 !important; box-shadow: inset 4px 0 #268353 !important; }
+        #reviewModal .persp-nav-item.complete { border-left-color: transparent !important; color: #176c43 !important; }
+        #reviewModal .persp-panes { min-width: 0; padding: 18px 18px 14px 0; }
+        #reviewModal .persp-pane { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+        #reviewModal .persp-pane-head { padding: 0 0 8px; margin: 0 0 10px; border-bottom: 1px solid #d7dfda; }
+        #reviewModal .persp-pane-head small { color: #648270; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+        #reviewModal .persp-pane-head h4 { margin: 2px 0; color: #224934; font-size: 13px; }
+        #reviewModal .persp-pane-head p { color: #718477; font-size: 10px; }
+        #reviewModal .review-param { gap: 6px; padding: 9px; margin-bottom: 8px; border: 1px solid #e0ebe3; border-left: 1px solid #e0ebe3; border-radius: 9px; background: #fff; box-shadow: 0 2px 8px rgba(16,72,39,.03); }
+        #reviewModal .review-supervisor-rating-field select { min-height: 30px; font-size: 11px; }
+        @media (max-width: 900px) {
+            #reviewModal .modal-body { padding: 14px !important; }
+            #reviewModal .persp-layout { grid-template-columns: 1fr !important; gap: 12px !important; }
+            #reviewModal .persp-nav { flex-direction: row !important; overflow-x: auto; }
+            #reviewModal .persp-nav-item { min-width: 165px; min-height: 58px; width: auto; }
+            #reviewModal .persp-panes { padding: 14px; }
+        }
+        @media (max-width: 560px) {
+            #reviewModal .modal-body { padding: 10px !important; }
+        }</style></head><body class="staff-page-reference"><div id="reviewModal" class="modal is-open" style="display:block"><div class="modal-content modal-lg"><div class="modal-header"><h2>Appraisal Review</h2><span class="close-modal">×</span></div><div class="modal-body"><div class="card"><div id="reviewEmployeeInfo"><strong>Staff:</strong> Jordan Smith • <strong>Role:</strong> Branch Ops • <strong>Cycle:</strong> 2026</div></div><form id="supervisorReviewForm"><div class="persp-layout"><nav class="persp-nav"><button class="persp-nav-item active"><span>Performance</span><small>1/3 rated</small></button><button class="persp-nav-item"><span>KPIs</span><small>0/2 rated</small></button></nav><div class="persp-panes"><div class="persp-pane active"><div class="persp-pane-head"><small>Perspective</small><h4>Performance</h4><p>Delivery against role expectations</p></div><div class="review-param"><div class="review-param-top"><div><span class="review-field-label">Performance parameter</span><label>Customer support quality</label><small>Weight 25%</small></div></div><div class="review-staff-says"><span class="review-field-label">Staff rating</span><strong class="review-rating-value">Exceeds expectations</strong><p class="review-staff-comment"><strong>Staff comment:</strong> fast response and resolution.</p></div><label class="review-supervisor-rating-field"><span class="review-field-label">Supervisor rating</span><select class="form-control"><option>Select...</option></select></label><label class="review-supervisor-comment-field"><span class="review-field-label">Supervisor comment <small>Optional</small></span><textarea class="form-control"></textarea></label></div></div></div></div><div class="form-group review-overall"><label>Overall Comments</label><textarea id="supervisorOverallComments" class="form-control" rows="3"></textarea></div></form></div></div></div></body></html>

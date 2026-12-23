@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMBank | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css?v=20260923-minimal">
+  <link rel="stylesheet" href="platform-controls.css?v=20260924-assign-support">
+<link rel="stylesheet" href="../bank-brand.css?v=20260924"></head>
+<body>
+  <main class="shell">
+    <header><a class="brand" href="../index.html"><img class="cmbank-logo" src="../logo.png" alt="CMBank logo" width="48" height="48"><span>CMBank<small>SUPER ADMIN</small></span></a><button id="logout">Sign out</button></header>
+    <section class="intro"><p>PLATFORM CONTROL</p><h1>Super Admin</h1><span>Manage CMBank applications, access, and support users.</span></section>
+    <section class="actions">
+      <button class="action" id="openHrCleanup"><i>H</i><div><strong>Clean up HR data</strong><span>Preview and reset HR records before going live.</span></div><b>&rsaquo;</b></button>
+      <button class="action primary" id="openAccess"><i>U</i><div><strong>Manage user access</strong><span>Set app access without leaving this dashboard.</span></div><b>&rsaquo;</b></button>
+      <button class="action" id="openSupport"><i>+</i><div><strong>Create Support user</strong><span>Create account and send login details.</span></div><b>&rsaquo;</b></button>
+    </section>
+    <h2>Applications</h2>
+    <section class="apps">
+      <a href="../hrms/admin/admin-dashboard.html"><span class="icon hr">H</span><strong>HR HIVE</strong><small>People and HR administration</small></a>
+      <a href="../e_voucher/dashboard.html"><span class="icon voucher">V</span><strong>E-Voucher</strong><small>Voucher workflow</small></a>
+      <a href="../assets_manager/index.html"><span class="icon assets">A</span><strong>Asset Manager</strong><small>Assets and reporting</small></a>
+      <a href="../mandate/compliance-dashboard.html"><span class="icon mandate">M</span><strong>Mandate</strong><small>Customer mandate review</small></a>
+    </section>
+  </main>
+  <div id="accessModal" class="platform-modal"><div class="platform-dialog wide"><button class="close" data-close="accessModal" aria-label="Close">&times;</button><h2>User access</h2><input id="accessSearch" placeholder="Search name or email"><p id="accessMessage" role="status"></p><div id="accessUsers"></div></div></div>
+  <div id="supportModal" class="platform-modal"><div class="platform-dialog"><button class="close" data-close="supportModal" aria-label="Close">&times;</button><h2>Create Support user</h2><form id="supportForm"><label>Full name<input id="supportName" required></label><label>Work email<input id="supportEmail" type="email" required></label><button class="save" type="submit">Create and send login</button><p id="supportMessage" aria-live="polite"></p></form></div></div>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+  <script src="../hrms/js/firebase-config.js"></script>
+  <script src="../hrms/js/firebase-client.js?v=20260923-record-visibility"></script>
+  <script src="dashboard.js?v=20260924-central-logout"></script>
+  <div id="hrCleanupModal" class="platform-modal" role="dialog" aria-modal="true" aria-labelledby="hrCleanupTitle"><div class="platform-dialog"><button class="close" data-close="hrCleanupModal" aria-label="Close">&times;</button><h2 id="hrCleanupTitle">Clean up HR data</h2><p>This permanently deletes the listed HR records across all organizations, including staff, appraisals, leave, payroll, KPIs, training, deposits and HR roles.</p><p>Login accounts, app access, shared organizations, messages and other applications are kept. Staff login identities are retained separately.</p><button class="save" id="previewHrCleanup">Preview records</button><div id="hrCleanupCounts" style="max-height:220px;overflow:auto;margin:12px 0"></div><label>Type DELETE HR DATA to confirm<input id="hrCleanupConfirmation" autocomplete="off" placeholder="DELETE HR DATA"></label><button class="save" id="executeHrCleanup" disabled style="background:#b42318">Delete listed HR data</button><p id="hrCleanupMessage" role="status" aria-live="polite"></p></div></div>
+  <script src="platform-controls.js?v=20261001-session-ready"></script>
+  <script src="hr-cleanup.js?v=20261001-visible-button"></script>
+</body>
+</html>
