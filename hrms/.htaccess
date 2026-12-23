@@ -1,0 +1,10 @@
+# Hostinger / Apache cache policy for the HRMS web folder.
+# HTML always checks for a newer page; CSS and JavaScript are revalidated so
+# an uploaded release is used immediately instead of an older browser copy.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:html?|js|css)$">
+        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMBank HRIS Actions Overview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #16A34A;
+            --secondary: #15803D;
+            --accent: #22C55E;
+            --ink: #14532D;
+            --muted: #5F7F6B;
+            --surface: #FFFFFF;
+            --surface-soft: #F8FAFC;
+            --border: #E2E8F0;
+            --success: #10B981;
+            --shadow: 0 24px 70px rgba(15, 23, 42, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+            body {
+                margin: 0;
+                background: #F0FDF4;
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, sans-serif;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: var(--surface);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero {
+            padding: 22px 30px 20px;
+                color: #fff;
+                background: var(--primary);
+            position: relative;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: auto -50px -90px auto;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,0.96);
+            color: var(--primary);
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.20);
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-tag {
+            margin-top: 2px;
+            color: rgba(255,255,255,0.78);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .doc-label {
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,0.34);
+            border-radius: 999px;
+            color: rgba(255,255,255,0.86);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        h1 {
+            position: relative;
+            z-index: 1;
+            max-width: 620px;
+            margin: 22px 0 8px;
+            font-size: 28px;
+            line-height: 1.06;
+            letter-spacing: -0.04em;
+        }
+
+        .intro {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0;
+            color: rgba(255,255,255,0.84);
+            font-size: 12px;
+        }
+
+        .content {
+            padding: 20px 30px 24px;
+            background: #FFFFFF;
+        }
+
+        .section {
+            margin-bottom: 16px;
+            break-inside: auto;
+        }
+
+        .page-break-before {
+            break-before: auto;
+            page-break-before: auto;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            break-after: avoid;
+        }
+
+        .section-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: var(--primary);
+            font-size: 12px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-items: start;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            padding: 10px 11px 9px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.045);
+            break-inside: avoid;
+        }
+
+        .card h3 {
+            margin: 0 0 6px;
+            color: var(--primary);
+            font-size: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+            margin: 4px 0;
+            color: #334155;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        li::before {
+            content: "";
+            flex: 0 0 auto;
+            width: 6px;
+            height: 6px;
+            margin-top: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        .commercial-terms {
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            background: #f0fdf4;
+            padding: 10px 12px;
+        }
+
+        .commercial-terms h3 {
+            margin: 0 0 5px;
+            color: var(--primary);
+            font-size: 12px;
+        }
+
+        .commercial-terms p {
+            margin: 3px 0;
+            color: #334155;
+            font-size: 10px;
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer strong {
+            color: var(--ink);
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .page {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+</head>
+<body data-app-zoom="85">
+    <main class="page">
+        <section class="hero">
+            <div class="brand">
+                <div class="brand-left">
+                    <div class="logo-mark">HR</div>
+                    <div>
+                        <div class="brand-name">CMBank HRIS</div>
+                        <div class="brand-tag">Modern HR Platform</div>
+                    </div>
+                </div>
+                <div class="doc-label">Client Feature Overview</div>
+            </div>
+
+            <h1>Actions Staff and HR Users Can Perform</h1>
+            <p class="intro">
+                CMBank HRIS gives staff and HR teams a clear workspace to complete everyday people operations,
+                from profile updates and leave requests to payroll, appraisals, roles, analytics, and AI-assisted support.
+            </p>
+        </section>
+
+        <section class="content">
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">S</div>
+                    <h2>For Staff Users</h2>
+                </div>
+
+                <div class="grid">
+                    <article class="card">
+                        <h3>Update Their Profile</h3>
+                        <ul>
+                            <li>Open My Profile</li>
+                            <li>Edit personal/staff details</li>
+                            <li>Save updates</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Apply for Leave</h3>
+                        <ul>
+                            <li>Choose leave type</li>
+                            <li>Pick start and end date</li>
+                            <li>See duration calculated</li>
+                            <li>Add reason for leave</li>
+                            <li>Attach handover document</li>
+                            <li>Search/select relieving officer</li>
+                            <li>Submit leave request</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Track Leave</h3>
+                        <ul>
+                            <li>View available leave days</li>
+                            <li>View leave request history</li>
+                            <li>See leave status/approval progress</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>View Payslips</h3>
+                        <ul>
+                            <li>Open payslip overview</li>
+                            <li>View monthly payslip records</li>
+                            <li>Open payslip preview</li>
+                            <li>Download payslip as PDF</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Do Appraisals</h3>
+                        <ul>
+                            <li>Open pending appraisal</li>
+                            <li>Fill self-assessment ratings</li>
+                            <li>Add comments</li>
+                            <li>Submit appraisal to supervisor</li>
+                            <li>View completed appraisal feedback/results</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Track KPI Goals</h3>
+                        <ul>
+                            <li>View assigned KPI parameters and targets</li>
+                            <li>Update current KPI progress</li>
+                            <li>Review KPI scores and achievement status</li>
+                            <li>Submit KPI evidence and updates for review</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Use Quick Actions</h3>
+                        <ul>
+                            <li>Apply for Leave</li>
+                            <li>View Payslip</li>
+                            <li>Update Profile</li>
+                            <li>Take Appraisal / KPI Goals</li>
+                        </ul>
+                    </article>
+
+                </div>
+            </div>
+
+            <div class="section page-break-before">
+                <div class="section-title">
+                    <div class="section-icon">HR</div>
+                    <h2>For HR Users</h2>
+                </div>
+
+                <div class="grid">
+                    <article class="card">
+                        <h3>Add Employees</h3>
+                        <ul>
+                            <li>Create new staff records</li>
+                            <li>Add employee details</li>
+                            <li>Assign role/level/salary info</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Manage Staff</h3>
+                        <ul>
+                            <li>View staff list</li>
+                            <li>View staff details</li>
+                            <li>Edit/update staff information</li>
+                            <li>Promote staff</li>
+                            <li>Change staff level</li>
+                            <li>Update salary during promotion</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Manage Roles</h3>
+                        <ul>
+                            <li>Create new roles</li>
+                            <li>Add role description</li>
+                            <li>Define appraisal parameters</li>
+                            <li>Set parameter weight</li>
+                            <li>Set parameter target</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Manage Leave</h3>
+                        <ul>
+                            <li>View pending leave requests</li>
+                            <li>Review leave requests awaiting HR action</li>
+                            <li>Track leave activity</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Manage Appraisals</h3>
+                        <ul>
+                            <li>View pending appraisals</li>
+                            <li>Review appraisal progress</li>
+                            <li>Handle HR appraisal review/final stage</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Manage KPIs and Deposits</h3>
+                        <ul>
+                            <li>Create and assign KPI groups and parameters</li>
+                            <li>Define targets, measurement types, directions, and weights</li>
+                            <li>Review staff KPI progress, evidence, and scores</li>
+                            <li>Track deposit mobilization activity and performance</li>
+                            <li>Monitor KPI completion and total weight validation</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Supervisor Approvals</h3>
+                        <ul>
+                            <li>View requests awaiting supervisor action</li>
+                            <li>Review staff leave and appraisal submissions</li>
+                            <li>Approve or follow up on assigned requests</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Manage Payroll</h3>
+                        <ul>
+                            <li>View monthly payroll overview</li>
+                            <li>Estimate monthly payout</li>
+                            <li>Work with payroll records from the HR payroll area</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>View Analytics</h3>
+                        <ul>
+                            <li>Track employee growth</li>
+                            <li>View role distribution</li>
+                            <li>Monitor approval funnel</li>
+                            <li>View active staff rate</li>
+                            <li>View new hires</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>Search and Navigate</h3>
+                        <ul>
+                            <li>Search employees, roles, and requests from dashboard</li>
+                            <li>Navigate Staff, Leave, Payroll, Appraisal, and Roles modules</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+
+            <div class="section page-break-before">
+                <div class="section-title">
+                    <div class="section-icon">AI</div>
+                    <h2>AI Assistant</h2>
+                </div>
+
+                <div class="grid">
+                    <article class="card">
+                        <h3>Employee Support</h3>
+                        <ul>
+                            <li>Ask questions about leave, payslips, profiles, and appraisals</li>
+                            <li>Get guidance on company policies and HR processes</li>
+                            <li>Receive help with leave type, dates, and request summaries</li>
+                            <li>Understand earnings, deductions, allowances, and net pay</li>
+                            <li>Improve appraisal self-assessment comments</li>
+                        </ul>
+                    </article>
+
+                    <article class="card">
+                        <h3>HR and Management Support</h3>
+                        <ul>
+                            <li>Summarize appraisal submissions and review key performance points</li>
+                            <li>Highlight trends in leave, payroll, performance, and workforce activity</li>
+                            <li>Provide reminders for pending leave, appraisals, payslips, and approvals</li>
+                            <li>Support onboarding and employee self-service workflows</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">₦</div>
+                    <h2>Commercial Terms</h2>
+                </div>
+
+                <div class="commercial-terms">
+                    <h3>Implementation and Deployment</h3>
+                    <p><strong>Total project fee:</strong> ₦4,500,000</p>
+                    <p><strong>Included setup and deployment:</strong> ₦500,000</p>
+                    <p>The CMBank HRIS application is readily available. Payment is expected upon approval and before deployment and handover.</p>
+                    <p>Additional feature requests and recommendations are welcome for review and possible future enhancement.</p>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <span><strong>CMBank HRIS</strong> · People, payroll, performance in motion</span>
+                <span>Prepared for client review</span>
+            </footer>
+        </section>
+    </main>
+</body>
+</html>

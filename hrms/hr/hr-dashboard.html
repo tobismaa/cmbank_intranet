@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard - CMBank HRIS</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <link rel="stylesheet" href="hr-style.css?v=20261223-chat-sides">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/org-theme.js?v=20260918a"></script>
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard-design.css?v=20260913">
+    <style>
+        #hrDashboardPage .ref-top-links a {
+            border: 0 !important;
+            border-bottom: 2px solid transparent !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: #76836b !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+        }
+
+        #hrDashboardPage .ref-top-links a.active {
+            border-bottom: 2px solid #9aae72 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: #365a3d !important;
+            box-shadow: none !important;
+            font-weight: 800 !important;
+        }
+
+        .access-request-card {
+            border: 1px solid rgba(16, 185, 129, 0.16);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffffff, #f7fffb);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .access-request-card strong { display:block; color:#123524; font-size:13px; margin-bottom:3px; }
+        .access-request-card p { margin:0 0 10px; color:#64746c; font-size:12px; line-height:1.45; }
+        .access-request-fields { display:grid; grid-template-columns: minmax(0, 1fr) 100px; gap:8px; margin-bottom:10px; }
+        .access-request-fields label { display:block; color:#315245; font-size:10px; font-weight:800; margin-bottom:4px; }
+        .access-request-fields input, .access-request-fields select { width:100%; min-height:34px; border:1px solid #d9e5df; border-radius:9px; padding:7px 9px; font:inherit; font-size:12px; background:#fff; }
+        .access-request-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .access-request-actions button { border:0; border-radius:999px; padding:7px 12px; font-size:11px; font-weight:900; cursor:pointer; }
+        .access-request-actions .approve { background:#0f5c3b; color:#fff; }
+        .access-request-actions .reject { background:#fff1f2; color:#be123c; }
+        .access-request-actions button:disabled { opacity:.65; cursor:wait; }
+        @media (max-width: 560px) { .access-request-fields { grid-template-columns:1fr; } }
+    </style>
+    <style>
+        /* Keep every live dashboard card on one consistent visual system. */
+        #hrDashboardPage .ref-profile-banner,
+        #hrDashboardPage .quick-actions-row > a,
+        #hrDashboardPage .quick-actions-row > button,
+        #hrDashboardPage .ref-dashboard-card {
+            border-radius: 16px !important;
+            border: 1px solid rgba(36, 63, 58, 0.14) !important;
+            box-shadow: 0 12px 26px rgba(36, 63, 58, 0.08) !important;
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease !important;
+        }
+
+        #hrDashboardPage .quick-actions-row > a:hover,
+        #hrDashboardPage .quick-actions-row > button:hover,
+        #hrDashboardPage .ref-dashboard-card[data-dashboard-link]:hover,
+        #hrDashboardPage .ref-dashboard-card[data-dashboard-link]:focus-visible {
+            transform: translateY(-3px) !important;
+            border-color: rgba(36, 63, 58, 0.28) !important;
+            box-shadow: 0 18px 34px rgba(36, 63, 58, 0.15) !important;
+        }
+
+        #hrDashboardPage .quick-actions-row > a,
+        #hrDashboardPage .quick-actions-row > button {
+            min-height: 84px !important;
+            color: #ffffff !important;
+            border-color: transparent !important;
+        }
+
+        #hrDashboardPage .quick-actions-row > a:nth-child(1) {
+            background: linear-gradient(135deg, #16a34a, #15803d) !important;
+        }
+
+        #hrDashboardPage .quick-actions-row > a:nth-child(2) {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+        }
+
+        #hrDashboardPage .quick-actions-row > button:nth-child(3) {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9) !important;
+        }
+
+        #hrDashboardPage .quick-actions-row > button:nth-child(4) {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+        }
+
+        #hrDashboardPage .quick-actions-row .quick-symbol {
+            background: rgba(255, 255, 255, 0.16) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.20) !important;
+        }
+
+        #hrDashboardPage .quick-actions-row small,
+        #hrDashboardPage .quick-actions-row .quick-arrow {
+            color: rgba(255, 255, 255, 0.78) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card {
+            position: relative;
+            overflow: hidden;
+            background: #ffffff !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card::before {
+            height: 5px !important;
+            background: var(--card-accent, #2563eb) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:first-child {
+            --card-accent: #2563eb;
+            background: linear-gradient(145deg, #f8fbff, #eef5ff) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(2) {
+            --card-accent: #8b5cf6;
+            background: linear-gradient(145deg, #fbf9ff, #f3edff) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(3) {
+            --card-accent: #0f766e;
+            background: linear-gradient(145deg, #f7fffd, #eafaf7) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(4) {
+            --card-accent: #f59e0b;
+            background: linear-gradient(145deg, #fffdf7, #fff7e6) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(5) {
+            --card-accent: #ec4899;
+            background: linear-gradient(145deg, #fffafd, #fff0f8) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(6) {
+            --card-accent: #06b6d4;
+            background: linear-gradient(145deg, #f7feff, #e9faff) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(7) {
+            --card-accent: #10b981;
+            background: linear-gradient(145deg, #f8fffb, #eafaf3) !important;
+        }
+
+        #hrDashboardPage .ref-dashboard-card:nth-child(8) {
+            --card-accent: #ef4444;
+            background: linear-gradient(145deg, #fffafa, #fff0f0) !important;
+        }
+
+        #hrDashboardPage .ref-card-head h3 {
+            color: #203b35 !important;
+        }
+
+        #hrDashboardPage .ref-card-head .dash-kicker {
+            color: var(--card-accent, #2563eb) !important;
+        }
+
+        #hrDashboardPage .hr-stat-tile {
+            border: 1px solid rgba(36, 63, 58, 0.12) !important;
+            border-radius: 12px !important;
+            background: rgba(255, 255, 255, 0.72) !important;
+            transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease !important;
+        }
+
+        #hrDashboardPage .hr-stat-tile:hover,
+        #hrDashboardPage .hr-stat-tile:focus-visible {
+            transform: translateY(-2px) !important;
+            background: #ffffff !important;
+            box-shadow: 0 10px 20px rgba(36, 63, 58, 0.10) !important;
+        }
+
+        #hrDashboardPage .hr-stat-tile strong {
+            color: var(--card-accent, #2563eb) !important;
+        }
+
+        #hrDashboardPage .dashboard-table-wrap {
+            border-radius: 12px !important;
+            border: 1px solid rgba(36, 63, 58, 0.12) !important;
+            background: rgba(255, 255, 255, 0.72) !important;
+        }
+
+        #hrDashboardPage .dashboard-mini-table thead th {
+            background: color-mix(in srgb, var(--card-accent, #2563eb) 12%, white) !important;
+            color: #24443b !important;
+        }
+
+        #hrDashboardPage .ref-card-action {
+            border-color: color-mix(in srgb, var(--card-accent, #2563eb) 28%, white) !important;
+            background: color-mix(in srgb, var(--card-accent, #2563eb) 10%, white) !important;
+            color: var(--card-accent, #2563eb) !important;
+        }
+
+        #hrDashboardPage .ref-card-action:hover {
+            background: var(--card-accent, #2563eb) !important;
+            color: #ffffff !important;
+        }
+
+        @supports not (background: color-mix(in srgb, white, black)) {
+            #hrDashboardPage .dashboard-mini-table thead th,
+            #hrDashboardPage .ref-card-action {
+                background: #f1f6f2 !important;
+            }
+        }
+
+        .access-request-card {
+            border: 1px solid rgba(16, 185, 129, 0.16);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffffff, #f7fffb);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .access-request-card strong { display:block; color:#123524; font-size:13px; margin-bottom:3px; }
+        .access-request-card p { margin:0 0 10px; color:#64746c; font-size:12px; line-height:1.45; }
+        .access-request-fields { display:grid; grid-template-columns: minmax(0, 1fr) 100px; gap:8px; margin-bottom:10px; }
+        .access-request-fields label { display:block; color:#315245; font-size:10px; font-weight:800; margin-bottom:4px; }
+        .access-request-fields input, .access-request-fields select { width:100%; min-height:34px; border:1px solid #d9e5df; border-radius:9px; padding:7px 9px; font:inherit; font-size:12px; background:#fff; }
+        .access-request-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .access-request-actions button { border:0; border-radius:999px; padding:7px 12px; font-size:11px; font-weight:900; cursor:pointer; }
+        .access-request-actions .approve { background:#0f5c3b; color:#fff; }
+        .access-request-actions .reject { background:#fff1f2; color:#be123c; }
+        .access-request-actions button:disabled { opacity:.65; cursor:wait; }
+        @media (max-width: 560px) { .access-request-fields { grid-template-columns:1fr; } }
+    </style>
+    <style>
+        @media (max-width: 900px) {
+            body.hr-dashboard-reference {
+                overflow-x: hidden !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-nav {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                transform: none !important;
+                z-index: 900 !important;
+                isolation: isolate !important;
+                display: grid !important;
+                grid-template-columns: 42px minmax(0, 1fr) auto !important;
+                gap: 8px !important;
+                align-items: center !important;
+                min-height: 56px !important;
+                padding: 8px 10px !important;
+                background: #ffffff !important;
+                box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+                overflow: visible !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .menu-button-ref {
+                grid-column: 1 !important;
+                grid-row: 1 !important;
+                display: grid !important;
+                place-items: center !important;
+                width: 38px !important;
+                height: 38px !important;
+                border-radius: 9px !important;
+                font-size: 21px !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-brand {
+                grid-column: 2 !important;
+                grid-row: 1 !important;
+                gap: 7px !important;
+                min-width: 0 !important;
+                overflow: hidden !important;
+                font-size: 15px !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-brand-mark {
+                flex: 0 0 30px !important;
+                width: 30px !important;
+                height: 30px !important;
+                border-radius: 8px !important;
+                font-size: 11px !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-brand-text {
+                min-width: 0 !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-icons {
+                grid-column: 3 !important;
+                grid-row: 1 !important;
+                display: flex !important;
+                gap: 6px !important;
+                min-width: max-content !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-icon-circle {
+                width: 28px !important;
+                height: 28px !important;
+                min-width: 28px !important;
+                font-size: 11px !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links {
+                position: absolute !important;
+                top: calc(100% + 8px) !important;
+                left: 10px !important;
+                right: 10px !important;
+                z-index: 1000 !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                width: auto !important;
+                height: auto !important;
+                max-height: 0 !important;
+                overflow: hidden !important;
+                padding: 0 !important;
+                border: 1px solid rgba(36, 63, 152, 0.08) !important;
+                border-radius: 14px !important;
+                background: #ffffff !important;
+                box-shadow: none !important;
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+                transform: translateY(-6px) !important;
+                transition: max-height 220ms ease, padding 220ms ease, opacity 180ms ease, transform 180ms ease, visibility 180ms ease !important;
+            }
+
+            body.hr-dashboard-reference.sidebar-open .hr-staff-layout-dashboard .ref-top-links {
+                max-height: min(70vh, 520px) !important;
+                overflow-y: auto !important;
+                padding: 10px !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+                box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12) !important;
+                transform: translateY(0) !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links a {
+                min-width: 0 !important;
+                min-height: 38px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 8px 9px !important;
+                border: 0 !important;
+                border-bottom: 2px solid transparent !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                color: #76836b !important;
+                font-size: 13px !important;
+                font-weight: 800 !important;
+                white-space: normal !important;
+                text-align: center !important;
+                line-height: 1.2 !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links a.active {
+                background: transparent !important;
+                color: #365a3d !important;
+                border-bottom: 2px solid #9aae72 !important;
+            }
+
+            body.hr-dashboard-reference .dashboard-container.modern,
+            body.hr-dashboard-reference .dashboard-container.modern .main-content,
+            body.hr-dashboard-reference .hr-staff-layout-dashboard,
+            body.hr-dashboard-reference .ref-dashboard-wrap {
+                width: 100% !important;
+                max-width: 100vw !important;
+                min-width: 0 !important;
+                margin-left: 0 !important;
+                overflow-x: hidden !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-wrap {
+                padding-top: 76px !important;
+            }
+
+            body.hr-dashboard-reference .ref-card-grid,
+            body.hr-dashboard-reference .quick-actions-row,
+            body.hr-dashboard-reference .hr-stat-card-grid,
+            body.hr-dashboard-reference .stats-grid-admin {
+                grid-template-columns: 1fr !important;
+            }
+
+            body.hr-dashboard-reference .dashboard-table-wrap,
+            body.hr-dashboard-reference .responsive-table-scroll {
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            body.hr-dashboard-reference .dashboard-table-wrap table,
+            body.hr-dashboard-reference .responsive-table-scroll table {
+                width: max-content !important;
+                min-width: 680px !important;
+                max-width: none !important;
+            }
+        }
+
+        .access-request-card {
+            border: 1px solid rgba(16, 185, 129, 0.16);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffffff, #f7fffb);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .access-request-card strong { display:block; color:#123524; font-size:13px; margin-bottom:3px; }
+        .access-request-card p { margin:0 0 10px; color:#64746c; font-size:12px; line-height:1.45; }
+        .access-request-fields { display:grid; grid-template-columns: minmax(0, 1fr) 100px; gap:8px; margin-bottom:10px; }
+        .access-request-fields label { display:block; color:#315245; font-size:10px; font-weight:800; margin-bottom:4px; }
+        .access-request-fields input, .access-request-fields select { width:100%; min-height:34px; border:1px solid #d9e5df; border-radius:9px; padding:7px 9px; font:inherit; font-size:12px; background:#fff; }
+        .access-request-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .access-request-actions button { border:0; border-radius:999px; padding:7px 12px; font-size:11px; font-weight:900; cursor:pointer; }
+        .access-request-actions .approve { background:#0f5c3b; color:#fff; }
+        .access-request-actions .reject { background:#fff1f2; color:#be123c; }
+        .access-request-actions button:disabled { opacity:.65; cursor:wait; }
+        @media (max-width: 560px) { .access-request-fields { grid-template-columns:1fr; } }
+    </style>
+    <style>
+        /* Dashboard tables and clickable cards polish. */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard [data-dashboard-link] {
+            cursor: pointer;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard [data-dashboard-link]:focus-visible {
+            outline: 3px solid rgba(22, 163, 74, 0.28);
+            outline-offset: 3px;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card[data-dashboard-link] {
+            isolation: isolate;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card[data-dashboard-link]::after {
+            content: 'Open';
+            position: absolute;
+            right: 16px;
+            bottom: 14px;
+            z-index: 1;
+            padding: 5px 9px;
+            border: 1px solid rgba(22, 163, 74, 0.18);
+            border-radius: 999px;
+            background: rgba(236, 253, 243, 0.92);
+            color: #15803d;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 160ms ease, transform 160ms ease;
+            pointer-events: none;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card[data-dashboard-link]:hover::after,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card[data-dashboard-link]:focus-visible::after {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card[data-dashboard-link]:hover {
+            border-color: rgba(22, 163, 74, 0.28) !important;
+            box-shadow: 0 28px 62px rgba(15, 92, 59, 0.18) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card::before {
+            background: linear-gradient(90deg, #0f5c3b, #16a34a, #10b981) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .hr-stat-tile[data-dashboard-link] {
+            position: relative;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .hr-stat-tile[data-dashboard-link]::after {
+            content: '';
+            position: absolute;
+            right: 13px;
+            top: 13px;
+            width: 7px;
+            height: 7px;
+            border-top: 2px solid #16a34a;
+            border-right: 2px solid #16a34a;
+            transform: rotate(45deg);
+            opacity: 0;
+            transition: opacity 160ms ease, transform 160ms ease;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .hr-stat-tile[data-dashboard-link]:hover::after,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .hr-stat-tile[data-dashboard-link]:focus-visible::after {
+            opacity: 1;
+            transform: translateX(2px) rotate(45deg);
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .hr-stat-tile[data-dashboard-link]:hover {
+            border-color: rgba(22, 163, 74, 0.22) !important;
+            background: #f7fdf9 !important;
+            box-shadow: 0 14px 28px rgba(15, 92, 59, 0.12) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-table-wrap {
+            padding: 8px !important;
+            border: 1px solid rgba(15, 92, 59, 0.14) !important;
+            border-radius: 16px !important;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 253, 249, 0.96)) !important;
+            box-shadow: 0 16px 34px rgba(15, 92, 59, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table {
+            min-width: 620px;
+            border-collapse: separate !important;
+            border-spacing: 0 8px !important;
+            color: #244135 !important;
+            font-size: 11px !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table thead th {
+            padding: 10px 12px !important;
+            border: 0 !important;
+            background: #ecfdf3 !important;
+            color: #0f5c3b !important;
+            font-size: 9px !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.055em !important;
+            text-transform: uppercase;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table thead th:first-child {
+            border-radius: 11px 0 0 11px;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table thead th:last-child {
+            border-radius: 0 11px 11px 0;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody td {
+            padding: 11px 12px !important;
+            border-top: 1px solid rgba(15, 92, 59, 0.08) !important;
+            border-bottom: 1px solid rgba(15, 92, 59, 0.08) !important;
+            background: #ffffff !important;
+            color: #1f3d31 !important;
+            vertical-align: middle;
+            transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody td:first-child {
+            border-left: 1px solid rgba(15, 92, 59, 0.08) !important;
+            border-radius: 12px 0 0 12px;
+            font-weight: 800;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody td:last-child {
+            border-right: 1px solid rgba(15, 92, 59, 0.08) !important;
+            border-radius: 0 12px 12px 0;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody tr:hover td,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody tr:focus-visible td {
+            border-color: rgba(22, 163, 74, 0.24) !important;
+            background: #f0fdf4 !important;
+            color: #0f3d29 !important;
+            box-shadow: 0 10px 22px rgba(15, 92, 59, 0.08);
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody tr[data-dashboard-link]:hover td:first-child,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table tbody tr[data-dashboard-link]:focus-visible td:first-child {
+            box-shadow: inset 4px 0 0 #16a34a, 0 10px 22px rgba(15, 92, 59, 0.08);
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table .status,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table .chip-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 24px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table .status.pending,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table .chip-status.pending {
+            background: #fef3c7 !important;
+            color: #92400e !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table .status.active {
+            background: #dcfce7 !important;
+            color: #166534 !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-action {
+            background: #ecfdf3 !important;
+            border-color: rgba(22, 163, 74, 0.22) !important;
+            color: #15803d !important;
+            box-shadow: 0 8px 18px rgba(15, 92, 59, 0.10) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-action:hover {
+            background: #16a34a !important;
+            color: #ffffff !important;
+            box-shadow: 0 12px 24px rgba(15, 92, 59, 0.20) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-edit-btn,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-action,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .action-btn,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .tiny-btn,
+        body.hr-dashboard-reference .hm-view-btn,
+        body.hr-dashboard-reference .hero-actions .btn,
+        body.hr-dashboard-reference .hr-quick-actions a,
+        body.hr-dashboard-reference .hr-quick-actions button {
+            font-size: 10.5px !important;
+            line-height: 1.15 !important;
+        }
+
+        body.hr-dashboard-reference .hm-action-card h2 {
+            font-size: 11.5px !important;
+            line-height: 1.18 !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row {
+            gap: 8px !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button {
+            min-height: 38px !important;
+            border-radius: 10px !important;
+            padding: 7px 10px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 5px !important;
+            white-space: nowrap !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-edit-btn,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-action,
+        body.hr-dashboard-reference .hm-view-btn {
+            min-height: 30px !important;
+            height: auto !important;
+            padding: 6px 10px !important;
+            border-radius: 8px !important;
+        }
+
+        body.hr-dashboard-reference .hm-action-card {
+            min-height: 112px !important;
+            gap: 8px !important;
+            padding: 14px 22px !important;
+        }
+
+        /* Give homepage actions distinct visual identities for faster scanning. */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(1) {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(2) {
+            background: linear-gradient(135deg, #10b981, #047857) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(3) {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(4),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(4) {
+            background: linear-gradient(135deg, #ec4899, #be185d) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(5),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(5) {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(6),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(6) {
+            background: linear-gradient(135deg, #06b6d4, #0e7490) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(7),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(7) {
+            background: linear-gradient(135deg, #475569, #1e293b) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:nth-child(8),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:nth-child(8) {
+            background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a:hover,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button:hover,
+        body.hr-dashboard-reference .hm-view-btn:hover {
+            filter: brightness(1.08) saturate(1.12);
+            transform: translateY(-3px) !important;
+            color: #ffffff !important;
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.24) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--blue,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--blue { background: #2563eb !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--green,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--green { background: #10b981 !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--amber,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--amber { background: #f59e0b !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--pink,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--pink { background: #ec4899 !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--purple,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--purple { background: #8b5cf6 !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--cyan,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--cyan { background: #0e7490 !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button#openHrSupportBtn {
+            background: linear-gradient(135deg, #06b6d4, #0e7490) !important;
+            color: #fff !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button#openHrSupportBtn span {
+            color: #fff !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--slate,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--slate { background: #475569 !important; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a.quick-action--red,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button.quick-action--red { background: #ef4444 !important; }
+
+        body.hr-dashboard-reference .hm-action-card:nth-child(1) .hm-view-btn { background: #f59e0b !important; color: #ffffff !important; }
+        body.hr-dashboard-reference .hm-action-card:nth-child(2) .hm-view-btn { background: #06b6d4 !important; color: #ffffff !important; }
+        body.hr-dashboard-reference .hm-action-card:nth-child(3) .hm-view-btn { background: #ec4899 !important; color: #ffffff !important; }
+        body.hr-dashboard-reference .hm-action-card:nth-child(4) .hm-view-btn { background: #2563eb !important; color: #ffffff !important; }
+        body.hr-dashboard-reference .hm-action-card:nth-child(5) .hm-view-btn { background: #8b5cf6 !important; color: #ffffff !important; }
+        body.hr-dashboard-reference .hm-action-card:nth-child(6) .hm-view-btn { background: #10b981 !important; color: #ffffff !important; }
+
+        /* Mature color treatment for the Organization Snapshot card. */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child {
+            border-color: #bfd2cb !important;
+            background: linear-gradient(135deg, #f4f8f6, #eaf2ee) !important;
+            box-shadow: 0 18px 34px rgba(36, 65, 77, 0.12) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child::before {
+            background: linear-gradient(90deg, #24415f, #2f6048, #8a6732) !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .ref-card-head h3 {
+            color: #24415f !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .hr-stat-tile:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .hr-stat-tile:nth-child(4) {
+            background: #e6eef5 !important;
+            border-color: #c7d8e6 !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .hr-stat-tile:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .hr-stat-tile:nth-child(5) {
+            background: #e8f2ec !important;
+            border-color: #c7dccd !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .hr-stat-tile:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:first-child .hr-stat-tile:nth-child(6) {
+            background: #f5eee2 !important;
+            border-color: #e2d1ae !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row .nav-badge,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row .quick-action-badge,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links .nav-badge {
+            display: inline-flex !important;
+            flex: 0 0 auto !important;
+            margin-left: 4px !important;
+            min-width: 16px !important;
+            height: 16px !important;
+            padding: 0 5px !important;
+            border-radius: 999px !important;
+            font-size: 9px !important;
+            line-height: 16px !important;
+        }
+
+        @media (max-width: 560px) {
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-dashboard-card[data-dashboard-link]::after {
+                display: none;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-table-wrap {
+                padding: 6px !important;
+            }
+
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table {
+                min-width: 680px !important;
+            }
+        }
+
+        /* Final HR dashboard top-nav containment: match settings tab behavior */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-nav {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            grid-template-columns: 170px minmax(0, 1fr) auto !important;
+            gap: 16px !important;
+            padding-left: 34px !important;
+            padding-right: 34px !important;
+            overflow: hidden !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-brand,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-icons {
+            min-width: 0 !important;
+            max-width: 100% !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-brand {
+            overflow: hidden !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-brand-text {
+            min-width: 0 !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links {
+            gap: 14px !important;
+            overflow: hidden !important;
+            justify-content: center !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-links a {
+            flex: 0 1 auto !important;
+            min-width: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            font-size: 10px !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-icons {
+            justify-self: end !important;
+            flex: 0 0 auto !important;
+            gap: 9px !important;
+        }
+
+        @media (max-width: 900px) {
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-top-nav {
+                overflow: visible !important;
+            }
+        }
+        /* Compact dashboard tables for quick scanning. */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(n+4) .dashboard-table-wrap {
+            padding: 5px !important;
+            overflow: hidden !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(n+4) .dashboard-mini-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            table-layout: fixed !important;
+            border-spacing: 0 3px !important;
+            font-size: 9px !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(n+4) .dashboard-mini-table th,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(n+4) .dashboard-mini-table td {
+            padding: 5px 6px !important;
+            font-size: 9px !important;
+            line-height: 1.2 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(n+4) .dashboard-mini-table th {
+            font-size: 8px !important;
+            letter-spacing: 0.025em !important;
+        }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table th:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table td:nth-child(1) { width: 25%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table th:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table td:nth-child(2) { width: 23%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table th:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table td:nth-child(3) { width: 15%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table th:nth-child(4),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table td:nth-child(4) { width: 19%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table th:nth-child(5),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(4) .dashboard-mini-table td:nth-child(5) { width: 18%; }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(5) .dashboard-mini-table th:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(5) .dashboard-mini-table td:nth-child(1) { width: 26%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(5) .dashboard-mini-table th:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(5) .dashboard-mini-table td:nth-child(2) { width: 50%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(5) .dashboard-mini-table th:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(5) .dashboard-mini-table td:nth-child(3) { width: 24%; }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(6) .dashboard-mini-table th:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(6) .dashboard-mini-table td:nth-child(1) { width: 32%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(6) .dashboard-mini-table th:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(6) .dashboard-mini-table td:nth-child(2) { width: 68%; }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table th:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table td:nth-child(1) { width: 20%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table th:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table td:nth-child(2) { width: 15%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table th:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table td:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table th:nth-child(4),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table td:nth-child(4) { width: 14%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table th:nth-child(5),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table td:nth-child(5) { width: 13%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table th:nth-child(6),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(7) .dashboard-mini-table td:nth-child(6) { width: 24%; }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table th:nth-child(1),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table td:nth-child(1) { width: 24%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table th:nth-child(2),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table td:nth-child(2) { width: 20%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table th:nth-child(3),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table td:nth-child(3) { width: 16%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table th:nth-child(4),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table td:nth-child(4) { width: 24%; }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table th:nth-child(5),
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card:nth-child(8) .dashboard-mini-table td:nth-child(5) { width: 16%; }
+
+        /* Use pure black typography throughout dashboard data tables. */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table *,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table th,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table td,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table small,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .dashboard-mini-table span {
+            color: #000000 !important;
+        }
+
+        body.hr-dashboard-reference #recentHiresList,
+        body.hr-dashboard-reference #recentHiresList *,
+        body.hr-dashboard-reference #rolesGrid,
+        body.hr-dashboard-reference #rolesGrid *,
+        body.hr-dashboard-reference #pendingLeaveList,
+        body.hr-dashboard-reference #pendingLeaveList *,
+        body.hr-dashboard-reference #pendingAppraisalList,
+        body.hr-dashboard-reference #pendingAppraisalList * {
+            color: #000000 !important;
+        }
+
+        body.hr-dashboard-reference .ref-card-grid > .ref-dashboard-card:nth-child(n+4) .dashboard-mini-table thead th {
+            color: #000000 !important;
+        }
+
+        body[data-org-theme].hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card .dashboard-mini-table th,
+        body[data-org-theme].hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card .dashboard-mini-table td,
+        body[data-org-theme].hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card .dashboard-mini-table th *,
+        body[data-org-theme].hr-dashboard-reference .hr-staff-layout-dashboard .ref-card-grid > .ref-dashboard-card .dashboard-mini-table td * {
+            color: #000000 !important;
+        }
+
+
+        .access-request-card {
+            border: 1px solid rgba(16, 185, 129, 0.16);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffffff, #f7fffb);
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .access-request-card strong { display:block; color:#123524; font-size:13px; margin-bottom:3px; }
+        .access-request-card p { margin:0 0 10px; color:#64746c; font-size:12px; line-height:1.45; }
+        .access-request-fields { display:grid; grid-template-columns: minmax(0, 1fr) 100px; gap:8px; margin-bottom:10px; }
+        .access-request-fields label { display:block; color:#315245; font-size:10px; font-weight:800; margin-bottom:4px; }
+        .access-request-fields input, .access-request-fields select { width:100%; min-height:34px; border:1px solid #d9e5df; border-radius:9px; padding:7px 9px; font:inherit; font-size:12px; background:#fff; }
+        .access-request-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .access-request-actions button { border:0; border-radius:999px; padding:7px 12px; font-size:11px; font-weight:900; cursor:pointer; }
+        .access-request-actions .approve { background:#0f5c3b; color:#fff; }
+        .access-request-actions .reject { background:#fff1f2; color:#be123c; }
+        .access-request-actions button:disabled { opacity:.65; cursor:wait; }
+        @media (max-width: 560px) { .access-request-fields { grid-template-columns:1fr; } }
+
+        .access-requests-modal-content { width: min(98vw, 1280px); max-height: 94vh; overflow: hidden; }
+        .access-requests-modal-content .modal-header { align-items: flex-start; }
+        .access-modal-subtitle { margin: 4px 0 0; color: #64746c; font-size: 12px; }
+        .access-requests-table-wrap { max-height: 74vh; overflow: auto; border: 1px solid #e2ece7; border-radius: 14px; }
+        .access-requests-table { width: 100%; min-width: 920px; border-collapse: collapse; }
+        .access-requests-table th { position: sticky; top: 0; background: #f0f7f3; z-index: 1; padding: 12px 14px; }
+        .access-requests-table td { vertical-align: top; padding: 12px 14px; }
+        .access-requests-table select,
+        .access-requests-table input { width: 100%; min-width: 120px; min-height: 34px; border: 1px solid #d9e5df; border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 12px; background: #fff; }
+        .access-table-user strong { display: block; color: #123524; font-size: 13px; }
+        .access-table-user span,
+        .access-table-contact span { display: block; color: #64746c; font-size: 11px; margin-top: 3px; }
+        .access-request-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .access-request-actions button { border:0; border-radius:999px; padding:7px 10px; font-size:11px; font-weight:900; cursor:pointer; }
+        .access-request-actions .approve { background:#0f5c3b; color:#fff; }
+        .access-request-actions .reject { background:#fff1f2; color:#be123c; }
+        .access-request-actions button:disabled { opacity:.65; cursor:wait; }
+        @media (max-width: 760px) { .access-requests-table-wrap { overflow-x:auto; } .access-requests-table { min-width: 860px; } }
+
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row {
+            gap: 8px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button {
+            min-height: 88px !important;
+            padding: 14px 15px !important;
+            border-radius: 14px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row .quick-symbol {
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            font-size: 18px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row span:not(.quick-symbol):not(.quick-arrow) {
+            font-size: 13px !important;
+            line-height: 1.2 !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row small {
+            font-size: 10px !important;
+            margin-top: 3px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row .quick-arrow {
+            font-size: 14px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button#openAccessRequestsModal {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%) !important;
+            border: 1px solid rgba(165, 243, 252, 0.72) !important;
+            box-shadow: 0 16px 34px rgba(14, 116, 144, 0.26) !important;
+            position: relative;
+            overflow: hidden;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button#openAccessRequestsModal::after {
+            content: '';
+            position: absolute;
+            inset: -45% auto auto -20%;
+            width: 90px;
+            height: 180px;
+            background: rgba(255,255,255,0.20);
+            transform: rotate(24deg);
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button#openAccessRequestsModal .quick-symbol {
+            background: rgba(255,255,255,0.24) !important;
+            color: #ffffff !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button#openAccessRequestsModal small {
+            color: #dcfce7 !important;
+            font-weight: 900 !important;
+        }
+        @media (max-width: 760px) {
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row a,
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row button {
+                min-height: 78px !important;
+                padding: 12px 13px !important;
+            }
+        }
+
+        #accessRequestsModal.access-requests-modal {
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 24px !important;
+        }
+        #accessRequestsModal .access-requests-modal-content {
+            width: min(92vw, 1120px) !important;
+            min-height: 560px !important;
+            max-height: 86vh !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            border-radius: 22px !important;
+            overflow: hidden !important;
+            border: 1px solid rgba(15, 92, 59, 0.14) !important;
+            box-shadow: 0 30px 90px rgba(10, 70, 44, 0.28) !important;
+            background: #ffffff !important;
+        }
+        #accessRequestsModal .modal-header {
+            flex: 0 0 auto !important;
+            padding: 20px 24px !important;
+            border-bottom: 1px solid rgba(226, 236, 231, 0.95) !important;
+            background: linear-gradient(135deg, #0f5c3b 0%, #157347 58%, #16a34a 100%) !important;
+            color: #ffffff !important;
+        }
+        #accessRequestsModal .modal-header h2 {
+            margin: 0 !important;
+            color: #ffffff !important;
+            font-size: 22px !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.035em !important;
+        }
+        #accessRequestsModal .access-modal-subtitle {
+            color: rgba(255, 255, 255, 0.82) !important;
+            font-weight: 700 !important;
+        }
+        #accessRequestsModal .close-modal {
+            width: 36px !important;
+            height: 36px !important;
+            display: grid !important;
+            place-items: center !important;
+            border-radius: 50% !important;
+            background: rgba(255,255,255,0.16) !important;
+            color: #ffffff !important;
+            font-size: 22px !important;
+            line-height: 1 !important;
+        }
+        #accessRequestsModal .modal-body {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            padding: 20px 22px 22px !important;
+            overflow: hidden !important;
+            background: #f8fbf9 !important;
+        }
+        #accessRequestsModal .access-requests-table-wrap {
+            height: 430px !important;
+            max-height: calc(86vh - 150px) !important;
+            width: 100% !important;
+            background: #ffffff !important;
+        }
+        #accessRequestsModal .access-requests-table {
+            min-width: 980px !important;
+        }
+﻿        /* Final fit-to-view override for Access Requests approval table */
+        #accessRequestsModal .access-requests-table-wrap {
+            overflow-x: hidden !important;
+        }
+        #accessRequestsModal table.access-requests-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            table-layout: fixed !important;
+        }
+        #accessRequestsModal table.access-requests-table th,
+        #accessRequestsModal table.access-requests-table td {
+            padding: 8px 9px !important;
+            white-space: normal !important;
+        }
+        #accessRequestsModal table.access-requests-table th:nth-child(1),
+        #accessRequestsModal table.access-requests-table td:nth-child(1) { width: 23% !important; }
+        #accessRequestsModal table.access-requests-table th:nth-child(2),
+        #accessRequestsModal table.access-requests-table td:nth-child(2) { width: 25% !important; }
+        #accessRequestsModal table.access-requests-table th:nth-child(3),
+        #accessRequestsModal table.access-requests-table td:nth-child(3) { width: 23% !important; }
+        #accessRequestsModal table.access-requests-table th:nth-child(4),
+        #accessRequestsModal table.access-requests-table td:nth-child(4) { width: 11% !important; }
+        #accessRequestsModal table.access-requests-table th:nth-child(5),
+        #accessRequestsModal table.access-requests-table td:nth-child(5) { width: 18% !important; }
+        #accessRequestsModal table.access-requests-table select {
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+﻿        /* Compact quick action cards */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row {
+            grid-template-columns: repeat(auto-fit, minmax(170px, 190px)) !important;
+            justify-content: start !important;
+            gap: 8px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button {
+            width: 100% !important;
+            max-width: 190px !important;
+            min-height: 60px !important;
+            padding: 9px 11px !important;
+            gap: 8px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row .quick-symbol {
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
+            font-size: 14px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row span:not(.quick-symbol):not(.quick-arrow) {
+            font-size: 11px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row small {
+            font-size: 9px !important;
+        }
+        @media (max-width: 760px) {
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a,
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button {
+                max-width: none !important;
+            }
+        }
+﻿        /* Keep quick action cards packed together */
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a,
+        body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button {
+            flex: 0 0 180px !important;
+            width: 180px !important;
+            max-width: 180px !important;
+            min-height: 58px !important;
+            margin: 0 !important;
+            padding: 9px 10px !important;
+        }
+        @media (max-width: 760px) {
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a,
+            body.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button {
+                flex: 1 1 calc(50% - 8px) !important;
+                width: auto !important;
+                max-width: none !important;
+            }
+        }
+﻿        /* Final HR dashboard quick actions packing override */
+        body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row,
+        #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row,
+        #hrDashboardPage .quick-actions-row {
+            display: grid !important;
+            grid-template-columns: repeat(6, 180px) !important;
+            justify-content: start !important;
+            justify-items: stretch !important;
+            align-items: stretch !important;
+            column-gap: 8px !important;
+            row-gap: 8px !important;
+            width: auto !important;
+            max-width: max-content !important;
+        }
+        body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a,
+        body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button,
+        #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row > a,
+        #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row > button,
+        #hrDashboardPage .quick-actions-row > a,
+        #hrDashboardPage .quick-actions-row > button {
+            width: 180px !important;
+            min-width: 180px !important;
+            max-width: 180px !important;
+            min-height: 58px !important;
+            margin: 0 !important;
+            padding: 9px 10px !important;
+            flex: none !important;
+        }
+        @media (max-width: 980px) {
+            body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row,
+            #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row,
+            #hrDashboardPage .quick-actions-row {
+                grid-template-columns: repeat(3, 180px) !important;
+            }
+        }
+        @media (max-width: 640px) {
+            body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row,
+            #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row,
+            #hrDashboardPage .quick-actions-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                max-width: none !important;
+                width: 100% !important;
+            }
+            body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > a,
+            body#hrDashboardPage.hr-dashboard-reference .hr-staff-layout-dashboard .quick-actions-row > button,
+            #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row > a,
+            #hrDashboardPage .hr-staff-layout-dashboard .quick-actions-row > button,
+            #hrDashboardPage .quick-actions-row > a,
+            #hrDashboardPage .quick-actions-row > button {
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <link rel="stylesheet" href="../css/dashboard-alignment.css?v=20260917">
+    <link rel="stylesheet" href="hr-analytics.css?v=20260918d">
+
+<style>
+#accessRequestsModal.access-requests-modal { padding:24px 16px !important; background:rgba(15,35,27,.55); backdrop-filter:blur(4px); }
+#accessRequestsModal .modal-content.access-requests-modal-content { width:min(1320px,96vw) !important; min-height:0 !important; max-height:86vh !important; margin:auto !important; padding:0 !important; border:1px solid #dce8df; border-radius:16px !important; overflow:hidden; box-shadow:0 24px 80px #102c2933; }
+#accessRequestsModal .access-requests-modal-content .modal-header { padding:20px 24px !important; margin:0 !important; background:#166534 !important; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#accessRequestsModal .modal-header h2 { font-size:21px !important; color:#fff !important; margin:0 !important; }
+#accessRequestsModal .modal-header .access-modal-subtitle { margin:6px 0 0; color:#dcfce7 !important; font-size:12px !important; }
+#accessRequestsModal .modal-header .close-modal { position:static !important; display:grid; place-items:center; flex-shrink:0; width:34px; height:34px; padding:0; border:1px solid #ffffff55; border-radius:8px; background:#ffffff15 !important; color:#fff !important; font-size:24px; cursor:pointer; }
+#accessRequestsModal .access-requests-modal-content .modal-body { padding:18px !important; background:#f8faf9 !important; overflow:auto; max-height:calc(86vh - 100px); }
+#accessRequestsModal .modal-body .access-requests-table-wrap { border:1px solid #dce5df; border-radius:10px; overflow:auto !important; background:#fff; }
+#accessRequestsModal .modal-body table.access-requests-table { width:100% !important; min-width:850px !important; table-layout:fixed !important; border-collapse:collapse; margin:0; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td) { padding:12px 10px !important; text-align:left; vertical-align:middle; white-space:normal !important; overflow-wrap:anywhere; border-bottom:1px solid #e8eeea; font-size:12px; }
+#accessRequestsModal .modal-body table.access-requests-table th { background:#eaf2ed !important; color:#365440 !important; font-size:10px !important; text-transform:uppercase; letter-spacing:.05em; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td):nth-child(1) { width:19% !important; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td):nth-child(2) { width:21% !important; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td):nth-child(3) { width:17% !important; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td):nth-child(4) { width:17% !important; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td):nth-child(5) { width:12% !important; }
+#accessRequestsModal .modal-body table.access-requests-table :is(th,td):nth-child(6) { width:14% !important; }
+#accessRequestsModal .access-requests-table td strong { display:block; color:#243b2d; font-size:12px; font-weight:600; }
+#accessRequestsModal .access-requests-table td span { display:block; margin-top:4px; color:#69796e; font-size:10px; line-height:1.5; }
+#accessRequestsModal .modal-body table.access-requests-table select { box-sizing:border-box; width:100%; min-width:0 !important; height:36px; padding:6px 8px; border:1px solid #cfdcd3; border-radius:7px; background:#fff; color:#243b2d; font-size:11px !important; }
+#accessRequestsModal select:focus-visible, #accessRequestsModal button:focus-visible { outline:2px solid #22c55e; outline-offset:2px; }
+#accessRequestsModal .access-request-actions { display:flex; flex-wrap:wrap; gap:5px; }
+#accessRequestsModal .access-request-actions button { min-height:30px; padding:6px 9px; border-radius:6px; font-size:10px; font-weight:600; cursor:pointer; }
+#accessRequestsModal .access-request-actions .approve { border:1px solid #15803d; background:#15803d !important; color:#fff !important; }
+#accessRequestsModal .access-request-actions .reject { border:1px solid #fecaca; background:#fff5f5 !important; color:#b91c1c !important; }
+#accessRequestsModal .access-request-actions button:disabled { opacity:.6; cursor:wait; }
+</style>
+<script defer src="../js/dashboard-activity.js?v=20260918-notification-tray"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+    <style>
+        body#hrDashboardPage .quick-actions-row .quick-symbol {
+            display: grid !important;
+            place-items: center;
+            flex-shrink: 0;
+            font-family: "Segoe UI Symbol", "Apple Color Emoji", "Segoe UI Emoji", sans-serif !important;
+            line-height: 1 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+    </style>
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" id="hrDashboardPage" class="hr-dashboard-reference hr-redesign dashboard-aligned">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <section class="hr-staff-layout-dashboard" aria-label="HR dashboard">
+                <header class="ref-top-nav">
+                    <button class="menu-button-ref" id="dashboardMenuBtn" type="button" data-hr-menu-toggle data-no-busy="true" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+
+                    <div class="ref-top-brand" aria-label="HR Dashboard"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></div>
+
+                    <nav class="ref-top-links nav-menu" aria-label="HR navigation">
+                        <a class="active" href="hr-dashboard.html">Dashboard</a>
+                        <a href="hr-staff.html">Staff</a>
+                        <a href="hr-roles.html">Roles</a>
+                        <a href="hr-kpi.html">KPI Manager</a>
+                        <a href="hr-deposits.html">Deposits Manager</a>
+                        <a href="hr-approvals.html">Approvals</a><a href="hr-leave.html">Leave</a>
+                        <a href="hr-payroll.html">Payroll</a>
+                        <a href="hr-appraisal.html">Performance</a>
+                        <a href="hr-settings.html">Settings</a>
+                        <a href="../staff/staff-dashboard.html">Staff View</a>
+                    </nav>
+
+                    <div class="ref-top-icons">
+                        <a class="ref-icon-circle blue" href="#" id="topNotificationBtn" aria-label="Notifications" title="Notifications">
+                            &#128276;
+                            <span class="ref-icon-badge" id="topNotificationBadge" style="display:none;">0</span>
+                        </a>
+                        <a class="ref-icon-circle yellow" href="#" aria-label="HR profile">
+                            <span>HR</span>
+                        </a>
+                        <a class="ref-icon-circle blue logout-button" href="#" id="logout" aria-label="Logout" title="Logout">Logout</a>
+                    </div>
+                </header>
+
+                <div class="ref-dashboard-wrap">
+                    <div class="dashboard-heading"><div><p class="dash-kicker">YOUR PEOPLE, IN FOCUS</p><h1 class="ref-page-title">People overview<span>.</span></h1><p class="dash-description">A clearer view of your team and the work that moves them forward.</p></div></div>
+
+                    <section class="ref-profile-banner">
+                        <div class="ref-hero-avatar" id="hrProfileAvatar">HR</div>
+                        <div class="ref-profile-copy">
+                            <span class="hero-kicker">GREAT WORK STARTS WITH PEOPLE</span><h2 id="welcomeHeading">Welcome back, HR!</h2>
+                            <p>
+                                <span id="hrProfileName">HR Administrator</span>
+                                <span id="hrProfileRole">HR Manager</span>
+                                <span id="hrProfileMeta">Loading organization...</span>
+                            </p>
+                        </div>
+                        <div class="hero-team-art" aria-hidden="true"><span></span><span></span><span></span><i></i></div><a href="hr-staff.html?add=1" class="ref-edit-btn" id="quickAddStaff"><span aria-hidden="true">+</span> Add employee</a>
+                    </section>
+
+                    <h2 class="quick-actions-title">Make things happen</h2>
+                    <section class="quick-actions-row" aria-label="Quick actions">
+                        <a class="quick-action--blue" href="hr-staff.html?add=1"><span class="quick-symbol" aria-hidden="true">+</span><span>Add employee<small>Grow your team</small></span><span class="quick-arrow" aria-hidden="true">&nearr;</span></a>
+                        <a class="quick-action--purple" href="hr-deposits.html"><span class="quick-symbol" aria-hidden="true">&#8599;</span><span>Deposit targets<small>Drive performance</small></span><span class="quick-arrow" aria-hidden="true">&nearr;</span></a>
+                        <button type="button" class="quick-action--slate" id="openHrAnalytics" data-no-busy="true"><span class="quick-symbol" aria-hidden="true">&#9636;</span><span>Analytics<small>Explore your data</small></span><span class="quick-arrow" aria-hidden="true">&nearr;</span></button>
+                        <button type="button" class="quick-action--red" id="createRoleQuickBtn" onclick="document.getElementById('createRoleModal').style.display='block'"><span class="quick-symbol" aria-hidden="true">&#9881;</span><span>Create a role<small>Define what comes next</small></span><span class="quick-arrow" aria-hidden="true">&nearr;</span></button>
+                        <button type="button" class="quick-action--cyan" id="openHrSupportBtn" data-no-busy="true" onclick="window.openHrSupportRequest && window.openHrSupportRequest()"><span class="quick-symbol" aria-hidden="true">&#9993;</span><span>Support<small>Send a request to admin</small></span><span class="quick-arrow" aria-hidden="true">&nearr;</span></button>
+                    </section>
+
+                    <section class="ref-card-grid">
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open staff management">
+                            <div class="ref-card-head">
+                                <div><p class="dash-kicker">AT A GLANCE</p><h3>Your workforce</h3></div>
+                                <span class="ref-menu-dot">&#8942;</span>
+                            </div>
+                            <div class="hr-stat-card-grid">
+                                <div class="hr-stat-tile" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open total employees"><strong id="totalStaff">-</strong><span>Total Employees</span><small id="totalStaffMeta">Active workforce</small></div>
+                                <div class="hr-stat-tile" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open new hires"><strong id="newHiresCount">-</strong><span>New Hires</span><small id="newHiresMeta">This month</small></div>
+                                <div class="hr-stat-tile" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open active staff"><strong id="activeStaffRate">-</strong><span>Active Staff Rate</span><small>Current status</small></div>
+                                <div class="hr-stat-tile" data-dashboard-link="hr-leave.html" role="link" tabindex="0" aria-label="Open pending leave"><strong id="pendingLeave">-</strong><span>Pending Leave</span><small>Awaiting HR</small></div>
+                                <div class="hr-stat-tile" data-dashboard-link="hr-payroll.html" role="link" tabindex="0" aria-label="Open payroll"><strong id="payrollTotal">-</strong><span>Monthly Payroll</span><small>Estimated payout</small></div>
+                                <div class="hr-stat-tile" data-dashboard-link="hr-roles.html" role="link" tabindex="0" aria-label="Open roles"><strong id="totalRoles">-</strong><span>Roles</span><small>Defined templates</small></div>
+                            </div>
+                        </article>
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open employee growth">
+                            <div class="ref-card-head">
+                                <div><p class="dash-kicker">TEAM MOMENTUM</p><h3>Employee growth</h3></div>
+                                <span class="ref-menu-dot">&#8942;</span>
+                            </div>
+                            <div class="chart-shell">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open staff by department">
+                            <div class="ref-card-head">
+                                <div><p class="dash-kicker">THE PEOPLE PICTURE</p><h3>Staff by department</h3></div>
+                                <span class="ref-menu-dot">&#8942;</span>
+                            </div>
+                            <div class="department-chart-layout">
+                                <div class="department-chart-canvas">
+                                    <canvas id="roleChart" aria-label="Staff distribution by department"></canvas>
+                                </div>
+                                <div class="legend-list" id="roleLegend">
+                                    <div class="empty-state-admin">Loading department data...</div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-staff.html" role="link" tabindex="0" aria-label="Open recent hires">
+                            <div class="ref-card-head">
+                                <h3>Recent Hires</h3>
+                                <a href="hr-staff.html" class="ref-card-action">View all</a>
+                            </div>
+                            <div class="dashboard-table-wrap">
+                                <table class="dashboard-mini-table">
+                                    <thead>
+                                        <tr><th>Employee</th><th>Role</th><th>Grade</th><th>Status</th><th>Leave</th></tr>
+                                    </thead>
+                                    <tbody id="recentHiresList">
+                                        <tr><td colspan="5">Loading recent hires...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-roles.html" role="link" tabindex="0" aria-label="Open role library">
+                            <div class="ref-card-head">
+                                <h3>Role Library</h3>
+                                <button type="button" class="ref-card-action" id="createRoleBtn">Create role</button>
+                            </div>
+                            <div class="dashboard-table-wrap">
+                                <table class="dashboard-mini-table">
+                                    <thead>
+                                        <tr><th>Role</th><th>Description</th><th>Parameters</th></tr>
+                                    </thead>
+                                    <tbody id="rolesGrid">
+                                        <tr><td colspan="3">Loading roles...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-deposits.html" role="link" tabindex="0" aria-label="Open deposit mobilization management">
+                            <div class="ref-card-head">
+                                <h3>Performance Managers</h3>
+                                <a href="hr-kpi.html" class="ref-card-action">Manage KPIs</a>
+                            </div>
+                            <div class="dashboard-table-wrap">
+                                <table class="dashboard-mini-table">
+                                    <thead>
+                                        <tr><th>Area</th><th>Description</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr data-dashboard-link="hr-kpi.html#templates" role="link" tabindex="0"><td>KPI Templates</td><td>Create templates and monitor progress outcomes</td></tr>
+                                        <tr data-dashboard-link="hr-deposits.html" role="link" tabindex="0"><td>Deposit Mobilization</td><td>Assign staff deposit mobilization targets from HR</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-leave.html" role="link" tabindex="0" aria-label="Open pending leave">
+                            <div class="ref-card-head">
+                                <h3>Pending Leave</h3>
+                                <a href="hr-leave.html" class="ref-card-action">View all</a>
+                            </div>
+                            <div class="dashboard-table-wrap">
+                                <table class="dashboard-mini-table">
+                                    <thead>
+                                        <tr><th>Employee</th><th>Type</th><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr>
+                                    </thead>
+                                    <tbody id="pendingLeaveList">
+                                        <tr><td colspan="6">Loading pending leave...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <article class="ref-dashboard-card" data-dashboard-link="hr-appraisal.html" role="link" tabindex="0" aria-label="Open pending appraisals">
+                            <div class="ref-card-head">
+                                <h3>Pending Appraisals</h3>
+                                <a href="hr-appraisal.html" class="ref-card-action">View all</a>
+                            </div>
+                            <div class="dashboard-table-wrap">
+                                <table class="dashboard-mini-table">
+                                    <thead>
+                                        <tr><th>Employee</th><th>Role</th><th>Updated</th><th>Supervisor</th><th>Status</th></tr>
+                                    </thead>
+                                    <tbody id="pendingAppraisalList">
+                                        <tr><td colspan="5">Loading pending appraisals...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    </section>
+
+                <footer class="dash-footer"><span>CMBank / HR</span><span>People first. Progress together.</span></footer></div>
+            </section>
+
+            <template id="legacyHrDashboardTemplate">
+            <section class="hm-dashboard-view" aria-label="HR home dashboard">
+                <header class="hm-top-strip">
+                    <button type="button" class="hm-menu-btn" aria-label="Open menu" onclick="document.body.classList.toggle('sidebar-open')">&#9776;</button>
+                    <span>COOPERATIVE MORTGAGE BANK</span>
+                </header>
+
+                <section class="hm-page-title" aria-label="Current page">
+                    <h1><span>&#8962;</span> Home</h1>
+                </section>
+
+                <section class="hm-action-grid" aria-label="Dashboard actions">
+                    <article class="hm-action-card">
+                        <div class="hm-action-visual hm-action-visual--leave">&#127796;</div>
+                        <div>
+                            <h2>Apply For Leave</h2>
+                            <a class="hm-view-btn" href="hr-leave.html">View</a>
+                        </div>
+                    </article>
+
+                    <article class="hm-action-card">
+                        <div class="hm-action-visual hm-action-visual--payslip">&#128179;</div>
+                        <div>
+                            <h2>Payslip</h2>
+                            <a class="hm-view-btn" href="hr-payroll.html">View</a>
+                        </div>
+                    </article>
+
+                    <article class="hm-action-card">
+                        <div class="hm-action-visual hm-action-visual--inbox">&#128229;</div>
+                        <div>
+                            <h2>Inbox</h2>
+                            <a class="hm-view-btn" href="hr-appraisal.html">View</a>
+                        </div>
+                    </article>
+
+                    <article class="hm-action-card">
+                        <div class="hm-action-visual hm-action-visual--enquiry">&#128269;</div>
+                        <div>
+                            <h2>Staff Enquiry</h2>
+                            <a class="hm-view-btn" href="hr-staff.html">View</a>
+                        </div>
+                    </article>
+
+                    <article class="hm-action-card">
+                        <div class="hm-action-visual hm-action-visual--timesheet">&#128197;</div>
+                        <div>
+                            <h2>Timesheet</h2>
+                            <button type="button" class="hm-view-btn" onclick="document.getElementById('createRoleModal').style.display='block'">View</button>
+                        </div>
+                    </article>
+
+                    <article class="hm-action-card">
+                        <div class="hm-action-visual hm-action-visual--kpi">&#127760;</div>
+                        <div>
+                            <h2>KPI Templates</h2>
+                            <a class="hm-view-btn" href="hr-kpi.html">View</a>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="hm-transactions">
+                    <div class="hm-transactions-inner">
+                        <h2>My Transactions</h2>
+                        <div class="hm-table-wrap">
+                            <table class="hm-transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>S/NO</th>
+                                        <th>Current<br>Level</th>
+                                        <th>Transaction<br>Type</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>N/A</td>
+                                        <td>Staff Record</td>
+                                        <td>HR dashboard transaction summary</td>
+                                        <td><span class="hm-status">Open</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <a class="hm-view-all" href="hr-staff.html">View All</a>
+                    </div>
+                </section>
+            </section>
+            <header class="hr-topbar">
+                <button type="button" class="hr-menu-btn" id="legacyDashboardMenuBtn" data-no-busy="true" aria-label="Open menu">&#9776;</button>
+
+                <div class="hr-mobile-brand" aria-label="HR Dashboard"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></div>
+
+                <label class="hr-searchbar">
+                    <input type="text" placeholder="Search for employees, roles, requests...">
+                    <span>&#128269;</span>
+                </label>
+
+                <div class="hr-toolbar">
+                    <div class="hr-profile-chip">
+                        <div class="hr-avatar" id="hrProfileAvatar">HR</div>
+                        <div>
+                            <strong id="hrProfileName">HR Administrator</strong>
+                            <span id="hrProfileRole">HR Manager</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="hero-panel">
+                <div class="hero-copy">
+                    <h1 id="welcomeHeading">Welcome back, HR!</h1>
+                    <p>Here&#8217;s what&#8217;s happening across your organization today.</p>
+                </div>
+
+                <div class="hero-date">
+                    <div id="currentDate">Loading date...</div>
+                </div>
+
+                <div class="hero-actions">
+                    <a class="btn btn-primary" id="quickAddStaff" href="hr-staff.html?add=1">&#10133; Add Employee</a>
+                </div>
+            </section>
+
+            <h2 class="hr-quick-title">Quick Actions</h2>
+            <section class="hr-quick-actions" aria-label="Quick actions">
+                <a href="hr-staff.html?add=1">Add Employee</a>
+                <a href="hr-staff.html">Staff Management</a>
+                <a href="hr-leave.html">Leave Approvals</a>
+                <a href="hr-appraisal.html">Appraisals</a>
+                <a href="hr-kpi.html">KPI Templates</a>
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128101;</div>
+                    <h3>Total Employees</h3>
+                    <div class="value" id="totalStaff">-</div>
+                    <div class="meta" id="totalStaffMeta">Active workforce in your organization</div>
+                </article>
+
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128100;</div>
+                    <h3>New Hires</h3>
+                    <div class="value" id="newHiresCount">-</div>
+                    <div class="meta" id="newHiresMeta">Added this month</div>
+                </article>
+
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128197;</div>
+                    <h3>Pending Leave</h3>
+                    <div class="value" id="pendingLeave">-</div>
+                    <div class="meta">Awaiting HR action</div>
+                </article>
+
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128176;</div>
+                    <h3>Monthly Payroll</h3>
+                    <div class="value" id="payrollTotal">-</div>
+                    <div class="meta">Estimated current monthly payout</div>
+                </article>
+
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#127970;</div>
+                    <h3>Roles</h3>
+                    <div class="value" id="totalRoles">-</div>
+                    <div class="meta">Defined role templates</div>
+                </article>
+
+                <article class="stat-card-admin">
+                    <div class="stat-card-top">&#128200;</div>
+                    <h3>Active Staff Rate</h3>
+                    <div class="value" id="activeStaffRate">-</div>
+                    <div class="meta">Based on current staff status</div>
+                </article>
+            </section>
+
+            <section class="chart-grid-admin">
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Employee Growth</h2>
+                        <span>Last 6 months</span>
+                    </div>
+                    <div class="chart-shell">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Role Distribution</h2>
+                        <span>Live staff roles</span>
+                    </div>
+                    <div class="donut-grid">
+                        <div class="chart-shell">
+                            <canvas id="roleChart"></canvas>
+                        </div>
+                        <div class="legend-list" id="roleLegend">
+                            <div class="empty-state-admin">Loading role distribution...</div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Approval Funnel</h2>
+                        <span>Leave and appraisal flow</span>
+                    </div>
+                    <div class="chart-shell">
+                        <canvas id="approvalChart"></canvas>
+                    </div>
+                </article>
+            </section>
+
+            <section class="bottom-grid-admin">
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Recent Hires</h2>
+                        <a href="hr-staff.html">View all</a>
+                    </div>
+                    <div class="mini-list" id="recentHiresList">
+                        <div class="empty-state-admin">Loading recent hires...</div>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Role Library</h2>
+                        <button type="button" id="createRoleBtn">Create role</button>
+                    </div>
+                    <div class="role-list" id="rolesGrid">
+                        <div class="empty-state-admin">Loading roles...</div>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Pending Leave</h2>
+                        <span>Needs decision</span>
+                    </div>
+                    <div class="approval-mini-list" id="pendingLeaveList">
+                        <div class="empty-state-admin">Loading pending leave...</div>
+                    </div>
+                </article>
+
+                <article class="section-card-admin">
+                    <div class="section-head-admin">
+                        <h2>Pending Appraisals</h2>
+                        <span>Final HR review</span>
+                    </div>
+                    <div class="approval-mini-list" id="pendingAppraisalList">
+                        <div class="empty-state-admin">Loading pending appraisals...</div>
+                    </div>
+                </article>
+            </section>
+            </template>
+        </main>
+    </div>
+
+
+
+    <dialog id="hrAnalytics" aria-labelledby="hrAnalyticsTitle">
+        <div class="ha-heading"><div><p class="dash-kicker">PEOPLE &amp; PROGRESS</p><h2 id="hrAnalyticsTitle">HR Analytics</h2></div><div class="ha-header-actions"><div class="ha-export-tools"><label class="ha-export-label" for="haExportScope">Export</label><select id="haExportScope" aria-label="Export scope"><option value="current">Current section</option><option value="all">All sections</option></select><button type="button" data-ha-export="pptx" data-no-busy="true" disabled>PowerPoint</button><button type="button" data-ha-export="pdf" data-no-busy="true" disabled>PDF</button></div><button type="button" data-ha-close data-no-busy="true" aria-label="Close analytics">&times;</button></div></div>
+        <div class="ha-scroll">
+        <form id="haFilters" class="ha-filters">
+            <label>Period<select id="haPreset"><option value="month">This month</option><option value="quarter">This quarter</option><option value="year">This year</option><option value="custom">Custom range</option></select></label>
+            <label>From<input id="haFrom" type="date" required></label><label>To<input id="haTo" type="date" required></label>
+            <label>Department<select id="haDepartment"><option value="">All departments</option></select></label>
+            <label>Staff<select id="haStaff"><option value="">All staff</option></select></label>
+            <button type="submit" data-no-busy="true">Apply filters</button>
+        </form>
+        <nav class="ha-tabs" aria-label="Analytics sections">
+            <button type="button" data-ha-tab="workforce" data-no-busy="true" aria-pressed="true">Workforce Analytics</button>
+            <button type="button" data-ha-tab="salary" data-no-busy="true" aria-pressed="false">Salary Overview</button>
+            <button type="button" data-ha-tab="performance" data-no-busy="true" aria-pressed="false">Performance</button>
+            <button type="button" data-ha-tab="leave" data-no-busy="true" aria-pressed="false">Leave &amp; Attendance</button>
+            <button type="button" data-ha-tab="movement" data-no-busy="true" aria-pressed="false">Employee Movement</button>
+            <button type="button" data-ha-tab="pending" data-no-busy="true" aria-pressed="false">Pending Actions</button>
+        </nav>
+        <p id="haStatus" role="status" aria-live="polite"></p><div id="haContent"></div>
+        </div>
+    </dialog>
+
+    <div id="createRoleModal" class="modal">
+        <div class="modal-content create-role-modal-content">
+            <div class="modal-header">
+                <h2 id="roleModalTitle">Create New Role</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createRoleForm">
+                    <input type="hidden" id="editRoleId" value="">
+                    <div class="form-group">
+                        <label>Role Name</label>
+                        <input type="text" id="roleName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="roleDescription" rows="3"></textarea>
+                    </div>
+
+                    <h3>Appraisal Parameters</h3>
+                    <div id="parametersList">
+                        <div class="parameter-item">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Parameter Name</label>
+                                    <input type="text" class="param-name" placeholder="e.g., Revenue Target">
+                                </div>
+                                <div class="form-group">
+                                    <label>Weight (%)</label>
+                                    <input type="number" class="param-weight" min="1" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label>Target</label>
+                                    <input type="text" class="param-target" placeholder="e.g., 100%">
+                                </div>
+                                <button type="button" class="btn-remove-param" style="display:none;">&#10007;</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="addParameterBtn">+ Add Parameter</button>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="saveRoleBtn">Create Role</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewStaffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Staff Details</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="viewStaffBody">
+                <div class="loading-message">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="promoteStaffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Promote Staff</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="promoteStaffForm">
+                    <input type="hidden" id="promoteStaffId">
+                    <div class="form-group">
+                        <label>Staff Name</label>
+                        <p id="promoteStaffName" class="form-text"></p>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Pay Group</label>
+                        <p id="promoteCurrentLevel" class="form-text"></p>
+                    </div>
+                    <div class="form-group">
+                        <label>New Pay Group</label>
+                        <select id="promoteNewLevel" required>
+                            <option value="">Select Pay Group</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Promote Staff</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="hr-profile.js?v=20260930-shared-access"></script>
+    <script src="hr-sidebar.js?v=20261223-support-badge"></script>
+    <script src="../../dashboard-tab-settings.js?v=20261223-tabs-3"></script>
+    <script src="hr-script.js?v=20261019-equal-average"></script>
+    <script src="hr-analytics.js?v=20261019-decimal-aggregate"></script>
+    <script src="hr-analytics-export.js?v=20261016-hr-brand"></script>
+    <script src="hr-change-password.js?v=20261223-change-password"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+</body>
+</html>

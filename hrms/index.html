@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HR · Modern HR Platform</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261016-hr-badge">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-client.js?v=20261019-end-cycle"></script>
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f5c3b;
+            --primary-light: #2c8f5e;
+            --primary-dark: #0a462c;
+            --secondary: #2c8f5e;
+            --accent: #10b981;
+            --success: #10B981;
+            --ink: #0F172A;
+            --ink-soft: #334155;
+            --muted: #64748B;
+            --surface: #FFFFFF;
+            --surface-soft: #F8FAFC;
+            --border: #E2E8F0;
+            --shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 30px 80px rgba(15, 92, 59, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --max-width: 1200px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--surface-soft);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== SCROLL ANIMATIONS ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-scale.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            padding: 12px 0;
+        }
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 22px;
+            color: var(--ink);
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-sm);
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 900;
+            font-size: 16px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+            filter: blur(8px);
+        }
+
+        .logo:hover .logo-icon::after {
+            opacity: 0.6;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink-soft);
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateX(-50%);
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a:hover::before {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-login {
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--ink-soft);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .btn-login:hover {
+            background: var(--surface-soft);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            padding: 8px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            box-shadow: 0 4px 16px rgba(15, 92, 59, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            border-radius: inherit;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(15, 92, 59, 0.4);
+        }
+
+        .btn-primary:hover::after {
+            opacity: 1;
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-outline {
+            padding: 8px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--ink-soft);
+            background: transparent;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(15, 92, 59, 0.1);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 140px 0 80px;
+            background: linear-gradient(180deg, #eef5f1 0%, var(--surface-soft) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(15, 92, 59, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(44, 143, 94, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 25s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.05);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px 6px 8px;
+            background: rgba(15, 92, 59, 0.1);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .hero-badge:hover {
+            background: rgba(15, 92, 59, 0.18);
+            transform: scale(1.02);
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 4.3vw, 52px);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: var(--muted);
+            max-width: 430px;
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .hero-actions .btn-primary {
+            padding: 11px 24px;
+            font-size: 14px;
+        }
+
+        .hero-actions .btn-outline {
+            padding: 11px 24px;
+            font-size: 14px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .hero-stats .stat {
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+
+        .hero-stats .stat:hover {
+            transform: translateY(-4px);
+        }
+
+        .hero-stats .stat strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--ink);
+            transition: color 0.3s ease;
+        }
+
+        .hero-stats .stat:hover strong {
+            color: var(--primary);
+        }
+
+        .hero-stats .stat span {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .hero-visual {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hero-visual:hover {
+            transform: scale(1.01) rotateX(2deg);
+            box-shadow: 0 40px 100px rgba(15, 92, 59, 0.2);
+        }
+
+        .hero-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            min-height: 400px;
+            transition: all 0.8s ease;
+        }
+
+        .hero-visual:hover img {
+            transform: scale(1.04);
+        }
+
+        .hero-visual .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px 32px 32px;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.8) 0%, transparent 100%);
+            color: white;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hero-visual:hover .overlay {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .hero-visual .overlay .tag {
+            display: inline-block;
+            padding: 4px 14px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .hero-visual .overlay h4 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .hero-visual .overlay p {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        /* ===== FEATURES ===== */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 56px;
+        }
+
+        .section-header .tag {
+            display: inline-block;
+            padding: 4px 16px;
+            background: rgba(15, 92, 59, 0.08);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .section-header .tag:hover {
+            background: rgba(15, 92, 59, 0.15);
+            transform: scale(1.02);
+        }
+
+        .section-header h2 {
+            font-size: clamp(30px, 3.4vw, 40px);
+            font-weight: 900;
+            letter-spacing: 0;
+            line-height: 1.18;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 17px;
+            margin-top: 12px;
+            line-height: 1.65;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            padding: 32px 28px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            position: relative;
+            cursor: default;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+            transform: translateY(-6px);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card .icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(15, 92, 59, 0.1), rgba(44, 143, 94, 0.1));
+            border-radius: var(--radius-sm);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover .icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transform: rotate(6deg) scale(1.05);
+        }
+
+        .feature-card:hover .icon {
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .feature-card:hover h3 {
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+            transition: color 0.3s ease;
+        }
+
+        .feature-card:hover p {
+            color: var(--ink-soft);
+        }
+
+        /* ===== PORTALS ===== */
+        .portals {
+            background: var(--ink);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portals::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(15, 92, 59, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .portals .section-header .tag {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--secondary);
+        }
+
+        .portals .section-header p {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .portals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .portal-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            backdrop-filter: blur(10px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: default;
+        }
+
+        .portal-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px) scale(1.01);
+            border-color: rgba(15, 92, 59, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .portal-card .icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+            display: inline-block;
+            transition: all 0.4s ease;
+        }
+
+        .portal-card:hover .icon {
+            transform: scale(1.15) rotate(-4deg);
+        }
+
+        .portal-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .portal-card ul {
+            list-style: none;
+        }
+
+        .portal-card ul li {
+            padding: 6px 0;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .portal-card:hover ul li {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .portal-card ul li::before {
+            content: '→';
+            color: var(--secondary);
+            transition: transform 0.3s ease;
+        }
+
+        .portal-card:hover ul li::before {
+            transform: translateX(4px);
+        }
+
+        /* ===== PRICING ===== */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .pricing-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 36px 28px;
+            border: 1px solid var(--border);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow);
+        }
+
+        .pricing-card:hover::before {
+            opacity: 1;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .pricing-card.featured::before {
+            opacity: 1;
+        }
+
+        .pricing-card .popular {
+            display: inline-block;
+            padding: 4px 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            width: fit-content;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(15, 92, 59, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(15, 92, 59, 0.4);
+            }
+        }
+
+        .pricing-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .pricing-card .price {
+            font-size: 36px;
+            font-weight: 900;
+            margin: 12px 0 4px;
+            transition: color 0.3s ease;
+        }
+
+        .pricing-card:hover .price {
+            color: var(--primary);
+        }
+
+        .pricing-card .price small {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .pricing-card .description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin: 16px 0 32px;
+        }
+
+        .pricing-card ul li {
+            padding: 8px 0;
+            color: var(--ink-soft);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover ul li {
+            color: var(--ink);
+        }
+
+        .pricing-card ul li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: 900;
+            transition: transform 0.3s ease;
+        }
+
+        .pricing-card:hover ul li::before {
+            transform: scale(1.2);
+        }
+
+        .pricing-card .btn {
+            margin-top: auto;
+            text-align: center;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+        }
+
+        .pricing-card .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 16px rgba(15, 92, 59, 0.25);
+        }
+
+        .pricing-card .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(15, 92, 59, 0.35);
+        }
+
+        .pricing-card .btn-outline {
+            background: transparent;
+            color: var(--ink-soft);
+            border: 1px solid var(--border);
+        }
+
+        .pricing-card .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(15, 92, 59, 0.05);
+        }
+
+        /* ===== DEMO ===== */
+        .demo-section {
+            background: var(--surface-soft);
+        }
+
+        .demo-box {
+            max-width: 680px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 48px 56px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+        }
+
+        .demo-box:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .demo-box h2 {
+            font-size: 28px;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .demo-box p {
+            color: var(--muted);
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .demo-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .demo-form input,
+        .demo-form textarea {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--surface-soft);
+        }
+
+        .demo-form input:hover,
+        .demo-form textarea:hover {
+            background: white;
+        }
+
+        .demo-form input:focus,
+        .demo-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15, 92, 59, 0.08);
+            background: white;
+            transform: scale(1.01);
+        }
+
+        .demo-form textarea {
+            grid-column: 1 / -1;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .demo-form .btn {
+            grid-column: 1 / -1;
+            padding: 14px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 16px rgba(15, 92, 59, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-form .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            border-radius: inherit;
+        }
+
+        .demo-form .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(15, 92, 59, 0.35);
+        }
+
+        .demo-form .btn:hover::after {
+            opacity: 1;
+        }
+
+        .demo-form .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        #demoMessage {
+            text-align: center;
+            margin-top: 16px;
+            font-weight: 600;
+        }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--ink), #1E293B);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(15, 92, 59, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .cta-section h2 {
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 900;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            max-width: 540px;
+            margin: 16px auto 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section .btn-primary {
+            padding: 16px 40px;
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: #0F172A;
+            padding: 64px 0 32px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .footer h4 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            display: block;
+            padding: 4px 0;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .footer a:hover {
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .footer .brand p {
+            font-size: 14px;
+            max-width: 280px;
+            margin-top: 8px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 32px;
+            font-size: 14px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+
+            .hero p {
+                margin: 20px auto 0;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .features-grid,
+            .portals-grid,
+            .pricing-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar .container {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                gap: 16px;
+                padding-top: 12px;
+                border-top: 1px solid var(--border);
+            }
+
+            .nav-links a {
+                font-size: 13px;
+            }
+
+            .nav-actions {
+                gap: 8px;
+            }
+
+            .btn-login {
+                padding: 6px 14px;
+                font-size: 13px;
+            }
+
+            .btn-primary {
+                padding: 6px 16px;
+                font-size: 13px;
+            }
+
+            .hero {
+                padding: 120px 0 60px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .section-header {
+                max-width: 620px;
+                margin-bottom: 40px;
+            }
+
+            .section-header h2 {
+                font-size: 28px;
+            }
+
+            .section-header p {
+                font-size: 15px;
+            }
+
+            .features-grid,
+            .portals-grid,
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-box {
+                padding: 32px 24px;
+            }
+
+            .demo-form {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 32px;
+            }
+
+            .hero-stats {
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+
+            .hero-stats .stat strong {
+                font-size: 18px;
+            }
+
+            .hero-visual .overlay {
+                transform: translateY(0);
+                opacity: 1;
+                padding: 24px 20px 20px;
+            }
+
+            .hero-visual .overlay h4 {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                padding: 0 16px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .logo-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+            }
+
+            .nav-links {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .hero {
+                padding: 100px 0 40px;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .hero p {
+                font-size: 14px;
+            }
+
+            .section-header h2 {
+                font-size: 24px;
+            }
+
+            .section-header p {
+                font-size: 14px;
+            }
+
+            .hero-visual img {
+                min-height: 250px;
+            }
+
+            .demo-box {
+                padding: 24px 16px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+            select,
+            textarea,
+            .demo-form input,
+            .demo-form textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+    <script src="js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="brand.css?v=20261020-cmbank-hris">
+<script src="js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85">
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="#" class="logo"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#portals">Portals</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#demo">Demo</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="login.html" class="btn-login">Sign In</a>
+                <a href="signup-request.html" class="btn-primary"><span>Get Started</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="reveal-left">
+                    <div class="hero-badge">
+                        <span class="dot"></span>
+                        Live HR operations
+                    </div>
+                    <h1>
+                        People, payroll, <br />
+                        <span class="highlight">performance in motion</span>
+                    </h1>
+                    <p>HR gives growing organizations one calm workspace for staff records, approvals, appraisals, payroll, and payslips.</p>
+                    <div class="hero-actions">
+                        <a href="#demo" class="btn-primary"><span>Start Free Trial</span></a>
+                        <a href="#features" class="btn-outline">Learn More</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <strong>500+</strong>
+                            <span>Companies</span>
+                        </div>
+                        <div class="stat">
+                            <strong>50K</strong>
+                            <span>Employees</span>
+                        </div>
+                        <div class="stat">
+                            <strong>99.9%</strong>
+                            <span>Uptime</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual reveal-right">
+                    <img 
+                        src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&h=600&q=80" 
+                        alt="HR team collaborating in a modern office"
+                        loading="lazy"
+                    />
+                    <div class="overlay">
+                        <span class="tag">🏢 HR Team</span>
+                        <h4>Streamlined people operations</h4>
+                        <p>From onboarding to offboarding — all in one place</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FEATURES ===== -->
+    <section id="features" class="section">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="tag">Core Features</span>
+                <h2>Everything your HR team needs</h2>
+                <p>One responsive workspace to manage performance, leave, payroll, staff records, and more.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal" style="transition-delay: 0.1s;">
+                    <div class="icon">📈</div>
+                    <h3>Performance Management</h3>
+                    <p>Multi-level appraisal cycles with role-based metrics and supervisor scoring.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.2s;">
+                    <div class="icon">🏖️</div>
+                    <h3>Leave Management</h3>
+                    <p>Requests, relieving officers, supervisor approvals — all in one flow.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.3s;">
+                    <div class="icon">💰</div>
+                    <h3>Payroll & Payslips</h3>
+                    <p>Configure allowances, deductions, monthly runs, and PDF payslips.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.4s;">
+                    <div class="icon">👤</div>
+                    <h3>Staff Records</h3>
+                    <p>Profiles, roles, departments, and lifecycle updates centralized.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.5s;">
+                    <div class="icon">📊</div>
+                    <h3>Reports & Analytics</h3>
+                    <p>Workforce activity, cost signals, and pending approvals at a glance.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.6s;">
+                    <div class="icon">🔐</div>
+                    <h3>Role-Based Access</h3>
+                    <p>Super Admin, HR, Staff, Supervisor — focused dashboards for each.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PORTALS ===== -->
+    <section id="portals" class="portals section">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="tag">Role Workspaces</span>
+                <h2>Three portals, one clean flow</h2>
+                <p>Each role gets a focused dashboard while the business keeps one reliable source of HR truth.</p>
+            </div>
+            <div class="portals-grid">
+                <div class="portal-card reveal" style="transition-delay: 0.1s;">
+                    <div class="icon">👑</div>
+                    <h3>Super Admin</h3>
+                    <ul>
+                        <li>Monitor organizations, reports, support chats</li>
+                        <li>Review signup requests and subscription activity</li>
+                        <li>Full platform visibility from one command center</li>
+                    </ul>
+                </div>
+                <div class="portal-card reveal" style="transition-delay: 0.2s;">
+                    <div class="icon">👔</div>
+                    <h3>CMBank HRIS</h3>
+                    <ul>
+                        <li>Add staff, configure metrics, assign payroll</li>
+                        <li>Approve leave, finalize appraisals, generate payslips</li>
+                        <li>Stay close to pending actions without spreadsheets</li>
+                    </ul>
+                </div>
+                <div class="portal-card reveal" style="transition-delay: 0.3s;">
+                    <div class="icon">👤</div>
+                    <h3>Staff</h3>
+                    <ul>
+                        <li>Submit leave, complete appraisals, view payslips</li>
+                        <li>Supervisors review approvals from staff experience</li>
+                        <li>Self-service on desktop, tablet, and mobile</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PRICING ===== -->
+    <section id="pricing" class="section">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="tag">Pricing</span>
+                <h2>Plans that grow with you</h2>
+                <p>Start lean, then scale into richer workflows, exports, and priority support.</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card reveal" style="transition-delay: 0.1s;">
+                    <h3>Starter</h3>
+                    <div class="price">₦0 <small>/month</small></div>
+                    <p class="description">Perfect for small teams getting started.</p>
+                    <ul>
+                        <li>Up to 10 staff members</li>
+                        <li>Basic leave management</li>
+                        <li>Simple appraisal system</li>
+                        <li>Email support</li>
+                    </ul>
+                    <a href="signup-request.html" class="btn btn-outline">Get Started</a>
+                </div>
+                <div class="pricing-card featured reveal" style="transition-delay: 0.2s;">
+                    <span class="popular">Most Popular</span>
+                    <h3>Professional</h3>
+                    <div class="price">₦50K <small>/month</small></div>
+                    <p class="description">For growing teams with full HR needs.</p>
+                    <ul>
+                        <li>Up to 100 staff members</li>
+                        <li>Advanced leave workflow</li>
+                        <li>Multi-level appraisal</li>
+                        <li>Payroll management</li>
+                        <li>Excel & PDF exports</li>
+                        <li>Priority support</li>
+                    </ul>
+                    <a href="#demo" class="btn btn-primary"><span>Start Free Trial</span></a>
+                </div>
+                <div class="pricing-card reveal" style="transition-delay: 0.3s;">
+                    <h3>Enterprise</h3>
+                    <div class="price">Custom</div>
+                    <p class="description">For large organizations with complex needs.</p>
+                    <ul>
+                        <li>Unlimited staff members</li>
+                        <li>Custom workflows</li>
+                        <li>API access</li>
+                        <li>Dedicated account manager</li>
+                        <li>SLA guarantee</li>
+                    </ul>
+                    <a href="#demo" class="btn btn-outline">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== DEMO ===== -->
+    <section id="demo" class="demo-section section">
+        <div class="container">
+            <div class="demo-box reveal">
+                <h2>Book a live demo</h2>
+                <p>Tell us where your HR process needs clarity — we'll walk you through.</p>
+                <form id="demoForm" class="demo-form">
+                    <input type="text" id="demoName" placeholder="Full name" required />
+                    <input type="email" id="demoEmail" placeholder="Work email" required />
+                    <input type="text" id="demoCompany" placeholder="Company name" required />
+                    <input type="tel" id="demoPhone" placeholder="Phone number" />
+                    <textarea id="demoNote" placeholder="What would you like to see in the demo?"></textarea>
+                    <button type="submit" id="demoSubmitBtn" class="btn"><span>Schedule Demo →</span></button>
+                </form>
+                <div id="demoMessage"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="reveal">Ready to make HR feel alive and organized?</h2>
+            <p class="reveal" style="transition-delay: 0.1s;">Bring staff management, leave, appraisals, payroll, and reports into one responsive workspace your team will actually enjoy using.</p>
+            <a href="#demo" class="btn-primary reveal" style="transition-delay: 0.2s;"><span>Start Free Trial →</span></a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="brand">
+                    <span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span>
+                    <p>Complete performance management portal for modern organizations.</p>
+                </div>
+                <div>
+                    <h4>Product</h4>
+                    <a href="#features">Features</a>
+                    <a href="#pricing">Pricing</a>
+                    <a href="#demo">Demo</a>
+                </div>
+                <div>
+                    <h4>Support</h4>
+                    <a href="#">Help Center</a>
+                    <a href="#">Documentation</a>
+                    <a href="#">Status</a>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <span>Contact your HR administrator</span>
+                    <a>+234 906 667 8171</a>
+                    <a>Ibadan, Nigeria</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 HR. All rights reserved. Empowering modern workforce.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function() {
+            // ===== SUPABASE (wrapped in try/catch for safety) =====
+            let supabase = null;
+            try {
+                const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+                const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+                if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+                    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    console.log('✅ Supabase initialized successfully');
+                } else {
+                    console.warn('⚠️ Supabase library not loaded');
+                }
+            } catch (err) {
+                console.warn('⚠️ Supabase initialization failed:', err.message);
+            }
+
+            // ===== NAVBAR SCROLL =====
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('scrolled', window.scrollY > 30);
+            });
+
+            // ===== SCROLL REVEAL ANIMATIONS =====
+            const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -40px 0px'
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+
+            // ===== DEMO FORM =====
+            const form = document.getElementById('demoForm');
+            const msg = document.getElementById('demoMessage');
+            const btn = document.getElementById('demoSubmitBtn');
+
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('demoName').value.trim();
+                    const email = document.getElementById('demoEmail').value.trim();
+                    const company = document.getElementById('demoCompany').value.trim();
+                    const phone = document.getElementById('demoPhone').value.trim();
+                    const note = document.getElementById('demoNote').value.trim();
+
+                    if (!name || !email || !company) {
+                        msg.textContent = '⚠️ Please fill in all required fields.';
+                        msg.style.color = '#DC2626';
+                        msg.style.animation = 'shake 0.5s ease';
+                        setTimeout(() => msg.style.animation = '', 500);
+                        return;
+                    }
+
+                    btn.disabled = true;
+                    btn.innerHTML = '<span>Submitting...</span>';
+
+                    try {
+                        // If Supabase is available, submit the data
+                        if (supabase) {
+                            const { error } = await supabase.from('signup_requests').insert([{
+                                organization_name: company,
+                                contact_name: name,
+                                contact_email: email,
+                                phone: phone || null,
+                                note: note || null,
+                                request_type: 'demo',
+                                status: 'pending',
+                                created_at: new Date().toISOString()
+                            }]);
+                            if (error) throw error;
+                        } else {
+                            // Fallback: just simulate success
+                            console.log('Demo request (offline mode):', { name, email, company, phone, note });
+                            await new Promise(resolve => setTimeout(resolve, 800));
+                        }
+
+                        msg.textContent = '✅ Demo request submitted! We\'ll contact you within 24 hours.';
+                        msg.style.color = '#059669';
+                        form.reset();
+                    } catch (err) {
+                        console.error('Submission error:', err);
+                        msg.textContent = '⚠️ Unable to submit. Please try again later.';
+                        msg.style.color = '#DC2626';
+                    }
+
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Schedule Demo →</span>';
+                });
+            }
+
+            // ===== SMOOTH SCROLL =====
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            // ===== SHAKE ANIMATION STYLE =====
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-8px); }
+                    75% { transform: translateX(8px); }
+                }
+            `;
+            document.head.appendChild(style);
+
+        })();
+    </script>
+</body>
+</html>

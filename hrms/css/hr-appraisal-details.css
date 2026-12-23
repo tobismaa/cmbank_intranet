@@ -1,0 +1,121 @@
+/* Performance page: appraisal details dialog. */
+body.hr-dashboard-reference #viewAppraisalModal {
+    --review-page-scale: 1;
+    height: calc(100dvh / var(--review-page-scale)) !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    background: rgba(8, 28, 16, .62) !important;
+    backdrop-filter: blur(5px);
+}
+body.hr-dashboard-reference #viewAppraisalModal .modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(980px, 94vw) !important;
+    max-width: 980px !important;
+    height: calc(98dvh / var(--review-page-scale)) !important;
+    max-height: calc(98dvh / var(--review-page-scale)) !important;
+    margin: 0 !important;
+    border: 1px solid #ffffff80 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 28px 90px #081c104d !important;
+}
+body.hr-dashboard-reference #viewAppraisalModal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    gap: 16px;
+    padding: 14px 18px !important;
+    background: #14532d !important;
+    border: 0 !important;
+}
+body.hr-dashboard-reference #viewAppraisalModal .modal-header h2 { margin: 0; color: #fff !important; font-size: 17px !important; line-height: 1.3; }
+#viewAppraisalModal .performance-review-subtitle { margin: 3px 0 0; color: #d4e7da; font-size: 11px; }
+body.hr-dashboard-reference #viewAppraisalModal .close-modal {
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border: 1px solid #ffffff40 !important;
+    border-radius: 9px !important;
+    background: #ffffff14 !important;
+    color: #fff !important;
+    font-size: 23px !important;
+    line-height: 1;
+    cursor: pointer;
+}
+body.hr-dashboard-reference #viewAppraisalModal .close-modal:hover { background: #ffffff2b !important; }
+body.hr-dashboard-reference #viewAppraisalModal .modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 14px !important;
+    overflow-y: auto !important;
+    background: #f4f7f5 !important;
+    scrollbar-width: thin;
+    scrollbar-color: #bdd0c2 transparent;
+}
+#viewAppraisalModal .appraisal-detail-shell { display: grid; gap: 12px !important; }
+#viewAppraisalModal .appraisal-detail-card { padding: 13px !important; border: 1px solid #dce7df; border-radius: 11px !important; box-shadow: none; }
+#viewAppraisalModal .appraisal-detail-card h4 { margin: 0 0 10px; color: #254d33; font-size: 12px; }
+#viewAppraisalModal .appraisal-detail-card p { color: #52685a; font-size: 11px; }
+#viewAppraisalModal .performance-review-identity { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 1.5fr); overflow: hidden; border: 1px solid #dce7df; border-radius: 11px; background: #fff; }
+#viewAppraisalModal .performance-review-person { display: flex; align-items: center; gap: 11px; padding: 15px; background: #edf5ef; }
+#viewAppraisalModal .performance-review-avatar { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid #c7dccd; border-radius: 10px; background: #e0ede4; color: #14532d; font-size: 18px; font-weight: 800; }
+#viewAppraisalModal .performance-review-person small,
+#viewAppraisalModal .performance-review-meta small { display: block; margin-bottom: 4px; color: #678573; font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+#viewAppraisalModal .performance-review-person h3 { margin: 0; color: #123b23; font-size: 15px; line-height: 1.3; }
+#viewAppraisalModal .performance-review-person p { margin: 3px 0 0; color: #476451; font-size: 10px; }
+#viewAppraisalModal .performance-review-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; }
+#viewAppraisalModal .performance-review-meta > div { min-width: 0; padding: 12px; border-left: 1px solid #e2ebe5; }
+#viewAppraisalModal .performance-review-meta strong { color: #25432f; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+#viewAppraisalModal .performance-review-meta .performance-review-status { color: #166534; }
+#viewAppraisalModal .score-summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 7px !important; }
+#viewAppraisalModal .score-summary .score-item { min-width: 0; padding: 10px 8px !important; border: 1px solid #e2ebe5; border-radius: 8px !important; background: #f7faf8; text-align: left; }
+#viewAppraisalModal .score-summary .score-item .score-label { min-height: 26px; color: #637769; font-size: 9px !important; line-height: 1.4; }
+#viewAppraisalModal .score-summary .score-item .score-value { margin-top: 5px; color: #214d31; font-size: 20px !important; font-weight: 800; line-height: 1.2; }
+#viewAppraisalModal .score-summary .score-item .score-weight { margin-top: 3px; color: #728378; font-size: 9px; }
+#viewAppraisalModal .score-summary .score-item.total { background: #14532d; border-color: #14532d; box-shadow: none; }
+#viewAppraisalModal .score-summary .score-item.total .score-label,
+#viewAppraisalModal .score-summary .score-item.total .score-weight { color: #d4e7da; }
+#viewAppraisalModal .score-summary .score-item.total .score-value { color: #fff; }
+#viewAppraisalModal .performance-score-card .performance-score-note { margin: 9px 0 0; color: #718276; font-size: 9px; text-align: left; }
+#viewAppraisalModal .appraisal-kpi-row { padding: 9px 11px; border-color: #e2ebe5; border-radius: 8px; background: #f8faf9; font-size: 11px; }
+#viewAppraisalModal .appraisal-detail-actions { padding: 13px; border: 1px solid #dce7df; border-radius: 11px; background: #fff; gap: 8px; }
+#viewAppraisalModal .appraisal-detail-actions textarea { min-height: 66px; padding: 10px; border: 1px solid #cbdad0; border-radius: 8px; font-size: 11px; resize: vertical; }
+#viewAppraisalModal .appraisal-detail-actions .btn { padding: 9px 16px; border-radius: 8px; font-size: 11px; }
+#viewAppraisalModal .appraisal-detail-actions .btn-danger { background: #fff; color: #b42318; border: 1px solid #edc8c4; }
+#viewAppraisalModal .appraisal-detail-actions .btn-primary { background: #15803d; border: 1px solid #15803d; color: #fff; }
+#viewAppraisalModal button:focus-visible { outline: 2px solid #58ac70; outline-offset: 3px; }
+/* Parameter comparison remains one compact table. */
+#viewAppraisalModal .hr-appraisal-summary { border-color: #cdded2; border-radius: 11px; }
+#viewAppraisalModal .approval-breakdown-heading { margin: 0; padding: 12px 13px 0; color: #183f27; font-size: 13px; font-weight: 800; }
+#viewAppraisalModal .hr-appraisal-summary .approval-summary-line { padding: 8px 13px 12px; color: #567260; font-size: 10px; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table thead th { padding: 9px 8px; background: #f5f8f6; color: #53695b; border-bottom: 1px solid #dce7df; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-row th { padding: 9px 10px; background: #e8f2eb; border-left: 3px solid #3c8754; color: #17452a; font-size: 11px; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-row span { float: right; color: #64816d; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td { padding: 9px 8px; border-right: 1px solid #f0f3f1; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table tr:not(.approval-perspective-row):nth-child(odd) td { background: #fafcfb; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td:first-child strong { color: #233d2c; font-weight: 750; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td:nth-child(2) { color: #688071; font-size: 10px; }
+#viewAppraisalModal .hr-appraisal-summary .approval-rating-points { display: table; margin-top: 5px; padding: 2px 6px; border-radius: 4px; background: #edf5ef; color: #195632; font-size: 10px; font-weight: 900; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td:nth-child(4),
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td:nth-child(6) { color: #5a7062; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td:last-child { background: #f0f7f2; border-right: 0; }
+#viewAppraisalModal .hr-appraisal-summary .approval-perspective-table td:last-child strong { display: inline-block; padding: 3px 6px; border: 1px solid #d0e4d6; border-radius: 5px; background: #e5f2e9; color: #14532d; font-weight: 900; }
+@media screen and (min-width: 901px) {
+    body.hr-dashboard-reference[data-app-zoom="85"] #viewAppraisalModal { --review-page-scale: .85; }
+}
+@media (max-width: 760px) {
+    body.hr-dashboard-reference #viewAppraisalModal .modal-content { width: 100vw !important; max-width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }
+    #viewAppraisalModal .performance-review-identity { grid-template-columns: 1fr; }
+    #viewAppraisalModal .performance-review-meta > div { border-top: 1px solid #e2ebe5; }
+    #viewAppraisalModal .score-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 420px) {
+    #viewAppraisalModal .score-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    #viewAppraisalModal .performance-review-meta { grid-template-columns: 1fr; }
+}

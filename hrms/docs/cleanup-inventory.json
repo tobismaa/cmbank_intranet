@@ -1,0 +1,72 @@
+[
+  {
+    "path": "supabase",
+    "files": 19,
+    "bytes": 87703
+  },
+  {
+    "path": "firebase-migration",
+    "files": 5162,
+    "bytes": 55187322
+  },
+  {
+    "path": "SUPABASE_SETUP.md",
+    "files": 1,
+    "bytes": 32884
+  },
+  {
+    "path": "supabase-deposit-mobilization.sql",
+    "files": 1,
+    "bytes": 9697
+  },
+  {
+    "path": "FIX_LEAVE_ENTITLEMENTS.sql",
+    "files": 1,
+    "bytes": 5022
+  },
+  {
+    "path": "FIX_PAYROLL_LEVELS_RLS.sql",
+    "files": 1,
+    "bytes": 16
+  },
+  {
+    "path": "docs/FIREBASE_MIGRATION.md",
+    "files": 1,
+    "bytes": 1943
+  },
+  {
+    "path": "login-inline.js",
+    "files": 1,
+    "bytes": 19264
+  },
+  {
+    "path": "js/auth.js",
+    "files": 1,
+    "bytes": 1065
+  },
+  {
+    "path": "mobile-dashboard.png",
+    "files": 1,
+    "bytes": 142624
+  },
+  {
+    "path": ".tmp",
+    "files": 3,
+    "bytes": 699112
+  },
+  {
+    "path": ".firebase",
+    "files": 1,
+    "bytes": 7732
+  },
+  {
+    "path": "firebase-debug.log",
+    "files": 1,
+    "bytes": 6414562
+  },
+  {
+    "path": "firebase-functions/firebase-debug.log",
+    "files": 1,
+    "bytes": 159471
+  }
+]

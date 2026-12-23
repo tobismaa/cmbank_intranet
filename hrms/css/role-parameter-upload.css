@@ -1,0 +1,50 @@
+#roleParameterUpload { position:fixed; inset:0; z-index:6000; align-items:center; justify-content:center; padding:16px; background:#102c286b; box-sizing:border-box; }
+#roleParameterUpload .modal-content { display:flex; flex-direction:column; width:min(1060px,96vw); max-width:1060px; max-height:92dvh; margin:0; border:1px solid #d4e3d9; border-radius:16px; overflow:hidden; box-shadow:0 24px 80px #102c2840; }
+#roleParameterUpload .modal-header { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; background:#185c3c; color:#fff; }
+#roleParameterUpload h2 { margin:0; color:#fff; font-size:19px; }
+#roleParameterUpload .modal-header p { margin:5px 0 0; color:#d8eade; font-size:12px; }
+#roleUploadClose { background:#ffffff18; color:#fff; border:1px solid #ffffff40; border-radius:8px; width:34px; height:34px; font-size:25px; cursor:pointer; }
+#roleParameterUpload .modal-body { min-height:0; overflow-y:auto; padding:20px; background:#fafcfb; }
+#roleParameterUpload .role-import-notice { margin:0 0 16px; padding:12px; border:1px solid #d3e5d9; border-radius:10px; background:#edf6ef; color:#264a35; font-size:12px; line-height:1.6; }
+#roleParameterUpload .role-import-notice strong { display:block; }
+#roleParameterUpload .role-import-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+#roleParameterUpload .role-import-toolbar label { display:grid; gap:5px; font-size:12px; font-weight:600; color:#355541; }
+#roleParameterUpload input { max-width:100%; font-size:13px; }
+#roleParameterUpload .role-import-help,#roleUploadSummary { font-size:12px; color:#617268; line-height:1.6; }
+#roleUploadSummary { font-weight:700; color:#28563b; }
+#roleUploadErrors:empty { display:none; }
+#roleUploadErrors { margin:12px 0; padding:12px; background:#fff4ee; border:1px solid #edcdbb; border-radius:9px; color:#873d25; font-size:12px; max-height:180px; overflow:auto; }
+#roleUploadErrors ul { padding-left:20px; margin:8px 0 0; }
+#roleUploadErrors li { margin-bottom:5px; }
+#roleParameterUpload .role-import-group { margin:10px 0; border:1px solid #dce6df; border-radius:10px; background:#fff; overflow:hidden; }
+#roleParameterUpload summary { padding:13px 15px; color:#254832; font-size:13px; cursor:pointer; }
+#roleParameterUpload summary span { display:block; margin:5px 0 0 15px; color:#65796b; font-size:11px; }
+#roleParameterUpload summary b { margin-left:8px; color:#216d42; }
+#roleParameterUpload .role-import-table { max-width:100%; overflow-x:auto; }
+#roleParameterUpload table { width:100%; min-width:680px; border-collapse:collapse; font-size:12px; }
+#roleParameterUpload td,#roleParameterUpload th { padding:10px 12px; text-align:left; border-top:1px solid #e5ece7; overflow-wrap:anywhere; }
+#roleParameterUpload th { background:#eff5f1; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#5c7464; }
+#roleParameterUpload td:nth-child(2) { width:45%; font-weight:600; }
+#roleParameterUpload .role-import-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:14px 20px; background:#fff; border-top:1px solid #dce6df; }
+#roleUploadMessage { margin:0; flex:1 1 280px; color:#4d6556; font-size:12px; line-height:1.5; }
+#roleParameterUpload button:disabled { opacity:.55; cursor:not-allowed; }
+#roleParameterUpload button:focus-visible,#roleParameterUpload summary:focus-visible { outline:2px solid #72af89; outline-offset:3px; }
+.role-import-spinner { display:inline-block; width:13px; height:13px; margin-right:6px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; vertical-align:middle; animation:role-import-spin .7s linear infinite; }
+@keyframes role-import-spin { to { transform:rotate(360deg); } }
+@media(max-width:640px) { #roleParameterUpload { padding:8px; } #roleParameterUpload .modal-content { width:100%; max-width:100%; max-height:calc(100dvh - 16px); } #roleParameterUpload .modal-body { padding:14px; } #roleParameterUpload .role-import-footer .btn { width:100%; } }
+
+body#hrWorkspacePage #roleParameterUpload .modal-header { background:#185c3c !important; color:#fff !important; }
+body#hrWorkspacePage #roleParameterUpload .modal-header h2 { color:#fff !important; }
+body#hrWorkspacePage #roleParameterUpload .modal-header p { color:#d8eade !important; }
+body#hrWorkspacePage #roleParameterUpload .modal-content { border-radius:16px !important; }
+
+#roleUploadProgress:not(:empty) { padding:10px 12px; border:1px solid #c9ded0; border-radius:8px; background:#edf6ef; color:#244f35; font-size:12px; font-weight:600; overflow-wrap:anywhere; }
+
+#roleParameterUpload .role-import-result[hidden] { display:none !important; }
+#roleParameterUpload .role-import-result { position:absolute; inset:0; z-index:10; display:grid; place-items:center; padding:18px; background:#102c2880; backdrop-filter:blur(3px); }
+#roleParameterUpload .role-import-result-card { width:min(480px,100%); max-height:calc(100dvh - 40px); box-sizing:border-box; overflow:auto; background:#fff; border:1px solid #d7e5dc; border-radius:16px; padding:26px; box-shadow:0 20px 70px #102c2840; }
+body#hrWorkspacePage #roleParameterUpload .role-import-result-card h2 { margin:12px 0; color:#185c3c !important; font-size:20px; }
+#roleParameterUpload .role-import-result-card p { font-size:13px; line-height:1.65; color:#304b3b; white-space:pre-wrap; overflow-wrap:anywhere; }
+#roleUploadResultIcon { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#e4f3e8; color:#1e7345; font-size:16px; font-weight:800; }
+#roleUploadResult[data-tone=error] #roleUploadResultIcon { color:#a3392b; background:#fff0ec; }
+body#hrWorkspacePage #roleParameterUpload #roleUploadResult[data-tone=error] h2 { color:#a3392b !important; }

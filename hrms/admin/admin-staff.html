@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management - CMBank HRIS</title>
+    <link rel="stylesheet" href="admin-style.css?v=20260908d">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firebase-client.js?v=20261019-end-cycle"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="admin-sidebar.js?v=20261020-cmbank-hris"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85">
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="content-header">
+                <h1 class="page-title">Staff Management</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="showCreateSupportModal()">&#128736; Create Support</button>
+                    <button class="btn btn-primary" onclick="showAddStaffModal()">&#10133; Add Staff</button>
+                </div>
+            </header>
+
+            <!-- Filters -->
+            <div class="filters-bar">
+                <input type="text" id="searchStaff" placeholder="Search by name or email..." class="search-input">
+                <select id="filterOrganization" class="filter-select">
+                    <option value="">All Organizations</option>
+                </select>
+                <select id="filterUserType" class="filter-select">
+                    <option value="">All Types</option>
+                    <option value="staff">Staff</option>
+                    <option value="hr">HR Admin</option>
+                    <option value="support">Support</option>
+                </select>
+                <button class="btn btn-secondary" onclick="loadStaff()">Search</button>
+            </div>
+
+            <!-- Staff Table -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Organization</th>
+                            <th>Role</th>
+                            <th>Level</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffList">
+                        <tr><td colspan="8" class="loading-message">Loading staff...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="btn btn-secondary" id="prevPage" disabled>Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button class="btn btn-secondary" id="nextPage">Next</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div id="staffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="staffModalTitle">Add Staff</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="staffForm">
+                    <div class="form-group">
+                        <label>Organization *</label>
+                        <select id="staffOrgId" required>
+                            <option value="">Select Organization</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="staffName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="staffEmail" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" id="staffPassword" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Role</label>
+                            <input type="text" id="staffRole">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Level</label>
+                            <select id="staffLevel">
+                                <option value="1">Level 1</option>
+                                <option value="2">Level 2</option>
+                                <option value="3">Level 3</option>
+                                <option value="4">Level 4</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>User Type</label>
+                        <select id="staffUserType">
+                            <option value="staff">Staff</option>
+                            <option value="hr">HR Admin</option>
+                            <option value="support">Support</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" id="staffSubmitButton" class="btn btn-primary btn-block">Add Staff</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function createInMemoryStorage() {
+            const store = {};
+            return {
+                getItem: (key) => (key in store ? store[key] : null),
+                setItem: (key, value) => { store[key] = value; },
+                removeItem: (key) => { delete store[key]; }
+            };
+        }
+
+        function createEphemeralAuthClient() {
+            // Avoid "Multiple GoTrueClient instances" warnings by isolating auth storage + key.
+            const randomPart = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+            const storageKey = `sb-lvzlsofjypgwzutnmkuz-auth-token-ephemeral-${randomPart}`;
+
+            return supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                auth: {
+                    autoRefreshToken: false,
+                    persistSession: false,
+                    detectSessionInUrl: false,
+                    storage: createInMemoryStorage(),
+                    storageKey
+                }
+            });
+        }
+
+        function formatSupabaseConnectionError(error) {
+            const message = (error && error.message) ? error.message : String(error);
+            const isFetchFailure = error instanceof TypeError || /failed to fetch/i.test(message);
+            if (!isFetchFailure) return `Error: ${message}`;
+
+            const urlToTest = `${SUPABASE_URL}/auth/v1/health`;
+            return [
+                'Network/SSL error: could not reach Supabase.',
+                'Try these fixes:',
+                `- Open this in your browser: ${urlToTest}`,
+                '- Disable VPN/proxy, and any antivirus "HTTPS scanning".',
+                '- Try Incognito / another browser (Chrome/Edge/Firefox).',
+                '- Windows: Control Panel ? Internet Options ? Content ? Clear SSL state.',
+                `Details: ${message}`
+            ].join('\n');
+        }
+
+        let currentPage = 1;
+        let totalCount = 0;
+        const itemsPerPage = 10;
+        let organizations = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            await loadOrganizations();
+            await loadStaff();
+            if (window.ChatWidget) {
+                try { await window.ChatWidget.initForAdmin({ supabaseClient }); } catch (e) { console.warn('Chat init warning:', e); }
+            }
+            setupEventListeners();
+        });
+
+        // Check authentication
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+        }
+
+        // Load organizations for dropdown
+        async function loadOrganizations() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('organizations')
+                    .select('id, name')
+                    .order('name');
+
+                if (error) throw error;
+
+                organizations = data || [];
+
+                // Populate filter dropdown
+                const filterOrg = document.getElementById('filterOrganization');
+                filterOrg.innerHTML = '<option value="">All Organizations</option>' +
+                    organizations.map(org => `<option value="${org.id}">${org.name}</option>`).join('');
+
+                // Populate modal dropdown
+                const modalOrg = document.getElementById('staffOrgId');
+                modalOrg.innerHTML = '<option value="">Select Organization</option>' +
+                    organizations.map(org => `<option value="${org.id}">${org.name}</option>`).join('');
+
+            } catch (error) {
+                console.error('Error loading organizations:', error);
+            }
+        }
+
+        // Load staff
+        async function loadStaff() {
+            try {
+                let query = supabaseClient
+                    .from('staff')
+                    .select(`
+                        *,
+                        organizations:organization_id(name)
+                    `, { count: 'exact' });
+
+                // Apply filters
+                const orgId = document.getElementById('filterOrganization').value;
+                if (orgId) query = query.eq('organization_id', orgId);
+
+                const userType = document.getElementById('filterUserType').value;
+                if (userType) query = query.eq('user_type', userType);
+
+                const search = document.getElementById('searchStaff').value;
+                if (search) {
+                    query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%`);
+                }
+
+                // Pagination
+                const from = (currentPage - 1) * itemsPerPage;
+                const to = from + itemsPerPage - 1;
+
+                const { data, error, count } = await query
+                    .range(from, to)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                totalCount = count || 0;
+                renderStaff(data || []);
+                updatePagination();
+
+            } catch (error) {
+                console.error('Error loading staff:', error);
+                document.getElementById('staffList').innerHTML = 
+                    `<tr><td colspan="8" class="error-message">Error loading staff</td></tr>`;
+            }
+        }
+
+        // Render staff
+        function renderStaff(staff) {
+            const tbody = document.getElementById('staffList');
+            
+            if (staff.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="loading-message">No staff found</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = staff.map(s => {
+                const orgName = s.organizations?.name || 'N/A';
+                
+                return `
+                    <tr>
+                        <td><strong>${s.name}</strong></td>
+                        <td>${s.email}</td>
+                        <td>${orgName}</td>
+                        <td>${s.role || 'N/A'}</td>
+                        <td>Level ${s.level || 1}</td>
+                        <td><span class="badge">${s.user_type || 'staff'}</span></td>
+                        <td><span class="status ${s.status || 'active'}">${s.status || 'active'}</span></td>
+                        <td>
+                            <button class="action-btn" onclick="deleteStaff('${s.id}')">&#128465;</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Show add staff modal
+        window.showAddStaffModal = function() {
+            document.getElementById('staffForm').reset();
+            document.getElementById('staffModalTitle').textContent = 'Add Staff';
+            document.getElementById('staffSubmitButton').textContent = 'Add Staff';
+            document.getElementById('staffModal').style.display = 'block';
+        };
+
+        window.showCreateSupportModal = function() {
+            document.getElementById('staffForm').reset();
+            document.getElementById('staffModalTitle').textContent = 'Create Support User';
+            document.getElementById('staffSubmitButton').textContent = 'Create Support Login';
+            document.getElementById('staffUserType').value = 'support';
+            document.getElementById('staffRole').value = 'Support';
+            document.getElementById('staffModal').style.display = 'block';
+        };
+
+        if (new URLSearchParams(window.location.search).get('create') === 'support') {
+            setTimeout(() => window.showCreateSupportModal(), 0);
+        }
+
+        // Delete staff
+        window.deleteStaff = async function(id) {
+            const confirmed = await AppDialog.confirm('Are you sure you want to delete this staff member?', {
+                title: 'Delete Staff',
+                okText: 'Delete',
+                tone: 'danger'
+            });
+            if (!confirmed) return;
+
+            try {
+                const { error } = await supabaseClient
+                    .from('staff')
+                    .delete()
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                alert('Staff deleted successfully');
+                loadStaff();
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        };
+
+        // Add staff form
+        document.getElementById('staffForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            try {
+                const orgId = document.getElementById('staffOrgId').value;
+                const email = document.getElementById('staffEmail').value;
+                const password = document.getElementById('staffPassword').value;
+                const name = document.getElementById('staffName').value;
+                const userType = document.getElementById('staffUserType').value;
+
+                if (!orgId) throw new Error('Please select an organization');
+
+                // Create auth user
+                // Use a non-persistent auth client so we don't replace the admin's session in this tab.
+                const { data: authData, error: authError } = await createEphemeralAuthClient().auth.signUp({
+                    email: email,
+                    password: password,
+                    options: { data: { name: name, user_type: userType } }
+                });
+
+                if (authError) throw authError;
+
+                if (authData.user) {
+                    // Add to staff table
+                    const staffData = {
+                        id: authData.user.id,
+                        name: name,
+                        email: email,
+                        password: 'AUTH_MANAGED',
+                        organization_id: orgId,
+                        role: document.getElementById('staffRole').value,
+                        level: parseInt(document.getElementById('staffLevel').value),
+                        user_type: userType,
+                        status: 'active',
+                        created_at: new Date().toISOString()
+                    };
+
+                    const { error } = await supabaseClient
+                        .from('staff')
+                        .insert([staffData]);
+
+                    if (error) throw error;
+                }
+
+                alert('Staff added successfully');
+                document.getElementById('staffModal').style.display = 'none';
+                document.getElementById('staffForm').reset();
+                loadStaff();
+
+            } catch (error) {
+                console.error('Add staff error:', error);
+                alert(formatSupabaseConnectionError(error));
+            }
+        });
+
+        // Search
+        document.getElementById('searchStaff').addEventListener('input', debounce(loadStaff, 500));
+        document.getElementById('filterOrganization').addEventListener('change', loadStaff);
+        document.getElementById('filterUserType').addEventListener('change', loadStaff);
+
+        // Pagination
+        document.getElementById('prevPage').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                loadStaff();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', () => {
+            if (currentPage * itemsPerPage < totalCount) {
+                currentPage++;
+                loadStaff();
+            }
+        });
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalCount / itemsPerPage);
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages || 1}`;
+        }
+
+        // Debounce helper
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Close modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.stopPropagation();
+                }
+            });
+
+            // Logout
+            document.getElementById('logout').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await supabaseClient.auth.signOut();
+                window.location.href = '../../index.html?login=1';
+            });
+        }
+    </script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Mobilization - CMBank HRIS</title>
+    <link rel="stylesheet" href="staff-style.css?v=20261021-form-padding">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/notifications.js?v=20261020-closing-date"></script>
+    <script src="../js/org-theme.js?v=20260710b"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <script>
+        if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+            document.documentElement.classList.add('embedded-deposit-page');
+        }
+    </script>
+    <style>
+        body.staff-page-reference {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, color-mix(in srgb, var(--org-accent-warm, #ffbd17) 14%, transparent), transparent 30%),
+                linear-gradient(180deg, var(--org-page-bg, #eef6ff) 0%, var(--org-page-bg-2, #f8fbff) 58%, var(--org-page-bg, #eef6ff) 100%);
+            color: var(--org-text, #14532d);
+        }
+
+        .staff-ref-page {
+            width: min(100%, 1120px);
+            min-height: 100vh;
+            margin: 0 auto;
+            background: transparent;
+        }
+
+        .ref-top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            height: 60px;
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            padding: 0 42px;
+            background: color-mix(in srgb, var(--org-panel, #ffffff) 96%, var(--org-page-bg, #eef6ff));
+            border-bottom: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 12%, transparent);
+            box-shadow: 0 10px 26px color-mix(in srgb, var(--org-primary, #16a34a) 12%, transparent);
+        }
+
+        .ref-top-brand {
+            color: var(--org-primary, #16a34a);
+            font-size: 13px;
+            font-weight: 900;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .ref-top-links {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 17px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ref-top-links::-webkit-scrollbar { display: none; }
+
+        .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 3px solid transparent;
+            color: #111827;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .ref-top-links a:hover {
+            color: var(--org-primary, #16a34a);
+            transform: translateY(-1px);
+        }
+
+        .ref-top-links a.active {
+            border-bottom-color: var(--org-accent-warm, #ffbd17);
+            color: var(--org-primary, #16a34a);
+        }
+
+        .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ref-icon-circle {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            box-shadow: 0 10px 18px color-mix(in srgb, var(--org-primary, #16a34a) 18%, transparent);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .ref-icon-circle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px color-mix(in srgb, var(--org-primary, #16a34a) 22%, transparent);
+        }
+
+        .ref-icon-circle.blue { background: linear-gradient(135deg, var(--org-primary, #16a34a), var(--org-accent, #338d18)); }
+        .ref-icon-circle.green { background: linear-gradient(135deg, var(--org-accent, #338d18), color-mix(in srgb, var(--org-accent, #338d18) 72%, #ffffff)); }
+        .ref-icon-circle.yellow { background: linear-gradient(135deg, var(--org-accent-warm, #ffbd17), #ffe18a); color: var(--org-primary-dark, #14532d); }
+
+        .deposit-main {
+            padding: 30px 42px 46px;
+        }
+
+        .embedded-deposit-page body.staff-page-reference {
+            min-height: auto;
+            background: transparent;
+        }
+
+        .embedded-deposit-page .staff-ref-page {
+            width: 100%;
+            min-height: auto;
+        }
+
+        .embedded-deposit-page .ref-top-nav {
+            display: none;
+        }
+
+        .embedded-deposit-page .deposit-main {
+            padding: 18px 20px 24px;
+        }
+
+        .deposit-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .deposit-title-row h1 {
+            margin: 0;
+            font-size: clamp(24px, 3vw, 36px);
+            color: var(--org-text, #14532d);
+            letter-spacing: 0;
+        }
+
+        .deposit-title-row p {
+            margin: 6px 0 0;
+            color: var(--org-muted, #64748b);
+            font-weight: 600;
+        }
+
+        .deposit-kpi-sync {
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 14%, #ffffff);
+            border-radius: 999px;
+            padding: 9px 13px;
+            background: color-mix(in srgb, var(--org-panel, #ffffff) 90%, var(--org-page-bg, #eef6ff));
+            color: var(--org-primary, #16a34a);
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .deposit-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 0 0 16px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .deposit-tab {
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 14%, #dbe6f6);
+            border-radius: 999px;
+            padding: 9px 14px;
+            background: #ffffff;
+            color: var(--org-muted, #64748b);
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .deposit-tab.is-active {
+            border-color: #14532d !important;
+            background: #ffffff !important;
+            color: #14532d !important;
+            box-shadow: 0 10px 22px rgba(20, 83, 45, 0.18);
+        }
+
+        .deposit-tab-panel {
+            display: none;
+        }
+
+        .deposit-tab-panel.is-active {
+            display: block;
+        }
+
+        .deposit-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .deposit-stat-card,
+        .deposit-panel,
+        .customer-card,
+        .transaction-card,
+        .deposit-setup-card {
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 13%, #ffffff);
+            border-radius: 18px;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--org-panel, #ffffff) 98%, var(--org-page-bg, #eef6ff)), var(--org-panel, #ffffff));
+            box-shadow: 0 18px 44px color-mix(in srgb, var(--org-primary, #16a34a) 13%, transparent);
+        }
+
+        .deposit-stat-card {
+            padding: 16px;
+            min-width: 0;
+        }
+
+        .deposit-stat-card span {
+            display: block;
+            color: var(--org-muted, #64748b);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .deposit-stat-card strong {
+            display: block;
+            margin-top: 8px;
+            color: var(--org-primary, #16a34a);
+            font-size: clamp(19px, 2.2vw, 28px);
+            line-height: 1.05;
+            overflow-wrap: anywhere;
+        }
+
+        .deposit-grid {
+            display: grid;
+            grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.12fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .deposit-panel {
+            padding: 18px;
+        }
+
+        .deposit-panel h2,
+        .deposit-section-title {
+            margin: 0 0 14px;
+            color: var(--org-text, #14532d);
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .deposit-form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .deposit-field label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--org-muted, #64748b);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .deposit-field input,
+        .deposit-field select,
+        .deposit-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 16%, #dbe6f6);
+            border-radius: 12px;
+            padding: 11px 12px;
+            background: #ffffff;
+            color: var(--org-text, #14532d);
+            font: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .deposit-field input:focus,
+        .deposit-field select:focus,
+        .deposit-field textarea:focus {
+            border-color: var(--org-primary, #16a34a);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--org-primary, #16a34a) 12%, transparent);
+        }
+
+        .deposit-field textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .deposit-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .deposit-button {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, var(--org-primary, #16a34a), var(--org-accent, #338d18));
+            color: #ffffff;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 14px 28px color-mix(in srgb, var(--org-primary, #16a34a) 18%, transparent);
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+
+        .deposit-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .deposit-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+            transform: none;
+        }
+
+        [data-add-deposit-customer] {
+            border: 0 !important;
+            background: linear-gradient(135deg, #15803d, #14532d) !important;
+            color: #ffffff !important;
+            font-weight: 900 !important;
+            text-shadow: none !important;
+        }
+
+        [data-add-deposit-customer]:hover {
+            background: linear-gradient(135deg, #166534, #052e16) !important;
+            color: #ffffff !important;
+        }
+
+        .deposit-stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .customer-grid,
+        .transaction-list,
+        .deposit-target-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .customer-card,
+        .transaction-card,
+        .deposit-target-card {
+            padding: 14px;
+        }
+
+        .deposit-target-card {
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 13%, #ffffff);
+            border-radius: 18px;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--org-panel, #ffffff) 98%, var(--org-page-bg, #eef6ff)), var(--org-panel, #ffffff));
+            box-shadow: 0 12px 28px color-mix(in srgb, var(--org-primary, #16a34a) 10%, transparent);
+        }
+
+        .deposit-target-values {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .deposit-target-values div {
+            border-radius: 12px;
+            padding: 9px;
+            background: color-mix(in srgb, var(--org-page-bg, #eef6ff) 62%, #ffffff);
+            min-width: 0;
+        }
+
+        .deposit-target-values span {
+            display: block;
+            color: var(--org-muted, #64748b);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .deposit-target-values strong {
+            display: block;
+            margin-top: 5px;
+            color: var(--org-primary, #16a34a);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .deposit-target-progress {
+            height: 8px;
+            margin-top: 12px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--org-primary, #16a34a) 10%, #e8eef8);
+            overflow: hidden;
+        }
+
+        .deposit-target-progress span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--org-primary, #16a34a), var(--org-accent, #338d18));
+        }
+
+        .customer-head,
+        .transaction-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .customer-name,
+        .transaction-name {
+            margin: 0;
+            color: var(--org-text, #14532d);
+            font-size: 15px;
+            font-weight: 900;
+            overflow-wrap: anywhere;
+        }
+
+        .customer-meta,
+        .transaction-meta {
+            margin: 3px 0 0;
+            color: var(--org-muted, #64748b);
+            font-size: 12px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .deposit-pill {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 6px 9px;
+            background: color-mix(in srgb, var(--org-primary, #16a34a) 10%, #ffffff);
+            color: var(--org-primary, #16a34a);
+            font-size: 11px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .deposit-pill.withdrawal {
+            background: #fff1f2;
+            color: #be123c;
+        }
+
+        .customer-values {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .customer-values div {
+            min-width: 0;
+            border-radius: 12px;
+            padding: 10px;
+            background: color-mix(in srgb, var(--org-page-bg, #eef6ff) 62%, #ffffff);
+        }
+
+        .customer-values span {
+            display: block;
+            color: var(--org-muted, #64748b);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .customer-values strong {
+            display: block;
+            margin-top: 5px;
+            color: var(--org-primary, #16a34a);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .customer-actions {
+            margin-top: 12px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .deposit-records-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .deposit-records-head .deposit-section-title {
+            margin: 0;
+        }
+
+        .text-button {
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 16%, #dbe6f6);
+            border-radius: 10px;
+            padding: 8px 11px;
+            background: #ffffff;
+            color: var(--org-primary, #16a34a);
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .deposit-empty {
+            border: 1px dashed color-mix(in srgb, var(--org-primary, #16a34a) 22%, #dbe6f6);
+            border-radius: 16px;
+            padding: 18px;
+            color: var(--org-muted, #64748b);
+            font-weight: 700;
+            text-align: center;
+            background: color-mix(in srgb, var(--org-panel, #ffffff) 75%, var(--org-page-bg, #eef6ff));
+        }
+
+        .deposit-statement-shell {
+            width: min(940px, calc(100vw - 32px));
+            max-height: min(760px, calc(100vh - 48px));
+        }
+
+        .deposit-statement-body {
+            display: grid;
+            gap: 16px;
+        }
+
+        .statement-summary {
+            display: grid;
+            grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .statement-summary-card {
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 12%, #dbe6f6);
+            border-radius: 14px;
+            padding: 12px;
+            background: color-mix(in srgb, var(--org-panel, #ffffff) 90%, var(--org-page-bg, #eef6ff));
+            min-width: 0;
+        }
+
+        .statement-summary-card span {
+            display: block;
+            color: var(--org-muted, #64748b);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .statement-summary-card strong {
+            display: block;
+            margin-top: 6px;
+            color: var(--org-text, #14532d);
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .statement-table-wrap {
+            overflow-x: auto;
+            border: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 12%, #dbe6f6);
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .statement-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        .statement-table th,
+        .statement-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid color-mix(in srgb, var(--org-primary, #16a34a) 9%, #edf2f7);
+            text-align: left;
+            font-size: 12px;
+            vertical-align: top;
+        }
+
+        .statement-table th {
+            background: color-mix(in srgb, var(--org-primary, #16a34a) 8%, #ffffff);
+            color: var(--org-text, #14532d);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .statement-table td:nth-child(3),
+        .statement-table td:nth-child(4),
+        .statement-table td:nth-child(5) {
+            text-align: right;
+            font-weight: 850;
+            white-space: nowrap;
+        }
+
+        .statement-credit {
+            color: var(--org-primary, #16a34a);
+        }
+
+        .statement-debit {
+            color: #be123c;
+        }
+
+        .statement-muted {
+            color: var(--org-muted, #64748b);
+        }
+
+        .deposit-setup-card {
+            display: none;
+            margin-bottom: 16px;
+            padding: 16px;
+        }
+
+        .deposit-setup-card.show {
+            display: block;
+        }
+
+        .deposit-setup-card p {
+            margin: 6px 0 0;
+            color: var(--org-muted, #64748b);
+            font-weight: 650;
+        }
+
+        @media (max-width: 920px) {
+            .ref-top-nav {
+                grid-template-columns: 1fr auto;
+                height: auto;
+                padding: 12px 16px;
+            }
+
+            .ref-top-links {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+                height: 42px;
+            }
+
+            .deposit-main {
+                padding: 22px 16px 34px;
+            }
+
+            .deposit-title-row,
+            .deposit-grid {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .deposit-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .deposit-summary-grid,
+            .deposit-two,
+            .customer-values {
+                grid-template-columns: 1fr;
+            }
+
+            .deposit-records-head {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .statement-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<link rel="stylesheet" href="../css/self-assessment-polish.css?v=20261018-shared-record-view">
+<link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+<script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="staff-page-reference">
+    <div class="staff-ref-page">
+        <header class="ref-top-nav">
+            <div class="ref-top-brand"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></div>
+            <nav class="ref-top-links nav-menu" aria-label="Staff navigation">
+                <a href="staff-dashboard.html">Dashboard</a>
+                <a href="#" data-profile-trigger>My Profile</a>
+                <a href="staff-leave.html" data-leave-overview-trigger>Leave</a>
+                <a href="staff-payslips.html">Payslip</a>
+                <a href="staff-appraisal.html">Performance</a>
+                <a class="active" href="staff-deposits.html" data-deposit-trigger>Deposit Mobilization</a>
+                <a href="staff-approvals.html" data-supervisor-nav hidden style="display:none;">Approvals</a>
+            </nav>
+            <div class="ref-top-icons">
+                <a class="ref-icon-circle green" href="#" data-staff-notifications-trigger aria-label="Notifications" title="Notifications">&#9993;<span class="ref-icon-badge notification-badge is-hidden" data-staff-notification-badge style="display:none;">0</span></a>
+                <a class="ref-icon-circle yellow" href="#" id="viewProfileMobile" aria-label="Profile">&#128100;</a>
+                <a class="ref-icon-circle blue logout-button" href="#" id="logout" title="Logout" aria-label="Logout">Logout</a>
+            </div>
+        </header>
+
+        <main class="deposit-main">
+            <section class="deposit-title-row">
+                <div>
+                    <h1>Deposit Mobilization</h1>
+                    <p>Record customer deposits and withdrawals. KPI progress follows the net balance.</p>
+                </div>
+                <div class="deposit-title-actions">
+                    <button type="button" class="deposit-button deposit-title-button" data-add-deposit-customer>Add Customer</button>
+                    <div class="deposit-kpi-sync" id="depositKpiSyncStatus">KPI sync loading...</div>
+                </div>
+            </section>
+
+            <section class="deposit-setup-card" id="depositSetupNotice">
+                <strong>Deposit tables are not ready yet.</strong>
+                <p>Deposit records are unavailable. Please contact HR.</p>
+            </section>
+
+            <section class="deposit-tabs" role="tablist" aria-label="Deposit mobilization sections">
+                <button type="button" class="deposit-tab is-active" data-deposit-tab="overview">Overview</button>
+                <button type="button" class="deposit-tab" data-deposit-tab="customers">Customer</button>
+                <button type="button" class="deposit-tab" data-deposit-tab="transaction">Transaction</button>
+                <button type="button" class="deposit-tab" data-deposit-tab="records">Records</button>
+            </section>
+
+            <section class="deposit-tab-panels">
+                <section class="deposit-tab-panel is-active" data-deposit-tab-panel="overview">
+                    <section class="deposit-summary-grid" aria-label="Deposit summary">
+                        <article class="deposit-stat-card"><span>Customers</span><strong id="depositCustomerCount">0</strong></article>
+                        <article class="deposit-stat-card"><span>Gross Deposits</span><strong id="depositGrossTotal">NGN 0</strong></article>
+                        <article class="deposit-stat-card"><span>Withdrawals</span><strong id="depositWithdrawalTotal">NGN 0</strong></article>
+                        <article class="deposit-stat-card"><span>Net Mobilized</span><strong id="depositNetTotal">NGN 0</strong></article>
+                    </section>
+
+                    <article class="deposit-panel">
+                        <h2 class="deposit-section-title">HR Assigned Deposit Targets</h2>
+                        <div class="deposit-target-grid" id="depositKpiTargetGrid">
+                            <div class="deposit-empty">Loading HR-assigned deposit targets...</div>
+                        </div>
+                    </article>
+
+                    <article class="deposit-panel">
+                        <h2 class="deposit-section-title">Recent Transactions</h2>
+                        <div class="transaction-list" id="depositTransactionList">
+                            <div class="deposit-empty">Loading transactions...</div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="deposit-tab-panel" data-deposit-tab-panel="customers">
+                    <section class="deposit-customers-section">
+                        <article class="deposit-panel" hidden>
+                            <h2>Add Customer</h2>
+                            <form class="deposit-form" id="depositCustomerForm">
+                                <div class="deposit-field">
+                                    <label for="customerName">Customer name</label>
+                                    <input id="customerName" name="customerName" autocomplete="off" required>
+                                </div>
+                                <div class="deposit-field">
+                                    <label for="customerPhone">Phone</label>
+                                    <input id="customerPhone" name="customerPhone" autocomplete="off">
+                                </div>
+                                <div class="deposit-field">
+                                    <label for="customerAccountNumber">Account number</label>
+                                    <input id="customerAccountNumber" name="customerAccountNumber" autocomplete="off">
+                                </div>
+                                <div class="deposit-field">
+                                    <label for="customerDetails">Details</label>
+                                    <textarea id="customerDetails" name="customerDetails"></textarea>
+                                </div>
+                                <button class="deposit-button" type="submit">Save Customer</button>
+                            </form>
+                        </article>
+
+                        <article class="deposit-panel">
+                            <div class="deposit-customers-heading">
+                                <h2 class="deposit-section-title">Customers</h2>
+                                <button type="button" class="deposit-button" data-add-deposit-customer>Add Customer</button>
+                            </div>
+                            <div class="customer-grid" id="depositCustomerGrid">
+                                <div class="deposit-empty">Loading customers...</div>
+                            </div>
+                        </article>
+                    </section>
+                </section>
+
+                <section class="deposit-tab-panel" data-deposit-tab-panel="transaction">
+                    <article class="deposit-panel">
+                        <h2>Add Deposit / Withdrawal</h2>
+                        <form class="deposit-form" id="depositTransactionForm">
+                            <div class="deposit-field">
+                                <label for="transactionCustomer">Customer</label>
+                                <select id="transactionCustomer" name="transactionCustomer" required></select>
+                            </div>
+                            <div class="deposit-field">
+                                <label for="transactionKpiTarget">HR-assigned deposit target</label>
+                                <select id="transactionKpiTarget" name="transactionKpiTarget" required></select>
+                            </div>
+                            <div class="deposit-two">
+                                <div class="deposit-field">
+                                    <label for="transactionType">Type</label>
+                                    <select id="transactionType" name="transactionType">
+                                        <option value="deposit">Deposit</option>
+                                        <option value="withdrawal">Withdrawal</option>
+                                    </select>
+                                </div>
+                                <div class="deposit-field">
+                                    <label for="transactionAmount">Amount</label>
+                                    <input id="transactionAmount" name="transactionAmount" type="number" min="1" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="deposit-field">
+                                <label for="transactionDate">Date</label>
+                                <input id="transactionDate" name="transactionDate" type="date" required>
+                            </div>
+                            <div class="deposit-field">
+                                <label for="transactionDetails">Details</label>
+                                <textarea id="transactionDetails" name="transactionDetails"></textarea>
+                            </div>
+                            <button class="deposit-button" type="submit">Save Transaction</button>
+                        </form>
+                    </article>
+                </section>
+
+                <section class="deposit-tab-panel" data-deposit-tab-panel="records">
+                    <article class="deposit-panel">
+                        <div class="deposit-records-head">
+                            <h2 class="deposit-section-title" id="depositCustomerRecordTitle">All Customer Records</h2>
+                            <button type="button" class="text-button" data-clear-customer-records>Show All Records</button>
+                        </div>
+                        <div class="transaction-list deposit-record-list" id="depositCustomerRecordList">
+                            <div class="deposit-empty">Select a customer to view deposit and withdrawal records.</div>
+                        </div>
+                    </article>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <div id="depositStatementModal" class="modal">
+        <div class="modal-content deposit-statement-shell">
+            <div class="modal-header">
+                <h2 id="depositStatementTitle">Customer Statement</h2>
+                <span class="close-modal" data-close="depositStatementModal">&times;</span>
+            </div>
+            <div class="modal-body deposit-statement-body" id="depositStatementBody">
+                <div class="deposit-empty">Select a customer to view their statement.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/kpi-core.js?v=20261017-five-point-ratings"></script>
+    <script src="../js/staff-performance-summary.js?v=20261019-decimal-aggregate"></script>
+    <script src="staff-sidebar.js?v=20261021-form-padding-20"></script>
+    <script src="staff-common.js?v=20261017-five-point-ratings"></script>
+    <script src="staff-deposits.js?v=20260923-separate-deposits"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>
+

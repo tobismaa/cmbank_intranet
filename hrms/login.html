@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CMBank HRIS | Welcome back</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261016-hr-badge">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-client.js?v=20261019-end-cycle"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --page-zoom: 1;
+            --primary: #0f5c3b;
+            --primary-dark: #0a462c;
+            --primary-light: #2c8f5e;
+            --primary-soft: #e8f3ef;
+            --secondary: #2c8f5e;
+            --gray-50: #fafcfb;
+            --gray-100: #f3f6f4;
+            --gray-200: #e2e8e4;
+            --gray-300: #cddad3;
+            --gray-600: #5a6e64;
+            --gray-700: #2d3e35;
+            --gray-800: #1c2c24;
+            --gray-900: #0a1f17;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 35px 60px -15px rgba(0, 0, 0, 0.2);
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: linear-gradient(145deg, #eef5f1 0%, #e0ece6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+            zoom: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                zoom: 1;
+            }
+        }
+
+        /* Animated gradient orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(15, 92, 59, 0.2), rgba(15, 92, 59, 0.02));
+            top: -150px;
+            left: -150px;
+        }
+
+        .orb-2 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(44, 143, 94, 0.18), rgba(44, 143, 94, 0.01));
+            bottom: -180px;
+            right: -180px;
+            animation-duration: 25s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent);
+            top: 40%;
+            right: 10%;
+            animation-duration: 18s;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 40px) scale(1.1); }
+        }
+
+        /* Main container */
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1280px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(2px);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.4s ease;
+        }
+
+        .login-wrapper:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 40px 70px -20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Hero side */
+        .hero-section {
+            background: linear-gradient(135deg, #0b4d31 0%, #0f5c3b 45%, #166b44 100%);
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            color: white;
+            overflow: hidden;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.08"><path fill="white" d="M20,30 L30,20 L40,30 L30,40 Z M70,60 L80,50 L90,60 L80,70 Z M45,80 L55,70 L65,80 L55,90 Z"/></svg>') repeat;
+            background-size: 40px;
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            padding: 8px 18px;
+            border-radius: 100px;
+            width: fit-content;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+        }
+
+        .hero-desc {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            opacity: 0.85;
+            margin-bottom: 32px;
+            max-width: 90%;
+        }
+
+        .stats-grid {
+            display: flex;
+            gap: 28px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: left;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 6px;
+        }
+
+        /* Form side */
+        .form-section {
+            background: white;
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand-header {
+            margin-bottom: 32px;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo__badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f5c3b, #2c8f5e);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            box-shadow: 0 10px 20px rgba(15, 92, 59, 0.24);
+        }
+
+        .brand-logo__text {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            background: linear-gradient(135deg, #0f5c3b, #2c8f5e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .brand-logo__accent {
+            background: linear-gradient(135deg, #2c8f5e, #0f5c3b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .welcome-text h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 8px;
+        }
+
+        .welcome-text p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        /* Form elements */
+        .input-field-modern {
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            font-size: 1.1rem;
+            color: var(--gray-500);
+            transition: all 0.2s;
+            pointer-events: none;
+        }
+
+        .input-container input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            background: var(--gray-50);
+            transition: all 0.25s ease;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .input-container input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(15, 92, 59, 0.1);
+        }
+
+        .input-container input:hover {
+            border-color: var(--primary-light);
+        }
+
+        .toggle-btn {
+            position: absolute;
+            right: 14px;
+            background: transparent;
+            border: none;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 30px;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+
+        /* Button */
+        .login-button {
+            width: 100%;
+            background: linear-gradient(105deg, var(--primary), var(--primary-dark));
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .login-button:hover::before {
+            left: 100%;
+        }
+
+        .login-button:hover {
+            background: linear-gradient(105deg, var(--primary-dark), #0a3b27);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(15, 92, 59, 0.4);
+        }
+
+        .login-button:active {
+            transform: translateY(1px);
+        }
+
+        /* Links */
+        .links-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin: 20px 0 16px;
+        }
+
+        .forgot-link {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .success-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--success);
+            background: #e8faf0;
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        /* Forgot panel */
+        .forgot-panel-modern {
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin: 16px 0 12px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.25s ease;
+            display: none;
+        }
+
+        .forgot-panel-modern.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .forgot-panel-modern p {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            margin-bottom: 14px;
+        }
+
+        .forgot-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--gray-300);
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-100);
+            border-color: var(--gray-400);
+        }
+
+        .btn-primary-outline {
+            background: var(--primary);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-primary-outline:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .back-home-link {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .back-home-link a {
+            font-size: 0.75rem;
+            text-decoration: none;
+            color: var(--gray-500);
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .back-home-link a:hover {
+            color: var(--primary);
+        }
+
+        /* Alert */
+        .alert-modern {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.85rem;
+            animation: slideDown 0.2s ease;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border-left: 4px solid var(--error);
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border-left: 4px solid var(--success);
+            color: #166534;
+        }
+
+        .alert-title {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .alert-message {
+            display: block;
+            line-height: 1.5;
+        }
+
+        .alert-hint {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            opacity: 0.9;
+        }
+
+        .input-container.has-error input {
+            border-color: var(--error);
+            background: #fff5f5;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.08);
+        }
+
+        .input-container.has-error .input-icon,
+        .input-container.has-error .toggle-btn {
+            color: #b91c1c;
+        }
+
+        /* Login splash */
+        .spinner-overlay {
+            position: fixed;
+            overflow: hidden;
+            font-family: Inter, Arial, sans-serif;
+            inset: 0;
+            background:
+                linear-gradient(135deg, rgba(10, 31, 23, 0.78), rgba(15, 92, 59, 0.72)),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 72px),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 72px);
+            backdrop-filter: blur(12px) saturate(1.08);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 22px;
+            animation: splashOverlayIn 0.24s ease both;
+        }
+
+        .spinner-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(120deg, transparent 0 35%, rgba(255, 255, 255, 0.12) 50%, transparent 65%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 42%);
+            transform: translateX(-28%);
+            animation: splashSweep 3.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .spinner-card {
+            width: min(92vw, 280px);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 252, 251, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 8px;
+            padding: 18px 20px 16px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(5, 20, 13, 0.38), 0 0 0 1px rgba(15, 92, 59, 0.12);
+            position: relative;
+            overflow: hidden;
+            animation: splashCardIn 0.38s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+        }
+
+        .spinner-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), #f4b942, var(--primary));
+        }
+
+        .spinner-card::after {
+            content: '';
+            position: absolute;
+            inset: auto 28px 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(15, 92, 59, 0.26), transparent);
+        }
+
+        .splash-spinner {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 10px;
+            position: relative;
+            display: grid;
+            place-items: center;
+        }
+
+        .splash-spinner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background:
+                conic-gradient(from 90deg, transparent 0 16%, rgba(244, 185, 66, 0.95) 28%, var(--secondary) 48%, var(--primary) 70%, transparent 86% 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+            animation: splashSpin 1.15s linear infinite;
+        }
+
+        .splash-spinner::after {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            border: 1px solid rgba(15, 92, 59, 0.13);
+            box-shadow: inset 0 0 24px rgba(44, 143, 94, 0.08);
+        }
+
+        .splash-orbit {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            animation: splashSpin 2.2s linear infinite reverse;
+        }
+
+        .splash-orbit::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #f4b942;
+            box-shadow: 0 0 0 3px rgba(244, 185, 66, 0.14), 0 0 9px rgba(244, 185, 66, 0.62);
+            transform: translateX(-50%);
+        }
+
+        .splash-logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 40%),
+                linear-gradient(135deg, var(--primary-dark), var(--primary) 56%, var(--secondary));
+            color: #fff;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0;
+            box-shadow: 0 18px 36px rgba(15, 92, 59, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            position: relative;
+            z-index: 1;
+            animation: splashBreathe 1.8s ease-in-out infinite;
+        }
+
+        .splash-logo::before,
+        .splash-logo::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 92, 59, 0.2);
+            animation: splashPulse 1.9s ease-out infinite;
+        }
+
+        .splash-logo::after {
+            inset: -9px;
+            border-color: rgba(244, 185, 66, 0.24);
+            animation-delay: 0.56s;
+        }
+
+        .splash-kicker {
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+
+        .splash-title {
+            color: var(--gray-800);
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .splash-message {
+            color: var(--gray-600);
+            font-size: 11px;
+            margin: 6px auto 0;
+            line-height: 1.55;
+            max-width: 320px;
+        }
+
+        .splash-progress {
+            height: 3px;
+            margin-top: 12px;
+            border-radius: 999px;
+            background: #e5eee9;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(10, 31, 23, 0.08);
+        }
+
+        .splash-progress span {
+            display: block;
+            width: 46%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--primary-dark), var(--secondary), #f4b942);
+            box-shadow: 0 0 18px rgba(44, 143, 94, 0.45);
+            animation: splashProgress 1.22s cubic-bezier(0.55, 0, 0.2, 1) infinite;
+        }
+
+        .splash-progress span::after {
+            content: '';
+            display: block;
+            width: 42%;
+            height: 100%;
+            margin-left: auto;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72));
+        }
+
+        .spinner {
+            display: none;
+        }
+
+        @keyframes splashOverlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes splashCardIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.965);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes splashPulse {
+            0% {
+                opacity: 0.72;
+                transform: scale(0.82);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.24);
+            }
+        }
+
+        @keyframes splashSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes splashBreathe {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.045);
+            }
+        }
+
+        @keyframes splashProgress {
+            0% {
+                transform: translateX(-110%);
+            }
+            55% {
+                transform: translateX(80%);
+            }
+            100% {
+                transform: translateX(230%);
+            }
+        }
+
+        @keyframes splashSweep {
+            0%,
+            35% {
+                transform: translateX(-36%);
+                opacity: 0;
+            }
+            55% {
+                opacity: 1;
+            }
+            85%,
+            100% {
+                transform: translateX(36%);
+                opacity: 0;
+            }
+        }
+
+        .visible {
+            display: flex;
+        }
+
+        /* Shake animation */
+        .shake {
+            animation: shakeEffect 0.4s ease-in-out;
+        }
+
+        @keyframes shakeEffect {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .hero-section {
+                padding: 32px 28px;
+                text-align: center;
+            }
+
+            .hero-desc {
+                max-width: 100%;
+            }
+
+            .stats-grid {
+                justify-content: center;
+            }
+
+            .form-section {
+                padding: 36px 28px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+            .form-section {
+                padding: 28px 20px;
+            }
+
+            .spinner-overlay {
+                padding: 16px;
+            }
+
+            .spinner-card {
+                width: min(100%, 260px);
+                padding: 16px 18px 14px;
+            }
+
+            .splash-logo {
+                width: 24px;
+                height: 24px;
+                border-radius: 7px;
+                font-size: 8px;
+            }
+
+            .splash-spinner {
+                width: 40px;
+                height: 40px;
+            }
+
+            .splash-title {
+                font-size: 15px;
+            }
+        }
+
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0px 1000px var(--gray-50) inset;
+        }
+
+        /* Reference-style split login */
+        :root {
+            --primary: #0f5c3b;
+            --primary-dark: #0a462c;
+            --primary-light: #2c8f5e;
+            --primary-soft: #e8f3ef;
+            --secondary: #2c8f5e;
+            --gray-50: #ffffff;
+            --gray-100: #f7f7f7;
+            --gray-200: #dedede;
+            --gray-300: #cdbcbc;
+            --gray-600: #929292;
+            --gray-700: #25483a;
+            --gray-800: #1f3f32;
+            --gray-900: #0a1f17;
+            --shadow-xl: none;
+            --radius-xl: 0;
+            --radius-lg: 0;
+            --radius-md: 0;
+            --radius-sm: 2px;
+        }
+
+        body {
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 34px 22px;
+            background: #ffffff;
+            color: #222;
+            zoom: 1;
+        }
+
+        .orb,
+        .page-label,
+        .brand-header,
+        .hero-badge,
+        .hero-desc,
+        .stats-grid,
+        .input-icon,
+        .toggle-btn,
+        .back-home-link {
+            display: none;
+        }
+
+        .login-wrapper {
+            width: min(90vw, 940px);
+            max-width: 940px;
+            min-height: 640px;
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: 44% 56%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 26px 70px rgba(15, 92, 59, 0.18);
+            overflow: hidden;
+            position: relative;
+            transform: translateY(0);
+            animation: loginCardIn 0.7s ease both;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .login-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(44, 143, 94, 0.14), transparent 22%, transparent 72%, rgba(15, 92, 59, 0.12));
+            opacity: 0.75;
+            z-index: 2;
+        }
+
+        .login-wrapper:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 34px 86px rgba(15, 92, 59, 0.24);
+        }
+
+        .form-section {
+            grid-column: 2;
+            grid-row: 1;
+            padding: clamp(36px, 6vw, 88px) clamp(34px, 4vw, 58px) 38px;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(248, 252, 250, 0.96)),
+                radial-gradient(circle at 15% 15%, rgba(44, 143, 94, 0.1), transparent 30%);
+            justify-content: center;
+            position: relative;
+            z-index: 3;
+            overflow: hidden;
+            animation: formSlideIn 0.75s ease 0.08s both;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: auto;
+            right: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--secondary), var(--primary));
+        }
+
+        .form-section::after {
+            content: '';
+            position: absolute;
+            left: 34px;
+            right: 34px;
+            bottom: 24px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(15, 92, 59, 0.16), transparent);
+        }
+
+        .welcome-text {
+            margin-bottom: 28px;
+        }
+
+        .welcome-text h2 {
+            color: var(--primary);
+            font-size: 29px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 17px;
+            letter-spacing: 0;
+            position: relative;
+            width: fit-content;
+        }
+
+        .welcome-text h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -7px;
+            width: 34px;
+            height: 4px;
+            border-radius: 999px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        .login-wrapper:hover .welcome-text h2::after {
+            width: 56px;
+        }
+
+        .welcome-text p {
+            color: #8d8d8d;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #loginFormMain {
+            max-width: 440px;
+        }
+
+        .input-field-modern {
+            margin-bottom: 19px;
+            transition: transform 0.22s ease;
+        }
+
+        .input-field-modern:hover {
+            transform: translateX(3px);
+        }
+
+        .input-label {
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 0;
+            transition: color 0.2s ease;
+        }
+
+        .input-field-modern:hover .input-label {
+            color: #0a462c;
+        }
+
+        .input-container input {
+            width: 100%;
+            height: 34px;
+            padding: 5px 8px;
+            border: 1px solid #bdd7ca;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #1f2937;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 3px 10px rgba(87, 47, 47, 0.12);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+        }
+
+        .input-container input::placeholder {
+            color: transparent;
+        }
+
+        .input-container input:focus {
+            border-color: #0f5c3b;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(15, 92, 59, 0.1), 0 2px 8px rgba(15, 92, 59, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .input-container input:hover {
+            border-color: rgba(15, 92, 59, 0.52);
+            background: #fbfdfa;
+            box-shadow: 0 7px 18px rgba(15, 92, 59, 0.12);
+        }
+
+        .links-row {
+            max-width: 440px;
+            margin: -2px 0 20px;
+            font-size: 10px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--secondary);
+            transform: translateX(-2px);
+        }
+
+        .login-button {
+            max-width: 440px;
+            height: 38px;
+            margin-top: 0;
+            padding: 0 16px;
+            border-radius: 7px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 500;
+            box-shadow: 0 10px 24px rgba(15, 92, 59, 0.18);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .login-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            display: block;
+            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 45%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 0.45s ease;
+            pointer-events: none;
+        }
+
+        .login-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(15, 92, 59, 0.28);
+        }
+
+        .login-button:hover::before {
+            transform: translateX(120%);
+        }
+
+        .signup-note {
+            max-width: 440px;
+            margin-top: 22px;
+            text-align: center;
+            color: #9b9b9b;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .signup-note a {
+            color: var(--primary);
+            font-weight: 800;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .signup-note a:hover {
+            color: var(--secondary);
+        }
+
+        .hero-section {
+            grid-column: 1;
+            grid-row: 1;
+            min-height: 100%;
+            padding: 0 32px 54px;
+            justify-content: flex-end;
+            background: #0f5c3b;
+            color: #ffffff;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background-position: center;
+            background-size: cover;
+            opacity: 0;
+            transform: translateX(8%) scale(1.04);
+            transition: opacity 0.9s ease, transform 1.15s ease;
+            z-index: 0;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1.08);
+            animation: slideImageDrift 8s ease-in-out infinite alternate;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(15, 92, 59, 0.78), rgba(15, 92, 59, 0.78)),
+                linear-gradient(90deg, rgba(10, 70, 44, 0.34), transparent 52%),
+                repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 13px);
+            opacity: 0.55;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            z-index: 1;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: -35%;
+            width: 44%;
+            height: 180%;
+            display: block;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+            transform: rotate(14deg) translateX(-120%);
+            animation: heroSweep 7s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .login-wrapper:hover .hero-section::before {
+            opacity: 0.8;
+        }
+
+        .hero-title {
+            max-width: 390px;
+            margin: 0 0 74px;
+            color: #ffffff;
+            font-size: clamp(25px, 2.8vw, 35px);
+            font-weight: 800;
+            line-height: 1.28;
+            letter-spacing: 0;
+            position: relative;
+            z-index: 3;
+            text-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+            animation: heroTextIn 0.75s ease 0.18s both;
+        }
+
+        .hero-title .accent {
+            color: var(--secondary);
+        }
+
+        .slide-dots {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            animation: heroTextIn 0.75s ease 0.28s both;
+        }
+
+        .slide-dots button {
+            width: 38px;
+            height: 8px;
+            border-radius: 999px;
+            background: #ffffff;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+            transition: width 0.3s ease, transform 0.3s ease, background 0.3s ease;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .slide-dots button.active {
+            background: var(--secondary);
+            width: 50px;
+        }
+
+        .login-wrapper:hover .slide-dots button {
+            transform: translateY(-2px);
+        }
+
+        .forgot-panel-modern {
+            max-width: 440px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .alert-modern {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 1300;
+            width: min(420px, calc(100vw - 36px));
+            max-width: 420px;
+            border-radius: 8px;
+            font-size: 12px;
+            padding: 12px 14px 12px 16px;
+            border-left-width: 5px;
+            box-shadow: 0 12px 28px rgba(153, 27, 27, 0.1);
+            line-height: 1.45;
+            margin: 0;
+            animation: toastSlideIn 0.22s ease both;
+        }
+
+        .alert-modern.toast-hiding {
+            animation: toastSlideOut 0.18s ease both;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #fff5f5, #fffafa);
+            border-color: #ef4444;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #f0fdf4, #fbfffd);
+            border-color: #10b981;
+        }
+
+        .alert-title {
+            font-size: 12px;
+        }
+
+        .alert-hint {
+            font-size: 11px;
+        }
+
+        .error-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 70, 44, 0.48);
+            backdrop-filter: blur(8px);
+        }
+
+        .error-modal-overlay.show {
+            display: flex;
+            animation: modalFadeIn 0.18s ease both;
+        }
+
+        .error-modal {
+            width: min(92vw, 390px);
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 28px 80px rgba(10, 70, 44, 0.28);
+            padding: 24px 24px 22px;
+            position: relative;
+            overflow: hidden;
+            animation: modalPopIn 0.28s ease both;
+        }
+
+        .error-modal::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 5px;
+            background: linear-gradient(90deg, #ef4444, var(--secondary), var(--primary));
+        }
+
+        .error-modal-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #fff1f2;
+            color: #dc2626;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 14px;
+            box-shadow: 0 12px 28px rgba(239, 68, 68, 0.16);
+        }
+
+        .error-modal-title {
+            color: #0a462c;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        .error-modal-message {
+            color: #4b5563;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .error-modal-hint {
+            color: #6b7280;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 14px;
+            padding: 10px 12px;
+        }
+
+        .error-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .error-modal-close {
+            border: 0;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 18px;
+            box-shadow: 0 12px 26px rgba(15, 92, 59, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .error-modal-close:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(15, 92, 59, 0.28);
+        }
+
+
+        .access-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1250;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(10, 70, 44, 0.52);
+            backdrop-filter: blur(9px);
+        }
+
+        .access-modal-overlay.show {
+            display: flex;
+            animation: modalFadeIn 0.18s ease both;
+        }
+
+        .access-modal {
+            width: min(94vw, 430px);
+            max-height: min(92vh, 680px);
+            overflow: auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 28px 80px rgba(10, 70, 44, 0.30);
+            padding: 22px 22px 20px;
+            position: relative;
+            animation: modalPopIn 0.28s ease both;
+        }
+
+        .access-modal::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), #2c8f5e, var(--secondary));
+        }
+
+        .access-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .access-modal-badge {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary), #2c8f5e);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 900;
+            box-shadow: 0 12px 26px rgba(15, 92, 59, 0.22);
+            margin-bottom: 10px;
+        }
+
+        .access-modal-title {
+            margin: 0 0 5px;
+            color: #0a462c;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+        }
+
+        .access-modal-copy {
+            margin: 0;
+            color: #60756b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .access-modal-close {
+            flex: 0 0 auto;
+            width: 34px;
+            height: 34px;
+            border: 1px solid #dce8e2;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #0a462c;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+            font-weight: 800;
+        }
+
+        .access-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .access-field {
+            margin-bottom: 10px;
+        }
+
+        .access-field label {
+            display: block;
+            margin: 0 0 5px;
+            color: #315245;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .access-field input,
+        .access-field select {
+            width: 100%;
+            min-height: 38px;
+            border: 1px solid #d9e5df;
+            border-radius: 10px;
+            padding: 8px 10px;
+            background: #fbfefc;
+            color: #10251b;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .access-field input:focus,
+        .access-field select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15, 92, 59, 0.11);
+            background: #ffffff;
+        }
+
+        .access-note {
+            margin: 0 0 12px;
+            padding: 9px 11px;
+            border: 1px solid #cdeadc;
+            border-radius: 12px;
+            background: #e8f3ef;
+            color: #0a462c;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .access-submit {
+            width: 100%;
+            min-height: 40px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--primary);
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 12px 25px rgba(15, 92, 59, 0.22);
+            transition: transform .2s ease, background .2s ease, opacity .2s ease;
+        }
+
+        .access-submit:hover {
+            transform: translateY(-1px);
+            background: var(--primary-dark);
+        }
+
+        .access-submit:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .access-message {
+            min-height: 18px;
+            margin-top: 10px;
+            color: #b42318;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .access-message.success {
+            color: var(--primary);
+        }
+
+        @media (max-width: 480px) {
+            .access-modal { padding: 20px 18px 18px; }
+            .access-grid { grid-template-columns: 1fr; gap: 0; }
+            .access-field input,
+            .access-field select { min-height: 42px; font-size: 16px; }
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalPopIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translate(12px, -8px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(0, 0);
+            }
+        }
+
+        @keyframes toastSlideOut {
+            from {
+                opacity: 1;
+                transform: translate(0, 0);
+            }
+            to {
+                opacity: 0;
+                transform: translate(12px, -8px);
+            }
+        }
+
+        @keyframes loginCardIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes formSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes heroTextIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideImageDrift {
+            from {
+                background-position: 48% 50%;
+            }
+            to {
+                background-position: 56% 50%;
+            }
+        }
+
+        @keyframes heroSweep {
+            0%,
+            35% {
+                transform: rotate(14deg) translateX(-130%);
+            }
+            58% {
+                transform: rotate(14deg) translateX(330%);
+            }
+            100% {
+                transform: rotate(14deg) translateX(330%);
+            }
+        }
+
+        @media (max-width: 900px) {
+            body {
+                padding: 24px 14px;
+                background: linear-gradient(145deg, #eef5f1 0%, #e0ece6 100%);
+            }
+
+            .login-wrapper {
+                width: min(100%, 460px);
+                min-height: auto;
+                grid-template-columns: 1fr;
+                max-width: 460px;
+                box-shadow: 0 22px 54px rgba(15, 92, 59, 0.2);
+            }
+
+            .form-section {
+                grid-column: 1;
+                grid-row: 1;
+                padding: 38px 26px 30px;
+            }
+
+            .hero-section {
+                grid-column: 1;
+                grid-row: 2;
+                min-height: 300px;
+                padding: 32px 28px;
+                text-align: left;
+                background: #0f5c3b;
+            }
+
+            .hero-section::before {
+                background:
+                    linear-gradient(rgba(15, 92, 59, 0.9), rgba(10, 70, 44, 0.9)),
+                    linear-gradient(90deg, rgba(10, 70, 44, 0.34), transparent 52%),
+                    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 13px);
+            }
+
+            .hero-title {
+                margin-bottom: 46px;
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-section {
+                padding: 36px 20px 30px;
+            }
+
+            .welcome-text h2 {
+                font-size: 26px;
+            }
+
+            .links-row {
+                justify-content: flex-end;
+            }
+
+            .hero-title {
+                font-size: 24px;
+            }
+
+            .login-button,
+            .error-modal-close,
+            .btn-primary-outline {
+                background: var(--primary);
+                box-shadow: 0 12px 25px rgba(15, 92, 59, 0.22);
+            }
+
+            .login-button:hover,
+            .error-modal-close:hover,
+            .btn-primary-outline:hover {
+                background: var(--primary-dark);
+            }
+        }
+
+        @media (max-width: 768px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+            select,
+            textarea,
+            .input-container input {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Keep the intranet return action available in the original HR layout. */
+        .back-home-link { display: block; margin-top: 20px; }
+        .back-home-link a { display: inline-flex; align-items: center; min-height: 40px; padding: 9px 13px; border: 1px solid #cddad3; border-radius: 8px; background: white; color: #0f5c3b; font-size: 12px; text-decoration: none; }
+        .back-home-link a:hover { background: #e8f3ef; }
+        .back-home-link a:focus-visible { outline: 3px solid #2c8f5e; outline-offset: 3px; }
+        /* Compact HR login while preserving the original slideshow design. */
+        @media (min-width: 769px) {
+            .login-wrapper { zoom: 0.85; margin-top: 0; }
+            .form-section { padding: 42px 42px 32px; }
+        }
+        @media (max-width: 768px) {
+            .login-wrapper { zoom: 1; margin-top: 0; }
+            .form-section { padding: 28px 24px; }
+        }
+        .back-home-link { display: block; }
+        .back-home-link a { color: #0f5c3b; }
+    </style>
+    <script src="js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <script src="js/app-dialogs.js?v=20260917h"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login-design.css?v=20261016-hr-brand">
+
+    <style>
+        #staffWelcomeDialog { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(440px,calc(100vw - 32px)); max-height:90dvh; overflow:auto; padding:0; border:1px solid #dce9e0; border-radius:24px; background:#fff; color:#173c2b; box-shadow:0 24px 80px #062b3440; text-align:center; }
+        #staffWelcomeDialog::backdrop { background:#102b26a6; backdrop-filter:blur(6px); }
+        #staffWelcomeDialog[open] { animation:staffWelcomeEnter .45s ease-out both; }
+        #staffWelcomeDialog .welcome-art { position:relative; display:grid; place-items:center; height:150px; overflow:hidden; background:radial-gradient(circle at 50% 110%,#bbf7d0,transparent 65%),#f0fdf4; }
+        #staffWelcomeDialog .welcome-wave { display:grid; place-items:center; width:84px; height:84px; border-radius:26px; background:#fff; box-shadow:0 10px 28px #16653416; font-size:46px; transform-origin:70% 80%; animation:staffWelcomeWave 1.6s ease-in-out 2; }
+        #staffWelcomeDialog .welcome-spark { position:absolute; color:#16a34a; font-size:23px; animation:staffWelcomeFloat 2s ease-in-out 2; }
+        #staffWelcomeDialog .welcome-spark.one { left:21%; top:30px; }
+        #staffWelcomeDialog .welcome-spark.two { right:20%; bottom:30px; color:#ca8a04; animation-delay:.3s; }
+        #staffWelcomeDialog .welcome-copy { padding:24px 28px 28px; }
+        #staffWelcomeDialog .welcome-label { display:inline-block; margin:0 0 12px; padding:5px 10px; border-radius:20px; background:#eaf7ee; color:#166534; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+        #staffWelcomeDialog h2 { margin:0 0 12px; color:#14532d; font-size:26px; line-height:1.2; font-weight:750; }
+        #staffWelcomeDialog .welcome-message { margin:0; color:#52645a; font-size:14px; line-height:1.7; }
+        #staffWelcomeDialog button { display:block; width:100%; margin:22px 0 0; padding:13px 18px; border:0; border-radius:11px; background:#15803d; color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:background .2s,transform .2s; }
+        #staffWelcomeDialog button:hover { background:#166534; transform:translateY(-1px); }
+        #staffWelcomeDialog button:focus-visible { outline:3px solid #86efac; outline-offset:3px; }
+        @keyframes staffWelcomeEnter { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }
+        @keyframes staffWelcomeWave { 0%,100% { transform:rotate(0); } 20%,60% { transform:rotate(18deg); } 40%,80% { transform:rotate(-10deg); } }
+        @keyframes staffWelcomeFloat { 50% { transform:translateY(-10px) rotate(12deg); } }
+        @media (prefers-reduced-motion:reduce) { #staffWelcomeDialog, #staffWelcomeDialog * { animation:none !important; transition:none !important; } }
+    </style>
+<link rel="stylesheet" href="css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="brand.css?v=20261020-cmbank-hris">
+<link rel="stylesheet" href="../bank-brand.css?v=20261020-cmbank-hris"><script src="js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="hr-login-page">
+<header class="hr-page-header"><a class="hr-bank" href="../index.html"><img class="cmbank-logo" src="../logo.png" alt="CMBank logo" width="48" height="48"><span>CMBank<small>STAFF WORKSPACE</small></span></a><a class="hr-back" href="../index.html"><span aria-hidden="true">&larr;</span> Back to your workspace</a></header>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div id="globalSpinner" class="spinner-overlay">
+    <div class="spinner-card" role="status" aria-live="polite" aria-label="Loading dashboard">
+        <div class="splash-spinner" aria-hidden="true">
+            <span class="splash-orbit"></span>
+            <div class="splash-logo">HR</div>
+        </div>
+        <div class="splash-kicker">HR</div>
+        <h4 id="splashTitle" class="splash-title">Securing access</h4>
+        <p id="splashMessage" class="splash-message">Please wait...</p>
+        <div class="splash-progress" aria-hidden="true"><span></span></div>
+    </div>
+</div>
+
+<div id="errorModalOverlay" class="error-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+    <div class="error-modal">
+        <div class="error-modal-icon">!</div>
+        <h3 id="errorModalTitle" class="error-modal-title">Unable to sign in</h3>
+        <p id="errorModalMessage" class="error-modal-message"></p>
+        <p id="errorModalHint" class="error-modal-hint"></p>
+        <div class="error-modal-actions">
+            <button type="button" id="errorModalClose" class="error-modal-close">Okay</button>
+        </div>
+    </div>
+</div>
+
+<div id="accessModalOverlay" class="access-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="accessModalTitle">
+    <div class="access-modal">
+        <div class="access-modal-head">
+            <div>
+                <div class="access-modal-badge">HR</div>
+                <h3 id="accessModalTitle" class="access-modal-title">Request access</h3>
+                <p class="access-modal-copy">Enter your details as they should appear on your HR profile.</p>
+            </div>
+            <button type="button" id="accessModalClose" class="access-modal-close" aria-label="Close request access modal">&times;</button>
+        </div>
+
+        <form id="requestAccessForm" autocomplete="off" novalidate>
+            <div class="access-grid">
+                <div class="access-field">
+                    <label for="accessFirstName">First name</label>
+                    <input id="accessFirstName" autocomplete="off" required>
+                </div>
+                <div class="access-field">
+                    <label for="accessLastName">Last name</label>
+                    <input id="accessLastName" autocomplete="off" required>
+                </div>
+            </div>
+
+            <div class="access-grid">
+                <div class="access-field">
+                    <label for="accessEmail">Email address</label>
+                    <input id="accessEmail" type="email" autocomplete="off" required>
+                </div>
+                <div class="access-field">
+                    <label for="accessStaffId">Staff ID</label>
+                    <input id="accessStaffId" autocomplete="off" required>
+                </div>
+            </div>
+
+            <div class="access-grid">
+                <div class="access-field">
+                    <label for="accessPhone">Phone number</label>
+                    <input id="accessPhone" autocomplete="off">
+                </div>
+                <div class="access-field">
+                    <label for="accessGender">Gender</label>
+                    <select id="accessGender" required>
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="access-grid">
+                <div class="access-field">
+                    <label for="accessPassword">Password</label>
+                    <input id="accessPassword" type="password" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="access-field">
+                    <label for="accessConfirmPassword">Confirm password</label>
+                    <input id="accessConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                </div>
+            </div>
+
+            <div class="access-note">You will not be able to sign in until the super admin approves this request.</div>
+            <button type="submit" id="requestAccessSubmit" class="access-submit">Submit access request</button>
+            <div class="access-message" id="requestAccessMessage" role="status"></div>
+        </form>
+    </div>
+</div>
+
+<div class="login-wrapper">
+    <div class="form-section">
+        <div class="brand-header">
+            <span class="brand-logo"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></span>
+        </div>
+        <div class="welcome-text">
+            <p class="hr-form-kicker">YOUR PEOPLE WORKSPACE</p><h2>Welcome back<span>.</span></h2>
+            <p>A little more connected. A lot more possible.</p>
+        </div>
+
+        <div id="notificationAlert" class="alert-modern alert-error" role="alert" aria-live="polite">
+            <strong class="alert-title" id="alertTitle"></strong>
+            <span class="alert-message" id="alertMessage"></span>
+            <span class="alert-hint" id="alertHint"></span>
+        </div>
+
+        <form id="loginFormMain" novalidate>
+            <div class="input-field-modern">
+                <label class="input-label" for="loginEmail">Work email</label>
+                <div class="input-container">
+                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></span>
+                    <input type="email" id="loginEmail" placeholder="name@cmbank.com" autocomplete="email" required>
+                </div>
+            </div>
+
+            <div class="input-field-modern">
+                <label class="input-label" for="loginPassword">Password</label>
+                <div class="input-container">
+                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></span>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+                    <button type="button" class="toggle-btn" id="togglePasswordBtn">Show</button>
+                </div>
+            </div>
+
+            <div class="links-row">
+                <a id="forgotPasswordTrigger" class="forgot-link" href="#forgotPasswordContainer">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="login-button" id="submitLoginBtn">Sign In</button>
+        </form>
+
+        <p class="signup-note">
+            New to HR?
+            <a href="#" id="requestAccessTrigger">Request access</a>
+        </p>
+
+        <span id="resetSuccessIndicator" style="display: none;" class="success-badge">&#10003; Link sent</span>
+
+        <div id="forgotPasswordContainer" class="forgot-panel-modern">
+            <p>Enter your registered email to receive a password reset link.</p>
+            <div class="input-container" style="margin-bottom: 8px;">
+                <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></span>
+                <input type="email" id="resetEmailInput" placeholder="your-email@company.com">
+            </div>
+            <div class="forgot-actions">
+                <button type="button" class="btn-outline" id="cancelResetBtn">Cancel</button>
+                <button type="button" class="btn-primary-outline" id="sendResetLinkBtn">Send reset link</button>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <div class="hero-section">
+        <div class="hr-story-label"><span></span> CMBANK / HR</div>
+        <div class="hr-people-art" aria-hidden="true"><div class="hr-orbit"></div><div class="hr-orbit hr-orbit-outer"></div><span class="hr-spark"></span>
+          <div class="hr-profile-card"><span class="hr-profile-label">PART OF SOMETHING GREAT</span><div class="hr-avatar"><svg viewBox="0 0 80 80"><circle cx="40" cy="28" r="13"/><path d="M15 72v-6a25 25 0 0 1 50 0v6"/></svg></div><div class="hr-profile-lines"><i></i><i></i></div><span class="hr-profile-tag">ONE TEAM. ONE CMBANK.</span></div>
+          <span class="hr-float-note"><span>&#10003;</span> People come first</span><div class="hr-team-dots"><span>CM</span><span>HR</span><span>&#9825;</span></div>
+        </div>
+        <p class="hr-story-kicker">GROWING TOGETHER</p>
+        <h1 class="hero-title">Behind great work,<br><span>are great people.</span></h1>
+        <p class="hero-desc">A space for your work, your growth, and everything that makes you part of the team.</p>
+        <div class="hr-story-features"><span>&#10003; People &amp; culture</span><span>&#10003; Performance</span><span>&#10003; Payroll</span></div>
+        <div class="hr-story-footer"><span>Made for our people.</span><span>Connected by CMBank.</span></div>
+    </div>
+</div>
+<footer class="hr-page-footer"><span>&copy; CMBank. All rights reserved.</span><span>Your people. Your possibilities.</span></footer>
+<script>
+    (function() {
+        // Supabase configuration
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+
+        // Initialize Supabase client
+        let supabaseClient;
+        try {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (err) {
+            console.error('Supabase init error:', err);
+        }
+
+        // DOM Elements
+        const spinnerOverlay = document.getElementById('globalSpinner');
+        // Keep the viewport overlay outside the body's 85% page scaling.
+        document.documentElement.appendChild(spinnerOverlay);
+        const splashTitle = document.getElementById('splashTitle');
+        const splashMessage = document.getElementById('splashMessage');
+        const alertDiv = document.getElementById('notificationAlert');
+        const loginForm = document.getElementById('loginFormMain');
+        const emailInput = document.getElementById('loginEmail');
+        const passwordInput = document.getElementById('loginPassword');
+        const loginBtn = document.getElementById('submitLoginBtn');
+        const forgotTrigger = document.getElementById('forgotPasswordTrigger');
+        const forgotPanel = document.getElementById('forgotPasswordContainer');
+        const cancelReset = document.getElementById('cancelResetBtn');
+        const sendResetBtn = document.getElementById('sendResetLinkBtn');
+        const resetEmailField = document.getElementById('resetEmailInput');
+        const resetIndicator = document.getElementById('resetSuccessIndicator');
+        const togglePwd = document.getElementById('togglePasswordBtn');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertMessage = document.getElementById('alertMessage');
+        const alertHint = document.getElementById('alertHint');
+        const errorModalOverlay = document.getElementById('errorModalOverlay');
+        const errorModalTitle = document.getElementById('errorModalTitle');
+        const errorModalMessage = document.getElementById('errorModalMessage');
+        const errorModalHint = document.getElementById('errorModalHint');
+        const errorModalClose = document.getElementById('errorModalClose');
+        const requestAccessTrigger = document.getElementById('requestAccessTrigger');
+        const accessModalOverlay = document.getElementById('accessModalOverlay');
+        const accessModalClose = document.getElementById('accessModalClose');
+        const requestAccessForm = document.getElementById('requestAccessForm');
+        const requestAccessSubmit = document.getElementById('requestAccessSubmit');
+        const requestAccessMessage = document.getElementById('requestAccessMessage');
+        const emailContainer = emailInput?.closest('.input-container');
+        const passwordContainer = passwordInput?.closest('.input-container');
+        const heroSlides = Array.from(document.querySelectorAll('.hero-slide'));
+        const slideButtons = Array.from(document.querySelectorAll('.slide-dots button'));
+        let alertTimeoutId;
+        let alertHideAnimationId;
+        let activeSlideIndex = 0;
+        let slideTimer;
+        let isRedirectingToDashboard = false;
+        let splashShownAt = 0;
+        const MIN_DASHBOARD_SPLASH_MS = 0;
+
+        function showHeroSlide(index) {
+            if (!heroSlides.length) return;
+            activeSlideIndex = (index + heroSlides.length) % heroSlides.length;
+            heroSlides.forEach((slide, slideIndex) => {
+                slide.classList.toggle('active', slideIndex === activeSlideIndex);
+            });
+            slideButtons.forEach((button, buttonIndex) => {
+                button.classList.toggle('active', buttonIndex === activeSlideIndex);
+            });
+        }
+
+        function startHeroSlider() {
+            if (heroSlides.length < 2) return;
+            clearInterval(slideTimer);
+            slideTimer = setInterval(() => {
+                showHeroSlide(activeSlideIndex + 1);
+            }, 4500);
+        }
+
+        slideButtons.forEach((button, index) => {
+            button.addEventListener('click', () => {
+                showHeroSlide(index);
+                startHeroSlider();
+            });
+        });
+
+        startHeroSlider();
+
+        // Helper functions
+        function hideAlert() {
+            if (alertTimeoutId) {
+                clearTimeout(alertTimeoutId);
+                alertTimeoutId = null;
+            }
+            if (alertHideAnimationId) {
+                clearTimeout(alertHideAnimationId);
+                alertHideAnimationId = null;
+            }
+            if (alertDiv.style.display !== 'none') {
+                alertDiv.classList.add('toast-hiding');
+                alertHideAnimationId = setTimeout(() => {
+                    alertDiv.style.display = 'none';
+                    alertDiv.classList.remove('toast-hiding');
+                    alertHideAnimationId = null;
+                }, 180);
+            }
+            closeErrorModal();
+        }
+
+        function closeErrorModal() {
+            errorModalOverlay?.classList.remove('show');
+        }
+
+        function showErrorModal({ title, message, hint = '' }) {
+            if (!errorModalOverlay || !errorModalTitle || !errorModalMessage || !errorModalHint) return false;
+            errorModalTitle.textContent = title || 'Unable to sign in';
+            errorModalMessage.textContent = message || 'Please check your details and try again.';
+            errorModalHint.textContent = hint;
+            errorModalHint.style.display = hint ? 'block' : 'none';
+            errorModalOverlay.classList.add('show');
+            errorModalClose?.focus();
+            return true;
+        }
+
+
+        function setAccessMessage(text, success = false) {
+            if (!requestAccessMessage) return;
+            requestAccessMessage.textContent = text || '';
+            requestAccessMessage.className = `access-message${success ? ' success' : ''}`;
+        }
+
+
+        function formatNameInput(value) {
+            return String(value || '').toLowerCase().replace(/\b([a-z])/g, (match) => match.toUpperCase());
+        }
+
+        function bindAccessInputFormatting() {
+            ['accessFirstName', 'accessLastName'].forEach((id) => {
+                const input = document.getElementById(id);
+                input?.addEventListener('input', () => {
+                    const start = input.selectionStart;
+                    const end = input.selectionEnd;
+                    input.value = formatNameInput(input.value);
+                    input.setSelectionRange(start, end);
+                });
+            });
+
+            const email = document.getElementById('accessEmail');
+            email?.addEventListener('input', () => {
+                const start = email.selectionStart;
+                const end = email.selectionEnd;
+                email.value = email.value.toLowerCase();
+                email.setSelectionRange(start, end);
+            });
+        }
+
+        function openAccessModal() {
+            hideAlert();
+            requestAccessForm?.reset();
+            setAccessMessage('');
+            accessModalOverlay?.classList.add('show');
+            document.getElementById('accessFirstName')?.focus();
+        }
+
+        function closeAccessModal() {
+            accessModalOverlay?.classList.remove('show');
+        }
+
+        async function submitAccessRequest(event) {
+            event.preventDefault();
+            if (!supabaseClient) {
+                setAccessMessage('The signup service is unavailable. Refresh the page and try again.');
+                return;
+            }
+
+            const firstName = document.getElementById('accessFirstName')?.value.trim() || '';
+            const lastName = document.getElementById('accessLastName')?.value.trim() || '';
+            const contactName = [firstName, lastName].filter(Boolean).join(' ');
+            const contactEmail = (document.getElementById('accessEmail')?.value.trim() || '').toLowerCase();
+            const contactPhone = document.getElementById('accessPhone')?.value.trim() || '';
+            const staffId = document.getElementById('accessStaffId')?.value.trim() || '';
+            const gender = document.getElementById('accessGender')?.value || '';
+            const password = document.getElementById('accessPassword')?.value || '';
+            const confirm = document.getElementById('accessConfirmPassword')?.value || '';
+
+            if (!firstName || !lastName || !contactEmail || !staffId || !gender || !password) {
+                setAccessMessage('Complete the required fields.');
+                return;
+            }
+
+            if (!isValidEmail(contactEmail)) {
+                setAccessMessage('Enter a valid email address.');
+                return;
+            }
+
+            if (password.length < 8) {
+                setAccessMessage('Password must be at least 8 characters.');
+                return;
+            }
+
+            if (password !== confirm) {
+                setAccessMessage('The passwords do not match.');
+                return;
+            }
+
+            requestAccessSubmit.disabled = true;
+            requestAccessSubmit.textContent = 'Submitting...';
+            setAccessMessage('');
+
+            try {
+                const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+                    email: contactEmail,
+                    password,
+                    options: { data: { name: contactName, first_name: firstName, last_name: lastName, gender, user_type: 'staff', approval_status: 'pending' } }
+                });
+
+                if (authError) throw authError;
+
+                const { error: requestError } = await supabaseClient.from('signup_requests').insert([{
+                    request_type: 'signup',
+                    status: 'pending',
+                    first_name: firstName,
+                    last_name: lastName,
+                    gender,
+                    contact_name: contactName,
+                    contact_email: contactEmail,
+                    phone: contactPhone || null,
+                    staff_number: staffId,
+                    auth_user_id: authData?.user?.id || null
+                }]);
+
+                if (requestError) throw requestError;
+
+                await supabaseClient.auth.signOut();
+                requestAccessForm.reset();
+                setAccessMessage('Request submitted. You can sign in after super admin approval.', true);
+            } catch (error) {
+                console.warn('Access request failed:', error);
+                setAccessMessage(error?.message || 'Unable to submit request. Please try again.');
+            } finally {
+                requestAccessSubmit.disabled = false;
+                requestAccessSubmit.textContent = 'Submit access request';
+            }
+        }
+
+        function showAlert({ title, message, hint = '', type = 'error', autoHideMs = 4500 }) {
+            if (alertTimeoutId) {
+                clearTimeout(alertTimeoutId);
+            }
+            if (alertHideAnimationId) {
+                clearTimeout(alertHideAnimationId);
+                alertHideAnimationId = null;
+            }
+            closeErrorModal();
+            alertDiv.classList.remove('toast-hiding');
+            alertTitle.textContent = title || (type === 'success' ? 'Success' : 'Something went wrong');
+            alertMessage.textContent = message || '';
+            alertHint.textContent = hint;
+            alertHint.style.display = hint ? 'block' : 'none';
+            alertDiv.className = `alert-modern ${type === 'success' ? 'alert-success' : 'alert-error'}`;
+            alertDiv.style.display = 'block';
+            if (autoHideMs > 0) {
+                alertTimeoutId = setTimeout(() => {
+                    hideAlert();
+                }, autoHideMs);
+            }
+        }
+
+        errorModalClose?.addEventListener('click', closeErrorModal);
+        errorModalOverlay?.addEventListener('click', (event) => {
+            if (event.target === errorModalOverlay) {
+                closeErrorModal();
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && errorModalOverlay?.classList.contains('show')) {
+                closeErrorModal();
+            }
+        });
+
+        function setFieldErrorState({ email = false, password = false }) {
+            emailContainer?.classList.toggle('has-error', email);
+            passwordContainer?.classList.toggle('has-error', password);
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function makeLoginError(code, message, extra = {}) {
+            return { code, message, ...extra };
+        }
+
+        function isMissingRowError(error) {
+            return String(error?.code || '').toUpperCase() === 'PGRST116';
+        }
+
+        function isInvalidCredentialsError(error) {
+            const rawMessage = String(error?.message || '').toLowerCase();
+            return rawMessage.includes('invalid login credentials') ||
+                rawMessage.includes('invalid login') ||
+                rawMessage.includes('authentication failed') ||
+                rawMessage.includes('invalid credentials');
+        }
+
+        async function lookupLoginProfile(email) {
+            const result = {
+                registered: null,
+                staff: null,
+                admin: null,
+                signupRequest: null,
+                lookupError: null
+            };
+
+            const { data: staffMatch, error: staffLookupError } = await supabaseClient
+                .from('staff')
+                .select('email')
+                .eq('email', email)
+                .maybeSingle();
+
+            if (staffLookupError && !isMissingRowError(staffLookupError)) {
+                console.warn('Staff email lookup skipped:', staffLookupError);
+                result.lookupError = staffLookupError;
+            } else if (staffMatch) {
+                result.registered = true;
+                result.staff = staffMatch;
+                return result;
+            }
+
+            const { data: adminMatch, error: adminLookupError } = await supabaseClient
+                .from('admins')
+                .select('email')
+                .eq('email', email)
+                .maybeSingle();
+
+            if (adminLookupError && !isMissingRowError(adminLookupError)) {
+                console.warn('Admin email lookup skipped:', adminLookupError);
+                result.lookupError = result.lookupError || adminLookupError;
+            } else if (adminMatch) {
+                result.registered = true;
+                result.admin = adminMatch;
+                return result;
+            }
+
+            const { data: signupMatch, error: signupLookupError } = await supabaseClient
+                .from('signup_requests')
+                .select('id, status')
+                .eq('request_type', 'signup')
+                .eq('contact_email', email)
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (signupLookupError && !isMissingRowError(signupLookupError)) {
+                console.warn('Signup request lookup skipped:', signupLookupError);
+                result.lookupError = result.lookupError || signupLookupError;
+            } else if (signupMatch) {
+                result.registered = true;
+                result.signupRequest = signupMatch;
+                return result;
+            }
+
+            result.registered = result.lookupError ? null : false;
+            return result;
+        }
+
+        function getOrganizationStatus(staffRow) {
+            const org = Array.isArray(staffRow?.organizations) ? staffRow.organizations[0] : staffRow?.organizations;
+            return String(org?.status || 'active').trim().toLowerCase();
+        }
+
+        async function stopBlockedLoginSession() {
+            try {
+                await supabaseClient?.auth?.signOut();
+            } catch (signOutError) {
+                console.warn('Blocked login sign-out warning:', signOutError);
+            }
+        }
+
+        function assertStaffCanSignIn(staffRow) {
+            const status = String(staffRow?.status || 'active').trim().toLowerCase();
+            if (['pending', 'pending_approval', 'signup_pending', 'awaiting_approval'].includes(status)) {
+                throw makeLoginError('account_pending_approval', 'Staff account is awaiting approval', { status });
+            }
+
+            if (['rejected', 'declined'].includes(status)) {
+                throw makeLoginError('account_rejected', 'Staff account request was rejected', { status });
+            }
+
+            if (['inactive', 'disabled', 'deactivated', 'suspended', 'terminated'].includes(status)) {
+                throw makeLoginError('account_inactive', 'Staff account is inactive', { status });
+            }
+
+            const organizationStatus = getOrganizationStatus(staffRow);
+            if (['inactive', 'disabled', 'suspended', 'expired'].includes(organizationStatus)) {
+                throw makeLoginError('organization_inactive', 'Organization account is inactive', { organizationStatus });
+            }
+        }
+
+        function mapSignInError(error) {
+            const rawMessage = String(error?.message || '').toLowerCase();
+            const errorCode = String(error?.code || error?.status || '').toLowerCase();
+
+            if (!navigator.onLine) {
+                return {
+                    title: 'No internet connection',
+                    message: 'We could not reach the sign-in service.',
+                    hint: 'Check your connection and try again.',
+                    fieldErrors: { email: false, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'role_lookup_failed' ||
+                rawMessage.includes('role lookup failed') ||
+                rawMessage.includes('permission denied') ||
+                rawMessage.includes('row level security')
+            ) {
+                return {
+                    title: 'Account found, but access is not ready',
+                    message: 'Your password was accepted, but we could not confirm your dashboard role.',
+                    hint: 'Please contact your HR admin so your account role can be checked.',
+                    fieldErrors: { email: false, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'login_record_missing' ||
+                errorCode === 'no_dashboard_access' ||
+                rawMessage.includes('no dashboard access') ||
+                rawMessage.includes('login record missing')
+            ) {
+                return {
+                    title: 'No dashboard access found',
+                    message: 'Your password was accepted, but no HR staff or admin profile is linked to this email.',
+                    hint: 'Ask your HR admin to link your login email to a staff, HR, or admin record.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'account_pending_approval' ||
+                rawMessage.includes('awaiting approval') ||
+                rawMessage.includes('pending approval')
+            ) {
+                return {
+                    title: 'Account awaiting approval',
+                    message: 'Your signup has been submitted, but HR has not approved it yet.',
+                    hint: 'You will be able to sign in after HR approves your account.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'account_rejected' ||
+                rawMessage.includes('request was rejected')
+            ) {
+                return {
+                    title: 'Account request rejected',
+                    message: 'This signup request was not approved.',
+                    hint: 'Contact HR if you believe this is a mistake.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'account_inactive' ||
+                rawMessage.includes('account is inactive') ||
+                rawMessage.includes('deactivated') ||
+                rawMessage.includes('disabled') ||
+                rawMessage.includes('suspended')
+            ) {
+                return {
+                    title: 'Account inactive',
+                    message: 'This HR staff account is inactive, so it cannot sign in.',
+                    hint: 'Contact HR or an administrator to reactivate the account.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'organization_inactive' ||
+                rawMessage.includes('organization account is inactive') ||
+                rawMessage.includes('organization inactive')
+            ) {
+                return {
+                    title: 'Organization inactive',
+                    message: 'Your organization account is inactive, so staff sign-in is currently blocked.',
+                    hint: 'Contact your HR administrator to restore organization access.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'email_not_found' ||
+                rawMessage.includes('email not found') ||
+                rawMessage.includes('email is not registered')
+            ) {
+                return {
+                    title: 'Email not found',
+                    message: 'This email address is not registered on HR.',
+                    hint: 'Check the spelling or contact your HR admin to create your account.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                errorCode === 'wrong_password' ||
+                rawMessage.includes('password is incorrect') ||
+                rawMessage.includes('wrong password')
+            ) {
+                return {
+                    title: 'Incorrect password',
+                    message: 'The password is incorrect for this email address.',
+                    hint: 'Retype the password or use "Reset Password?" to set a new one.',
+                    fieldErrors: { email: false, password: true }
+                };
+            }
+
+            if (
+                isInvalidCredentialsError(error)
+            ) {
+                return {
+                    title: 'Sign-in details rejected',
+                    message: 'The email and password combination was rejected.',
+                    hint: 'We could not verify which field is wrong from the login service response. Check the email spelling or use "Reset Password?".',
+                    fieldErrors: { email: true, password: true }
+                };
+            }
+
+            if (rawMessage.includes('email not confirmed')) {
+                return {
+                    title: 'Email not verified',
+                    message: 'Your account needs email verification before you can sign in.',
+                    hint: 'Open your inbox for the confirmation email, then return here.',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            if (
+                rawMessage.includes('rate limit') ||
+                rawMessage.includes('too many requests') ||
+                rawMessage.includes('over_email_send_rate_limit')
+            ) {
+                return {
+                    title: 'Too many attempts',
+                    message: 'Sign-in has been temporarily limited to protect your account.',
+                    hint: 'Please wait a few minutes, then try again.',
+                    fieldErrors: { email: false, password: false }
+                };
+            }
+
+            if (
+                rawMessage.includes('fetch failed') ||
+                rawMessage.includes('network') ||
+                rawMessage.includes('failed to fetch')
+            ) {
+                return {
+                    title: 'Connection problem',
+                    message: 'We could not contact the sign-in service right now.',
+                    hint: 'Check your internet connection, refresh the page, then try again.',
+                    fieldErrors: { email: false, password: false }
+                };
+            }
+
+            if (
+                rawMessage.includes('email') &&
+                (rawMessage.includes('invalid') || rawMessage.includes('format'))
+            ) {
+                return {
+                    title: 'Email address looks wrong',
+                    message: 'Please enter a valid work email address.',
+                    hint: 'Example: name@company.com',
+                    fieldErrors: { email: true, password: false }
+                };
+            }
+
+            return {
+                title: 'Unable to sign in',
+                message: error?.message || 'Something unexpected happened while trying to sign you in.',
+                hint: 'Please try again. If this keeps happening, contact your HR admin.',
+                fieldErrors: { email: false, password: false }
+            };
+        }
+
+        function updateSplash(title, message) {
+            if (splashTitle && title) splashTitle.textContent = title;
+            if (splashMessage && message) splashMessage.textContent = message;
+        }
+
+        function showSpinner(show, title = 'Securing access', message = 'Please wait...') {
+            if (show) {
+                updateSplash(title, message);
+                if (!spinnerOverlay.classList.contains('visible')) {
+                    splashShownAt = Date.now();
+                }
+                spinnerOverlay.classList.add('visible');
+            } else {
+                spinnerOverlay.classList.remove('visible');
+            }
+        }
+
+        async function showStaffWelcome(user) {
+            if (!user?.id) return;
+            const storageKey = `hrhub:welcome-seen:${user.id}`;
+            let seenLocally = false;
+            try { seenLocally = localStorage.getItem(storageKey) === '1'; } catch {}
+            if (user.user_metadata?.staff_welcome_seen_at) return;
+            const dialog = document.getElementById('staffWelcomeDialog');
+            const continueButton = document.getElementById('staffWelcomeContinue');
+            if (!dialog || !continueButton) return;
+
+            // Persist against the account so the welcome stays dismissed on other devices.
+            // Retry persistence on later logins if an earlier network request failed.
+            try {
+                const { error } = await supabaseClient.auth.updateUser({
+                    data: { staff_welcome_seen_at: new Date().toISOString() }
+                });
+                if (error) console.warn('Unable to persist welcome acknowledgement:', error);
+            } catch (error) {
+                console.warn('Unable to persist welcome acknowledgement:', error);
+            }
+            if (seenLocally) return;
+            showSpinner(false);
+            return new Promise(resolve => {
+                const preventDismiss = event => event.preventDefault();
+                dialog.addEventListener('cancel', preventDismiss);
+                continueButton.addEventListener('click', () => {
+                    dialog.removeEventListener('cancel', preventDismiss);
+                    dialog.close();
+                    resolve();
+                }, { once: true });
+                dialog.showModal();
+                try { localStorage.setItem(storageKey, '1'); } catch {}
+            });
+        }
+
+        function openDashboard(path, message = 'Opening your dashboard...') {
+            isRedirectingToDashboard = true;
+            showSpinner(true, 'Almost there', message);
+            const elapsed = Date.now() - splashShownAt;
+            const remainingDelay = Math.max(0, MIN_DASHBOARD_SPLASH_MS - elapsed);
+            setTimeout(() => {
+                window.location.href = path;
+            }, remainingDelay);
+        }
+
+        function triggerShake(element) {
+            element.classList.add('shake');
+            setTimeout(() => {
+                element.classList.remove('shake');
+            }, 400);
+        }
+
+        function toggleForgotPanel(show) {
+            if (show) {
+                const currentEmail = emailInput.value.trim();
+                if (currentEmail) resetEmailField.value = currentEmail;
+                forgotPanel.classList.add('show');
+            } else {
+                forgotPanel.classList.remove('show');
+                resetEmailField.value = '';
+            }
+        }
+
+        function showResetSuccessBadge(show) {
+            if (show) {
+                resetIndicator.style.display = 'inline-block';
+                setTimeout(() => {
+                    resetIndicator.style.display = 'none';
+                }, 4000);
+            } else {
+                resetIndicator.style.display = 'none';
+            }
+        }
+
+        // Password visibility toggle
+        if (togglePwd) {
+            togglePwd.addEventListener('click', () => {
+                const type = passwordInput.type === 'password' ? 'text' : 'password';
+                passwordInput.type = type;
+                togglePwd.textContent = type === 'password' ? 'Show' : 'Hide';
+            });
+        }
+
+        // Login handler
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            hideAlert();
+            setFieldErrorState({ email: false, password: false });
+
+            if (!email || !password) {
+                const missingFields = !email && !password
+                    ? 'Enter your email address and password to continue.'
+                    : !email
+                        ? 'Enter your email address to continue.'
+                        : 'Enter your password to continue.';
+                showAlert({
+                    title: 'Missing sign-in details',
+                    message: missingFields,
+                    hint: 'The highlighted field needs attention.',
+                    type: 'error'
+                });
+                setFieldErrorState({ email: !email, password: !password });
+                triggerShake(loginForm);
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                showAlert({
+                    title: 'Email address looks wrong',
+                    message: 'Please enter a valid work email address.',
+                    hint: 'Example: name@company.com',
+                    type: 'error'
+                });
+                setFieldErrorState({ email: true, password: false });
+                triggerShake(loginForm);
+                emailInput.focus();
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert({
+                    title: 'Password is too short',
+                    message: 'Please enter your full password before signing in.',
+                    hint: 'If you cannot remember it, use "Reset Password?".',
+                    type: 'error'
+                });
+                setFieldErrorState({ email: false, password: true });
+                triggerShake(loginForm);
+                passwordInput.focus();
+                return;
+            }
+
+            if (!supabaseClient) {
+                showAlert({
+                    title: 'Service unavailable',
+                    message: 'The sign-in service could not be initialized.',
+                    hint: 'Refresh the page and try again.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing in...';
+            isRedirectingToDashboard = false;
+            showSpinner(true, 'Checking account', 'Finding your HR profile...');
+
+            try {
+                const loginProfile = await lookupLoginProfile(email);
+
+                // Authenticate with Supabase
+                updateSplash('Securing access', 'Verifying your sign-in details...');
+                const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (authError) {
+                    if (loginProfile.registered === true && isInvalidCredentialsError(authError)) {
+                        throw makeLoginError('wrong_password', 'Password is incorrect');
+                    }
+                    if (loginProfile.registered === false && isInvalidCredentialsError(authError)) {
+                        throw makeLoginError('email_not_found', 'Email is not registered');
+                    }
+                    throw authError;
+                }
+
+                if (!authData.user) {
+                    throw makeLoginError('authentication_failed', 'Authentication failed');
+                }
+
+                const { data: accountProfile } = await supabaseClient.from('user_profiles').select('must_change_password').eq('id', authData.user.uid).maybeSingle();
+                if (accountProfile?.must_change_password) {
+                    const nextPassword = window.prompt('This is your first login. Enter a new password (at least 8 characters):');
+                    if (!nextPassword || nextPassword.length < 8) {
+                        await supabaseClient.auth.signOut();
+                        throw makeLoginError('password_change_required', 'You must set a new password before continuing.');
+                    }
+                    const confirmPassword = window.prompt('Confirm your new password:');
+                    if (nextPassword !== confirmPassword) {
+                        await supabaseClient.auth.signOut();
+                        throw makeLoginError('password_change_required', 'The passwords did not match. Please sign in again.');
+                    }
+                    const { error: passwordError } = await supabaseClient.auth.updateUser({ password: nextPassword });
+                    if (passwordError) throw passwordError;
+                    const { error: completeError } = await supabaseClient.functions.invoke('complete-password-change', { body: {} });
+                    if (completeError) throw completeError;
+                    showAlert({ title: 'Password updated', message: 'Your new password has been saved.', type: 'success' });
+                }
+
+                if (String(authData.user.email || '').trim().toLowerCase() === 'naniadezz@gmail.com') {
+                    openDashboard('../super-admin/dashboard.html', 'Opening Super Admin dashboard...');
+                    return;
+                }
+
+                // Check user type from staff table
+                updateSplash('Loading dashboard', 'Confirming your workspace and role...');
+                const { data: staffData, error: staffError } = await supabaseClient
+                    .from('staff')
+                    .select('user_type, status, organization_id, organizations(name, status)')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (staffError && !isMissingRowError(staffError)) {
+                    console.warn('Staff query error:', staffError);
+                    await stopBlockedLoginSession();
+                    throw makeLoginError('role_lookup_failed', staffError.message || 'Role lookup failed');
+                }
+
+                if (staffData && staffData.user_type) {
+                    try {
+                        assertStaffCanSignIn(staffData);
+                    } catch (blockedError) {
+                        await stopBlockedLoginSession();
+                        throw blockedError;
+                    }
+
+                    const userType = String(staffData.user_type || '').toLowerCase();
+                    if (userType === 'support') {
+                        openDashboard('../support/dashboard.html', 'Opening Support dashboard...');
+                        return;
+                    } else if (userType === 'super_admin') {
+                        openDashboard('../super-admin/dashboard.html', 'Opening Super Admin dashboard...');
+                        return;
+                    } else if (userType === 'admin') {
+                        openDashboard('admin/admin-dashboard.html', 'Opening admin dashboard...');
+                        return;
+                    } else if (userType === 'hr') {
+                        openDashboard('hr/hr-dashboard.html', 'Opening HR dashboard...');
+                        return;
+                    } else {
+                        await showStaffWelcome(authData.user);
+                        openDashboard('staff/staff-dashboard.html', 'Opening staff dashboard...');
+                        return;
+                    }
+                }
+
+                // Check admins table for super admin
+                updateSplash('Loading dashboard', 'Checking administrator access...');
+                const { data: adminData, error: adminError } = await supabaseClient
+                    .from('admins')
+                    .select('email')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (adminError && !isMissingRowError(adminError)) {
+                    console.warn('Admin query error:', adminError);
+                    await stopBlockedLoginSession();
+                    throw makeLoginError('role_lookup_failed', adminError.message || 'Role lookup failed');
+                }
+
+                if (adminData) {
+                    openDashboard('admin/admin-dashboard.html', 'Opening admin dashboard...');
+                    return;
+                }
+
+                const { data: signupRequestData, error: signupRequestError } = await supabaseClient
+                    .from('signup_requests')
+                    .select('id, status')
+                    .eq('request_type', 'signup')
+                    .eq('contact_email', email)
+                    .order('created_at', { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+                if (signupRequestError && !isMissingRowError(signupRequestError)) {
+                    console.warn('Signup request query error:', signupRequestError);
+                }
+
+                if (signupRequestData) {
+                    await stopBlockedLoginSession();
+                    const requestStatus = String(signupRequestData.status || 'pending').toLowerCase();
+                    if (requestStatus === 'rejected') {
+                        throw makeLoginError('account_rejected', 'Staff account request was rejected', { requestStatus });
+                    }
+                    throw makeLoginError('account_pending_approval', 'Staff account is awaiting approval', { requestStatus });
+                }
+
+                const metadataApprovalStatus = String(authData.user?.user_metadata?.approval_status || '').toLowerCase();
+                const metadataUserType = String(authData.user?.user_metadata?.user_type || '').toLowerCase();
+                if (metadataUserType === 'staff' && ['pending', 'pending_approval', 'signup_pending', 'awaiting_approval'].includes(metadataApprovalStatus)) {
+                    await stopBlockedLoginSession();
+                    throw makeLoginError('account_pending_approval', 'Staff account is awaiting approval', { metadataApprovalStatus });
+                }
+
+                await stopBlockedLoginSession();
+                throw makeLoginError('login_record_missing', 'Login record missing');
+
+            } catch (error) {
+                console.error('Login error:', error);
+                const alertConfig = mapSignInError(error);
+                const loginErrorCode = String(error?.code || error?.status || '').toLowerCase();
+                if (loginErrorCode === 'account_pending_approval' || loginErrorCode === 'account_rejected') {
+                    showErrorModal({
+                        title: alertConfig.title,
+                        message: alertConfig.message,
+                        hint: alertConfig.hint
+                    });
+                } else {
+                    showAlert({
+                        title: alertConfig.title,
+                        message: alertConfig.message,
+                        hint: alertConfig.hint,
+                        type: 'error'
+                    });
+                }
+                setFieldErrorState(alertConfig.fieldErrors);
+                triggerShake(loginForm);
+                if (alertConfig.fieldErrors?.password) {
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                } else if (alertConfig.fieldErrors?.email) {
+                    emailInput.focus();
+                }
+            } finally {
+                if (!isRedirectingToDashboard) {
+                    showSpinner(false);
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            }
+        });
+
+        requestAccessTrigger?.addEventListener('click', (e) => {
+            e.preventDefault();
+            openAccessModal();
+        });
+
+        accessModalClose?.addEventListener('click', closeAccessModal);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && accessModalOverlay?.classList.contains('show')) {
+                closeAccessModal();
+            }
+        });
+
+        requestAccessForm?.addEventListener('submit', submitAccessRequest);
+
+        bindAccessInputFormatting();
+
+        // Forgot password flow
+        forgotTrigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleForgotPanel(true);
+        });
+
+        cancelReset.addEventListener('click', () => {
+            toggleForgotPanel(false);
+        });
+
+        sendResetBtn.addEventListener('click', async () => {
+            const resetEmail = resetEmailField.value.trim();
+
+            if (!resetEmail) {
+                showAlert({
+                    title: 'Email required',
+                    message: 'Enter your registered email address to receive a reset link.',
+                    hint: '',
+                    type: 'error'
+                });
+                return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail)) {
+                showAlert({
+                    title: 'Invalid email',
+                    message: 'Enter a complete email address, for example name@company.com.',
+                    hint: '',
+                    type: 'error'
+                });
+                return;
+            }
+
+            if (!supabaseClient) {
+                showAlert({
+                    title: 'Service unavailable',
+                    message: 'Password reset is unavailable right now.',
+                    hint: 'Please try again later.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            sendResetBtn.disabled = true;
+            sendResetBtn.textContent = 'Sending...';
+
+            try {
+                const PROD_ORIGIN = 'https://app.cmbankrsa.com';
+                const isLocalHost = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || '');
+                const appOrigin = isLocalHost ? PROD_ORIGIN : window.location.origin;
+                const redirectTo = `${appOrigin}${window.location.pathname.replace(/[^/]+$/, '')}reset-password.html`;
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(resetEmail, {
+                    redirectTo: redirectTo
+                });
+
+                if (error) throw error;
+
+                showResetSuccessBadge(true);
+                showAlert({
+                    title: 'Reset link sent',
+                    message: 'Check your inbox for the password reset email.',
+                    hint: 'If you do not see it soon, check your spam folder.',
+                    type: 'success'
+                });
+                toggleForgotPanel(false);
+                resetEmailField.value = '';
+
+            } catch (error) {
+                console.error('Reset password error:', error);
+                showAlert({
+                    title: 'Reset link not sent',
+                    message: 'We could not send a password reset link right now.',
+                    hint: error.message || 'Please verify the email address and try again.',
+                    type: 'error'
+                });
+            } finally {
+                sendResetBtn.disabled = false;
+                sendResetBtn.textContent = 'Send reset link';
+            }
+        });
+
+        // Auto-populate reset email from main email field when opening panel
+        emailInput.addEventListener('input', () => {
+            if (forgotPanel.classList.contains('show') && !resetEmailField.value) {
+                resetEmailField.value = emailInput.value;
+            }
+        });
+
+        // Clear any errors on focus
+        const allInputs = [emailInput, passwordInput];
+        allInputs.forEach(input => {
+            if (input) {
+                input.addEventListener('input', () => {
+                    hideAlert();
+                    setFieldErrorState({ email: false, password: false });
+                });
+            }
+        });
+
+        // Enter key handling for reset panel
+        resetEmailField.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && forgotPanel.classList.contains('show')) {
+                e.preventDefault();
+                sendResetBtn.click();
+            }
+        });
+
+        console.log('Login page initialized successfully');
+    })();
+    </script>
+
+    <dialog id="staffWelcomeDialog" aria-labelledby="staffWelcomeTitle" aria-describedby="staffWelcomeMessage">
+        <div class="welcome-art" aria-hidden="true"><span class="welcome-spark one">&#10022;</span><span class="welcome-wave">&#128075;</span><span class="welcome-spark two">&#10022;</span></div>
+        <div class="welcome-copy">
+            <p class="welcome-label">Your staff workspace is ready</p>
+            <h2 id="staffWelcomeTitle">Welcome to your space!</h2>
+            <p class="welcome-message" id="staffWelcomeMessage">We're happy to have you here. Your account is approved, and your workspace is ready to explore. We hope you enjoy your experience and feel right at home.</p>
+            <button type="button" id="staffWelcomeContinue" autofocus>Let's get started &rarr;</button>
+        </div>
+    </dialog>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

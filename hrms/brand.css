@@ -1,0 +1,26 @@
+/* HR monogram styled to match the EVS application badge. */
+.hr-brand-identity { display:inline-flex; align-items:center; gap:9px; vertical-align:middle; }
+.hr-brand-identity .hr-brand-monogram {
+    display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px;
+    border:1px solid rgba(245,223,144,.42); border-radius:10px;
+    background:linear-gradient(145deg,#285f43,#153f2e);
+    color:#f5df90; font-size:12px; font-weight:800; letter-spacing:.06em;
+    box-shadow:0 7px 16px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.13);
+}
+.hr-brand-identity .hr-brand-label {
+    display:inline-block; margin:0 !important; color:#245238; font-family:inherit;
+    font-size:16px; font-weight:800; line-height:1.2; letter-spacing:.01em; white-space:nowrap;
+}
+.ref-brand .hr-brand-identity .hr-brand-label { color:inherit; }
+.ref-brand .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.ref-top-brand, .admin-ref-brand, .hr-mobile-brand { flex-shrink:0; }
+.hr-login-page .brand-header { display:block; margin-bottom:20px; }
+.hr-login-page .brand-logo { max-width:100%; }
+
+/* Keep the HR badge in the system green across organization themes. */
+html body:is(body,#hrWorkspacePage,#hrDashboardPage,#staffDashboardPage) .hr-brand-identity .hr-brand-monogram {
+    background:#008f43 !important;
+    color:#ffffff !important;
+    border:1px solid #008f43 !important;
+    box-shadow:0 3px 8px rgba(0,143,67,.18) !important;
+}

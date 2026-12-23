@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Access - CMBank HRIS</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261016-hr-badge">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-client.js?v=20261019-end-cycle"></script>
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --primary: #0f5c3b;
+            --primary-dark: #0a462c;
+            --primary-soft: #e8f3ef;
+            --ink: #10251b;
+            --muted: #6f7f77;
+            --line: #d9e5df;
+            --danger: #b42318;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px 14px;
+            background:
+                radial-gradient(circle at 16% 14%, rgba(44, 143, 94, 0.18), transparent 30%),
+                radial-gradient(circle at 82% 78%, rgba(15, 92, 59, 0.16), transparent 28%),
+                linear-gradient(145deg, #eef5f1 0%, #e0ece6 100%);
+            color: var(--ink);
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        .page-wrap {
+            width: min(100%, 420px);
+        }
+
+        .side-panel {
+            display: none;
+        }
+
+        .shell {
+            width: 100%;
+            background: rgba(255,255,255,0.96);
+            border: 1px solid rgba(217, 229, 223, 0.95);
+            border-radius: 24px;
+            padding: 24px 24px 22px;
+            box-shadow: 0 22px 54px rgba(15, 92, 59, 0.20);
+        }
+
+        .shell::before {
+            content: 'HR';
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 10px;
+            border-radius: 15px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), #2c8f5e);
+            font-size: 15px;
+            font-weight: 900;
+            box-shadow: 0 14px 28px rgba(15, 92, 59, 0.24);
+        }
+
+        .form-kicker {
+            margin: 0 0 5px;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 900;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        h2 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 24px;
+            line-height: 1.1;
+            text-align: center;
+            letter-spacing: -0.045em;
+        }
+
+        .intro {
+            max-width: 340px;
+            margin: 6px auto 15px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .field {
+            margin-bottom: 9px;
+        }
+
+        label {
+            display: block;
+            margin: 0 0 5px;
+            color: #315245;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font: inherit;
+            font-size: 12px;
+            color: var(--ink);
+            background: #fbfefc;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(15, 92, 59, .11);
+        }
+
+        .note {
+            margin: 0 0 10px;
+            padding: 8px 10px;
+            border: 1px solid #cdeadc;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        button {
+            width: 100%;
+            min-height: 39px;
+            margin-top: 0;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 13px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 12px 25px rgba(15, 92, 59, 0.22);
+            transition: transform .2s ease, background .2s ease, box-shadow .2s ease, opacity .2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            background: var(--primary-dark);
+            box-shadow: 0 16px 30px rgba(15, 92, 59, 0.25);
+        }
+
+        button:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .message {
+            min-height: 18px;
+            margin-top: 10px;
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .message.success {
+            color: var(--primary);
+        }
+
+        .back {
+            display: block;
+            margin-top: 11px;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .back:hover { text-decoration: underline; }
+
+        @media (max-width: 480px) {
+            body { padding: 18px 12px; }
+            .shell { padding: 22px 18px 20px; border-radius: 20px; }
+            .grid { grid-template-columns: 1fr; gap: 0; }
+            h2 { font-size: 23px; }
+            input, select { min-height: 42px; font-size: 16px; }
+        }
+    </style>
+<link rel="stylesheet" href="css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="brand.css?v=20261020-cmbank-hris">
+<script src="js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85">
+    <main class="page-wrap">
+        <section class="shell">
+            <div class="brand"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></div>
+            <div class="form-kicker">Staff access request</div>
+            <h2>Create your request</h2>
+            <p class="intro">Enter your details as they should appear on your HR profile.</p>
+
+            <form id="signupRequestForm" autocomplete="off">
+                <div class="grid">
+                    <div class="field">
+                        <label for="firstName">First name</label>
+                        <input id="firstName" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="lastName">Last name</label>
+                        <input id="lastName" autocomplete="off" required>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="contactEmail">Email address</label>
+                        <input id="contactEmail" type="email" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="contactPhone">Phone number</label>
+                        <input id="contactPhone" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" required>
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <div class="field">
+                        <label for="confirmPassword">Confirm password</label>
+                        <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                    </div>
+                </div>
+
+                <div class="note">You will not be able to sign in until the super admin approves this request.</div>
+                <button type="submit" id="submitSignupRequest">Submit access request</button>
+                <div class="message" id="signupMessage" role="status"></div>
+            </form>
+
+            <a class="back" href="login.html">Back to sign in</a>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            const client = window.supabaseClient || window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+            const form = document.getElementById('signupRequestForm');
+            const button = document.getElementById('submitSignupRequest');
+            const message = document.getElementById('signupMessage');
+
+            function setMessage(text, success = false) {
+                message.textContent = text || '';
+                message.className = `message${success ? ' success' : ''}`;
+            }
+
+            window.addEventListener('pageshow', () => {
+                form.reset();
+                setMessage('');
+            });
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const firstName = document.getElementById('firstName').value.trim();
+                const lastName = document.getElementById('lastName').value.trim();
+                const contactName = [firstName, lastName].filter(Boolean).join(' ');
+                const contactEmail = document.getElementById('contactEmail').value.trim().toLowerCase();
+                const contactPhone = document.getElementById('contactPhone').value.trim();
+                const gender = document.getElementById('gender').value;
+                const password = document.getElementById('password').value;
+                const confirm = document.getElementById('confirmPassword').value;
+
+                if (!firstName || !lastName || !contactEmail || !gender || !password) return setMessage('Complete the required fields.');
+                if (password.length < 8) return setMessage('Password must be at least 8 characters.');
+                if (password !== confirm) return setMessage('The passwords do not match.');
+
+                button.disabled = true;
+                button.textContent = 'Submitting...';
+                setMessage('');
+
+                try {
+                    const { data: authData, error: authError } = await client.auth.signUp({
+                        email: contactEmail,
+                        password,
+                        options: { data: { name: contactName, first_name: firstName, last_name: lastName, gender, user_type: 'staff', approval_status: 'pending' } }
+                    });
+                    if (authError) throw authError;
+
+                    const authUserId = authData?.user?.id || null;
+                    const { error: requestError } = await client.from('signup_requests').insert([{
+                        request_type: 'signup',
+                        status: 'pending',
+                        first_name: firstName,
+                        last_name: lastName,
+                        gender,
+                        contact_name: contactName,
+                        contact_email: contactEmail,
+                        phone: contactPhone || null,
+                        auth_user_id: authUserId
+                    }]);
+                    if (requestError) throw requestError;
+
+                    await client.auth.signOut();
+                    form.reset();
+                    setMessage('Request submitted. You can sign in after super admin approval.', true);
+                } catch (error) {
+                    console.warn('Signup request failed:', error);
+                    setMessage(error?.message || 'Unable to submit request. Please try again.');
+                } finally {
+                    button.disabled = false;
+                    button.textContent = 'Submit access request';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

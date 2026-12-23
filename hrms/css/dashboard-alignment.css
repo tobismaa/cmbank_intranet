@@ -1,0 +1,322 @@
+/* Shared dashboard presentation; role-specific data and action hooks stay in place. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+body.dashboard-aligned {
+    --primary: #275f43;
+    --accent: #275f43;
+    --accent-soft: #eaf0dc;
+    --text: #263e31;
+    --muted: #7b8873;
+    --panel: #fffefa;
+    background: radial-gradient(ellipse at 90% 0, #e6eddc77, transparent 45%), #f6f7f1 !important;
+    color: #263e31 !important;
+    height: auto !important;
+    min-height: 100vh;
+    overflow-y: auto !important;
+}
+/* IDs deliberately outrank historical page-local dashboard overrides. */
+:is(#hrDashboardPage, #staffDashboardPage, #adminDashboardPage),
+body.dashboard-aligned:is(#hrDashboardPage, #staffDashboardPage, #adminDashboardPage):is(#hrDashboardPage, #staffDashboardPage, #adminDashboardPage) * {
+    font-family: 'Inter', sans-serif !important;
+    box-sizing: border-box;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.staff-reference-shell, .staff-main-ref, .dashboard-container.modern, .main-content) {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    zoom: 1 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-nav, .admin-ref-topbar) {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 25px !important;
+    width: calc(100% - 64px) !important;
+    max-width: 1560px !important;
+    min-height: 78px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 15px 28px !important;
+    background: #fafcf6ed !important;
+    border: 0 !important;
+    border-bottom: 1px solid #dde5d4 !important;
+    border-radius: 0 !important;
+    box-shadow: 0 2px 12px #29432a03 !important;
+    z-index: 100 !important;
+    overflow: visible !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-brand, .admin-ref-brand) { display:flex; align-items:center; gap:9px; color:#274a34 !important; text-decoration:none; flex-shrink:0; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-brand-mark, .admin-brand-mark) { display:grid; place-items:center; width:38px !important; height:38px !important; border-radius:11px !important; background:#244e37 !important; color:#e5edca !important; font-size:13px !important; font-weight:800; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-brand-text, .admin-brand-text) { font-size:20px !important; font-weight:800 !important; color:#274a34 !important; letter-spacing:-.7px; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-brand-text, .admin-brand-text)>span { color:#849d64 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks) { display:flex !important; flex-direction:row !important; align-items:center; justify-content:center; gap:2px !important; flex:1 1 0 !important; min-width:0 !important; margin:0 !important; padding:0 !important; overflow-x:auto; scrollbar-width:none; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks)::-webkit-scrollbar { display:none; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-nav, .admin-ref-topbar) { gap:14px !important; padding-left:20px !important; padding-right:20px !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks) a { flex-shrink:0; padding:10px 7px !important; font-size:12px !important; font-weight:700 !important; color:#76836b !important; background:transparent !important; border:0 !important; border-bottom:2px solid transparent !important; border-radius:0 !important; box-shadow:none !important; text-transform:uppercase; text-decoration:none; white-space:nowrap; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks) a.active { color:#365a3d !important; border-bottom-color:#9aae72 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) { display:flex; align-items:center; gap:7px !important; flex-shrink:0; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-icon-circle, .admin-ref-icon, .menu-button-ref, .admin-menu-button) { width:31px !important; height:31px !important; border:1px solid #e0e7d7 !important; border-radius:9px !important; background:#f1f5e9 !important; color:#6a8056 !important; box-shadow:none !important; }
+#adminDashboardPage .admin-ref-profile { max-width:130px; color:#435737 !important; }
+#adminDashboardPage .admin-nav-icon { display:none; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-dashboard-wrap { width:min(1320px, calc(100% - 64px)) !important; max-width:none !important; margin:0 auto !important; padding:33px 0 25px !important; height:auto !important; overflow:visible !important; background:transparent !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-page-title { color:#263f30 !important; font-size:32px !important; font-weight:700 !important; letter-spacing:-1.2px !important; margin:0 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-banner { display:flex !important; align-items:center; gap:23px !important; min-height:188px !important; margin:0 !important; padding:30px 34px !important; background:radial-gradient(ellipse at 85% 15%, #73925233, transparent 55%),linear-gradient(115deg,#173f2e,#2e5439) !important; border:1px solid #2a5039 !important; border-radius:19px !important; box-shadow:0 10px 24px #243d2a0c !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy { flex:1; min-width:0; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy :is(h1,h2) { color:#f3f6e8 !important; font-size:27px !important; font-weight:600 !important; letter-spacing:-.8px !important; margin:0 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy p { color:#b8cdb1 !important; font-size:11px !important; margin-top:12px !important; white-space:normal !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-hero-avatar { width:69px !important; height:69px !important; border-radius:19px !important; background:linear-gradient(145deg,#dce8bf,#b6cd94) !important; color:#456537 !important; box-shadow:none !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .ref-edit-btn { width:auto !important; flex:none !important; padding:12px 17px !important; background:#dce9b9 !important; color:#35502a !important; border:1px solid #dceab8 !important; border-radius:9px !important; box-shadow:none !important; font-size:11px !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .quick-actions-title { margin:25px 0 13px !important; font-size:12px !important; color:#566b46 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:14px !important; margin:0 0 27px !important; }
+:is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row>a { display:flex !important; align-items:center; justify-content:flex-start !important; min-height:76px !important; padding:16px !important; background:#fffefa !important; color:#435737 !important; border:1px solid #e0e6d7 !important; border-radius:12px !important; box-shadow:none !important; font-size:11px !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-card-grid, .chart-grid-admin, .bottom-grid-admin) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:22px !important; margin-bottom:22px !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-dashboard-card, .section-card-admin) { grid-column:auto !important; grid-row:auto !important; min-width:0; padding:23px !important; background:#fffefa !important; border:1px solid #dfe5d7 !important; border-radius:16px !important; box-shadow:0 3px 12px #26412b03 !important; }
+#staffDashboardPage .ref-dashboard-card:first-child { grid-column:1 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-card-head, .section-head-admin) { background:transparent !important; padding:0 !important; margin:0 0 18px !important; border:0 !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-card-head h3, .section-head-admin h2) { color:#314931 !important; font-size:15px !important; font-weight:700 !important; }
+#adminDashboardPage .stats-grid-admin { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:0 !important; padding:23px 0; background:#fffefa; border:1px solid #dfe5d7; border-radius:16px; margin-bottom:22px; }
+#adminDashboardPage .stat-card-admin { padding:6px 21px 18px; background:transparent; border:0; border-right:1px solid #e8ecdf; border-radius:0; box-shadow:none; min-width:0; }
+#adminDashboardPage .stat-card-admin:last-child { border-right:0; }
+#adminDashboardPage .stat-card-top { display:none; }
+#adminDashboardPage .stat-card-admin h3 { font-size:10px; color:#6c7e5a; }
+#adminDashboardPage .stat-card-admin .value { font-size:26px; color:#355237; overflow-wrap:anywhere; }
+#adminDashboardPage .stat-card-admin .meta { font-size:9px; color:#7b8873; }
+#adminDashboardPage .chart-grid-admin>.section-card-admin:last-child { grid-column:1/-1 !important; }
+#adminDashboardPage .donut-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#adminDashboardPage .admin-topbar { display:flex; flex-wrap:wrap; margin:0 0 22px; background:transparent; border:0; box-shadow:none; }
+#adminDashboardPage .admin-searchbar { flex:1; min-width:200px; background:#fffefa; border:1px solid #dfe5d7; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-card-action, .section-head-admin a) { background:#f8faf2 !important; color:#68834d !important; border:1px solid #dce5d0 !important; border-radius:6px; padding:6px 9px; box-shadow:none !important; }
+:is(#staffDashboardPage, #adminDashboardPage) :is(.menu-button-ref, .admin-menu-button) { display:none !important; }
+:is(#staffDashboardPage, #adminDashboardPage) a:focus-visible, :is(#staffDashboardPage, #adminDashboardPage) button:focus-visible { outline:2px solid #275f43; outline-offset:3px; }
+@media(max-width:1000px) {
+    #adminDashboardPage .stats-grid-admin { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+    #adminDashboardPage .admin-ref-profile { display:none; }
+}
+@media(max-width:760px) {
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-card-grid, .chart-grid-admin, .bottom-grid-admin) { grid-template-columns:minmax(0,1fr) !important; }
+}
+@media(max-width:640px) {
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-nav, .admin-ref-topbar) { flex-wrap:wrap !important; gap:12px !important; width:calc(100% - 32px) !important; min-height:65px !important; padding:14px 18px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.menu-button-ref, .admin-menu-button) { display:grid !important; place-items:center; }
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks) { display:none !important; order:3; flex:0 0 100%; width:100%; max-height:60vh; overflow:auto; }
+    :is(#staffDashboardPage, #adminDashboardPage).sidebar-open :is(.ref-top-links, .admin-ref-toplinks) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks) a { white-space:normal; font-size:11px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) { margin-left:auto; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-dashboard-wrap { width:calc(100% - 32px) !important; padding:25px 0 20px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-banner { flex-wrap:wrap !important; gap:17px !important; padding:23px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy :is(h1,h2) { font-size:21px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-hero-avatar { width:49px !important; height:49px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row>a { padding:12px !important; }
+    #adminDashboardPage .stats-grid-admin { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    #adminDashboardPage .admin-toolbar { flex-wrap:wrap; }
+    #adminDashboardPage .admin-menu-btn { display:none; }
+}
+
+/* Remove decorative remnants from the previous Staff theme. */
+#staffDashboardPage :is(.ref-page-title, .quick-actions-row a, .ref-dashboard-card)::before { content:none !important; }
+#staffDashboardPage .ref-profile-banner::after { top:-130px !important; right:18% !important; bottom:auto !important; width:260px !important; height:260px !important; border-color:#d5e6b315 !important; }
+#staffDashboardPage .quick-actions-title { text-transform:none !important; letter-spacing:normal !important; font-weight:600 !important; }
+#adminDashboardPage .hero-date { color:#b8cdb1; font-size:11px; }
+
+:is(#staffDashboardPage, #adminDashboardPage) [hidden] { display:none !important; }
+#staffDashboardPage :is(.empty-panel-note, .payslip-row, .leave-item, .task-item, .announcement-item, .birthday-item) { background:#f8faf2 !important; border-color:#e0e6d7 !important; color:#61734f !important; box-shadow:none !important; }
+#staffDashboardPage .payslip-row:first-child { background:#e9efdf !important; color:#263b28 !important; }
+#staffDashboardPage .ref-menu-dot { background:transparent !important; color:#a5af99 !important; }
+#staffDashboardPage .quick-actions-row>a { font-weight:600 !important; }
+#adminDashboardPage .stat-card-admin { padding:6px 21px 18px !important; background:transparent !important; border:0 !important; border-right:1px solid #e8ecdf !important; border-radius:0 !important; box-shadow:none !important; min-width:0 !important; }
+#adminDashboardPage .stat-card-admin .value { font-size:26px !important; color:#355237 !important; }
+@media(max-width:640px) {
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy { flex:1 1 calc(100% - 66px) !important; min-width:0 !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy p { display:block !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy p span { display:block; border:0 !important; padding:0 !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-edit-btn { margin-left:0 !important; }
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-links, .admin-ref-toplinks) { position:static !important; inset:auto !important; transform:none !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+    #adminDashboardPage .hero-date { text-align:left; }
+    #adminDashboardPage .section-head-admin { flex-wrap:wrap; }
+    #adminDashboardPage .stat-card-admin:nth-child(2n) { border-right:0 !important; }
+    #adminDashboardPage .donut-grid { grid-template-columns:minmax(0,1fr); }
+}
+
+#adminDashboardPage .chart-shell { min-width:0; width:100%; }
+#adminDashboardPage .chart-shell canvas { max-width:100% !important; width:100% !important; }
+
+/* Compact dashboard profile banners for staff and admin dashboards. */
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-banner {
+    min-height: 128px !important;
+    padding: 20px 26px !important;
+    gap: 17px !important;
+    border-radius: 15px !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-banner::after {
+    width: 190px !important;
+    height: 190px !important;
+    top: -100px !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .ref-hero-avatar {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 15px !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy :is(h1,h2) {
+    font-size: 22px !important;
+    line-height: 1.25 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy p {
+    margin-top: 7px !important;
+    font-size: 9px !important;
+    line-height: 1.55 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .hero-kicker {
+    margin-bottom: 7px !important;
+    font-size: 7px !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .ref-edit-btn,
+#adminDashboardPage .hero-actions .btn {
+    min-height: 34px !important;
+    padding: 8px 13px !important;
+    font-size: 10px !important;
+}
+@media(max-width:640px) {
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-banner {
+        min-height: 112px !important;
+        padding: 16px 18px !important;
+        gap: 12px !important;
+    }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-hero-avatar {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+    }
+    :is(#staffDashboardPage, #adminDashboardPage) .ref-profile-copy :is(h1,h2) {
+        font-size: 18px !important;
+    }
+}
+
+/* Topbar action button hover polish. */
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) :is(#staffNotificationMessages, [data-staff-notifications-trigger], [data-chat-open="true"], #logout) {
+    transition: transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) :is(#staffNotificationMessages, [data-staff-notifications-trigger], [data-chat-open="true"], #logout):hover,
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) :is(#staffNotificationMessages, [data-staff-notifications-trigger], [data-chat-open="true"], #logout):focus-visible {
+    transform: translateY(-2px);
+    background: #e1eace !important;
+    color: #36562b !important;
+    border-color: #c9dab8 !important;
+    box-shadow: 0 7px 16px #23412c14 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) :is(#staffNotificationMessages, [data-staff-notifications-trigger], [data-chat-open="true"], #logout):active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px #23412c10 !important;
+}
+
+/* Final logout normalization for dashboards where this alignment file loads last. */
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) #logout.logout-button {
+    width: auto !important;
+    min-width: 64px !important;
+    max-width: none !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    padding: 0 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    border: 1px solid #c9dab8 !important;
+    border-radius: 8px !important;
+    background: #edf5e7 !important;
+    color: #36562b !important;
+    box-shadow: 0 2px 6px #23412c08 !important;
+    font: 700 10px/1 'DM Sans', sans-serif !important;
+    letter-spacing: 0 !important;
+    text-decoration: none !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) #logout.logout-button:hover,
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) #logout.logout-button:focus-visible {
+    transform: translateY(-2px) !important;
+    background: #275f43 !important;
+    color: #ffffff !important;
+    border-color: #275f43 !important;
+    box-shadow: 0 7px 16px #23412c24 !important;
+}
+@media(max-width:640px) {
+    :is(#staffDashboardPage, #adminDashboardPage) :is(.ref-top-icons, .admin-ref-actions) #logout.logout-button {
+        min-width: 58px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 10px !important;
+        font-size: 9px !important;
+    }
+}
+
+/* Cool professional action palette shared by staff/admin dashboards. */
+:is(#staffDashboardPage, #adminDashboardPage) :is(.quick-actions-row > a, .quick-actions-row > button) {
+    background: #fbfcfd !important;
+    border: 1px solid #dbe6ea !important;
+    color: #2d4652 !important;
+    box-shadow: 0 4px 12px #203a4210 !important;
+    transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.quick-actions-row > a, .quick-actions-row > button):hover,
+:is(#staffDashboardPage, #adminDashboardPage) :is(.quick-actions-row > a, .quick-actions-row > button):focus-visible {
+    background: #eef5f6 !important;
+    border-color: #adc8cc !important;
+    color: #1f5558 !important;
+    box-shadow: 0 10px 22px #203a4217 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .quick-symbol {
+    background: #e8f3f1 !important;
+    color: #25635f !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row > :nth-child(2) .quick-symbol {
+    background: #edf2f8 !important;
+    color: #3f5f86 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row > :nth-child(3) .quick-symbol {
+    background: #eef3ee !important;
+    color: #4f6f58 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) .quick-actions-row > :nth-child(4) .quick-symbol {
+    background: #f1f0f7 !important;
+    color: #665d8f !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-edit-btn, .ref-card-action, .section-head-admin a, .hero-actions .btn, .btn-primary, .primary-button):not(#logout) {
+    background: #25635f !important;
+    border-color: #25635f !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px #214f5220 !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.ref-edit-btn, .ref-card-action, .section-head-admin a, .hero-actions .btn, .btn-primary, .primary-button):not(#logout):hover {
+    background: #1b4f4b !important;
+    border-color: #1b4f4b !important;
+    color: #ffffff !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.btn-secondary, .action-btn):not(.success):not(.danger):not(.approve):not(.reject):not(.primary):not(#logout) {
+    background: #f3f7f9 !important;
+    border-color: #d5e3ea !important;
+    color: #38566b !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.btn-success, .action-btn.success, .action-btn.approve):not(#logout) {
+    background: #2f7d5f !important;
+    border-color: #2f7d5f !important;
+    color: #ffffff !important;
+}
+:is(#staffDashboardPage, #adminDashboardPage) :is(.btn-danger, .action-btn.danger, .action-btn.reject):not(#logout) {
+    background: #b35a5a !important;
+    border-color: #b35a5a !important;
+    color: #ffffff !important;
+}

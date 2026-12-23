@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI - CMBank HRIS</title>
+    <link rel="stylesheet" href="staff-style.css?v=20261021-form-padding">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/notifications.js?v=20261020-closing-date"></script>
+    <script src="../js/org-theme.js?v=20260713c"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <script>
+        if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+            document.documentElement.classList.add('embedded-staff-kpi');
+        } else {
+            window.location.replace('staff-appraisal.html');
+        }
+    </script>
+    <style>
+        body.staff-page-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .staff-ref-page {
+            width: min(100%, 1080px);
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+
+        .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .ref-top-brand {
+            color: #c5c5c5;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ref-top-links {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 3px solid transparent;
+            color: #000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .ref-top-links a.active {
+            border-bottom-color: #ffbd17;
+        }
+
+        .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ref-icon-circle {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.16);
+        }
+
+        .ref-icon-circle.blue { background: #16a34a; }
+        .ref-icon-circle.green { background: #338d18; }
+        .ref-icon-circle.yellow { background: #ffbd17; color: #16a34a; }
+
+        .dashboard-container.modern {
+            display: block;
+            min-height: auto;
+            background: transparent;
+        }
+
+        .dashboard-container.modern .sidebar {
+            display: none;
+        }
+
+        .dashboard-container.modern .main-content {
+            margin: 0;
+            padding: 22px 46px 42px;
+            background: #ffffff;
+        }
+
+        .dashboard-container.modern .content-header {
+            display: none;
+        }
+
+        .embedded-staff-kpi body.staff-page-reference {
+            min-height: auto;
+            background: transparent;
+        }
+
+        .embedded-staff-kpi .staff-ref-page {
+            width: 100%;
+            min-height: auto;
+            background: transparent;
+        }
+
+        .embedded-staff-kpi .ref-top-nav {
+            display: none;
+        }
+
+        .embedded-staff-kpi .dashboard-container.modern .main-content {
+            padding: 16px 18px 24px;
+            background: transparent;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 0;
+            border: 1px solid rgba(36, 63, 152, 0.12);
+            box-shadow: 0 16px 40px rgba(36, 63, 152, 0.10);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(36, 63, 152, 0.22);
+            box-shadow: 0 22px 50px rgba(36, 63, 152, 0.16);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px 18px 14px;
+            border-bottom: 1px solid #e8eef8;
+            background: linear-gradient(135deg, #ffffff, #f7fbff);
+        }
+
+        .kpi-name {
+            font-size: 15px;
+            line-height: 1.25;
+            font-weight: 900;
+            color: #14532d;
+            overflow-wrap: anywhere;
+        }
+
+        .kpi-status {
+            font-size: 11px;
+            font-weight: 900;
+            padding: 6px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .kpi-status.active {
+            background: #eef5ff;
+            color: #16a34a;
+        }
+
+        .kpi-status.achieved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .kpi-status.missed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .kpi-status.reviewed {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .kpi-status.submitted {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .kpi-status.pending_supervisor {
+            background: #fff7d6;
+            color: #a16207;
+        }
+
+        .kpi-status.pending_hr {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .kpi-status.closed {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .kpi-status.expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .kpi-status.cancelled {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .kpi-status.returned {
+            background: #ffe4e6;
+            color: #9f1239;
+        }
+
+        .kpi-values {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 14px 18px 0;
+            margin: 0;
+        }
+
+        .kpi-value-item {
+            min-width: 0;
+            text-align: left;
+            padding: 12px;
+            border: 1px solid #e4edf8;
+            border-radius: 14px;
+            background: #f8fbff;
+        }
+
+        .kpi-value-item .label {
+            font-size: 10px;
+            color: #667085;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 900;
+        }
+
+        .kpi-value-item .value {
+            font-size: 17px;
+            line-height: 1.25;
+            font-weight: 900;
+            color: #14532d;
+            margin-top: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .kpi-value-item .value.achieved {
+            color: #338d18;
+        }
+
+        .kpi-current-input {
+            width: 100%;
+            border: 1px solid #cbd7ea;
+            border-radius: 10px;
+            padding: 9px 10px;
+            font-size: 14px;
+            color: #14532d;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
+
+        .kpi-evidence-input {
+            width: 100%;
+            min-height: 72px;
+            border: 1px solid #d7e2f2;
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 13px;
+            color: #14532d;
+            background: #f8fbff;
+            resize: vertical;
+            box-sizing: border-box;
+            margin: 14px 18px 0;
+            width: calc(100% - 36px);
+        }
+
+        .kpi-action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px 16px;
+            border-top: 1px solid #e8eef8;
+            margin-top: 14px;
+            background: #ffffff;
+            flex-wrap: wrap;
+        }
+
+        .kpi-save-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            font-weight: 900;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            box-shadow: 0 10px 20px rgba(36, 63, 152, 0.18);
+        }
+
+        .kpi-save-btn:hover {
+            background: #1a2d79;
+        }
+
+        .kpi-save-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .kpi-value-item .value.missed {
+            color: #dc2626;
+        }
+
+        .kpi-progress {
+            padding: 14px 18px 0;
+            margin-top: 0;
+        }
+
+        .kpi-progress .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e8eef8;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .kpi-progress .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.6s ease;
+        }
+
+        .kpi-progress .progress-fill.green {
+            background: linear-gradient(90deg, #338d18, #4ade80);
+        }
+
+        .kpi-progress .progress-fill.yellow {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .kpi-progress .progress-fill.red {
+            background: linear-gradient(90deg, #dc2626, #f87171);
+        }
+
+        .kpi-progress .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #667085;
+            margin-top: 7px;
+            font-weight: 750;
+        }
+
+        .kpi-period {
+            font-size: 11px;
+            color: #667085;
+            margin: 0 18px 14px;
+            padding: 9px 10px;
+            border: 1px solid #e4edf8;
+            border-radius: 12px;
+            background: #fbfdff;
+        }
+
+        .kpi-card-meta {
+            font-size: 12px;
+            color: #667085;
+            font-weight: 800;
+        }
+
+        .kpi-note {
+            margin: 12px 18px 0;
+            padding: 10px 12px;
+            border-left: 3px solid #16a34a;
+            border-radius: 10px;
+            background: #f3f7ff;
+            color: #52647a;
+            font-size: 12px;
+        }
+
+        .kpi-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+        }
+
+        .kpi-empty h3 {
+            color: #14532d;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-empty p {
+            color: #6b8f7d;
+            font-size: 14px;
+        }
+
+        .kpi-overview {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-overview-item {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+        }
+
+        .kpi-overview-label {
+            display: block;
+            font-size: 11px;
+            color: #6b8f7d;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .kpi-overview-value {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            color: #14532d;
+        }
+
+        .kpi-summary-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-sub-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 16px;
+            padding: 8px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .kpi-sub-tab {
+            min-height: 38px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 8px 12px;
+            background: transparent;
+            color: #52647a;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 850;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+        }
+
+        .kpi-sub-tab:hover {
+            background: #eef5ff;
+            color: #16a34a;
+            transform: translateY(-1px);
+        }
+
+        .kpi-sub-tab.active {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 12px 22px rgba(36, 63, 152, 0.18);
+        }
+
+        .kpi-sub-tab .tab-count {
+            min-width: 19px;
+            height: 19px;
+            border-radius: 999px;
+            display: inline-grid;
+            place-items: center;
+            padding: 0 6px;
+            background: rgba(36, 63, 152, 0.12);
+            color: inherit;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .kpi-sub-tab.active .tab-count {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .kpi-main-tabs {
+            display: none;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 18px;
+            padding: 8px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.84);
+            box-shadow: 0 14px 30px rgba(36, 64, 129, 0.08);
+        }
+
+        .kpi-main-tabs.is-visible {
+            display: flex;
+        }
+
+        .kpi-main-tab {
+            min-height: 40px;
+            border: 0;
+            border-radius: 11px;
+            padding: 9px 14px;
+            background: transparent;
+            color: #52647a;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .kpi-main-tab.active {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(36, 63, 152, 0.18);
+        }
+
+        .kpi-main-panel {
+            display: none;
+        }
+
+        .kpi-main-panel.active {
+            display: block;
+        }
+
+        .kpi-work-card {
+            display: grid;
+            gap: 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(216, 228, 246, 0.95);
+            background: rgba(255,255,255,0.96);
+            box-shadow: 0 18px 42px rgba(22, 42, 90, 0.10);
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-work-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e7eef9;
+        }
+
+        .kpi-work-head h2 {
+            margin: 0;
+            color: #14532d;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .kpi-work-head p,
+        .kpi-work-note {
+            margin: 5px 0 0;
+            color: #607089;
+            font-size: 12px;
+        }
+
+        .kpi-template-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .kpi-template-card {
+            border: 1px solid #e2ebf8;
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 13px;
+        }
+
+        .kpi-template-card h3 {
+            margin: 0 0 6px;
+            color: #14532d;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .kpi-template-card p,
+        .kpi-template-card small {
+            color: #607089;
+            font-size: 11px;
+        }
+
+        .kpi-template-items {
+            display: grid;
+            gap: 6px;
+            margin: 10px 0;
+        }
+
+        .kpi-template-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            border-radius: 8px;
+            background: #f7fbff;
+            padding: 7px 8px;
+            color: #14532d;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .kpi-template-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .kpi-stat {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+            text-align: center;
+        }
+
+        .kpi-stat .number {
+            font-size: 28px;
+            font-weight: 800;
+            color: #14532d;
+        }
+
+        .kpi-stat .label {
+            font-size: 12px;
+            color: #6b8f7d;
+            margin-top: 4px;
+        }
+
+        .kpi-stat .number.green { color: #338d18; }
+        .kpi-stat .number.yellow { color: #f59e0b; }
+        .kpi-stat .number.red { color: #dc2626; }
+        .kpi-stat .number.blue { color: #16a34a; }
+
+        @media (max-width: 840px) {
+            .ref-top-nav {
+                height: auto;
+                grid-template-columns: 1fr;
+                padding: 18px 24px;
+            }
+
+            .ref-top-links {
+                justify-content: flex-start;
+                overflow-x: auto;
+                height: 40px;
+            }
+
+            .dashboard-container.modern .main-content {
+                padding: 16px 20px 30px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-summary-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .kpi-sub-tabs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .kpi-main-tabs {
+                display: none;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .kpi-main-tabs.is-visible {
+                display: grid;
+            }
+
+            .kpi-sub-tab {
+                justify-content: center;
+            }
+
+            .kpi-values {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-summary-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-sub-tabs {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-values {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Appraisal-style KPI assignment table. */
+        .kpi-grid.kpi-record-table-wrap { display:block; overflow-x:auto; margin-top:16px; border:1px solid #dce9e3; border-radius:12px; background:#fff; }
+        .kpi-record-table { width:100%; min-width:920px; border-collapse:collapse; }
+        .kpi-record-table th { padding:11px 12px; background:#f1f7f3; color:#345446; font-size:10px; font-weight:900; text-align:left; text-transform:uppercase; letter-spacing:.04em; }
+        .kpi-record-table td { padding:12px; border-top:1px solid #e7efe9; color:#30453a; font-size:12px; vertical-align:middle; }
+        .kpi-record-table td strong,.kpi-record-table td small { display:block; }
+        .kpi-record-table td small { margin-top:4px; color:#718178; font-size:10px; }
+        .kpi-record-progress { width:110px; height:7px; overflow:hidden; border-radius:99px; background:#e4ece7; }
+        .kpi-record-progress span { display:block; height:100%; border-radius:inherit; }
+        .kpi-record-progress .is-green { background:#16a34a; }
+        .kpi-record-progress .is-yellow { background:#eab308; }
+        .kpi-record-progress .is-red { background:#dc2626; }
+        .kpi-record-table .kpi-table-actions { display:flex; flex-wrap:nowrap; gap:6px; }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<style>
+[data-kpi-main-tab="templates"], [data-kpi-main-tab="team-projects"], [data-open-supervisor-kpi-assign], [data-new-kpi-template], #supervisorKpiAddRowBtn, [data-team-kpi-edit] { display:none !important; }
+</style><link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<link rel="stylesheet" href="../css/self-assessment-polish.css?v=20261018-shared-record-view">
+<link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+<script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="staff-page-reference">
+    <div class="staff-ref-page">
+        <header class="ref-top-nav">
+            <div class="ref-top-brand">KPI</div>
+            <nav class="ref-top-links nav-menu" aria-label="Staff navigation">
+                <a href="staff-dashboard.html">Dashboard</a>
+                <a href="#" data-profile-trigger>My Profile</a>
+                <a href="staff-leave.html" data-leave-overview-trigger>Leave</a>
+                <a href="staff-payslips.html">Payslip</a>
+                <a href="staff-appraisal.html">Performance</a>
+                <a href="staff-approvals.html" data-supervisor-nav hidden style="display:none;">Approvals</a>
+            </nav>
+            <div class="ref-top-icons">
+                <a class="ref-icon-circle green" href="#" data-staff-notifications-trigger aria-label="Notifications" title="Notifications">&#9993;<span class="ref-icon-badge notification-badge is-hidden" data-staff-notification-badge style="display:none;">0</span></a>
+                <a class="ref-icon-circle yellow" href="#" id="viewProfileMobile">&#128100;</a>
+                <a class="ref-icon-circle blue logout-button" href="#" id="logout" title="Logout" aria-label="Logout">Logout</a>
+            </div>
+        </header>
+
+        <div class="dashboard-container modern">
+            <main class="main-content">
+                <header class="content-header">
+                    <h1 class="page-title">KPI</h1>
+                    <div class="header-actions">
+                        <span class="date-display" id="currentDate"></span>
+                    </div>
+                </header>
+
+                <div class="kpi-main-tabs" id="kpiMainTabs" role="tablist" aria-label="KPI workspace tabs">
+                    <button type="button" class="kpi-main-tab active" data-kpi-main-tab="my">My KPIs</button>
+                    <button type="button" class="kpi-main-tab" data-kpi-main-tab="assign">Assigned KPIs</button>
+                    <button type="button" class="kpi-main-tab" data-kpi-main-tab="team-projects">Team KPI Projects</button>
+                    <button type="button" class="kpi-main-tab" data-kpi-main-tab="templates">KPI Templates</button>
+                    <button type="button" class="kpi-main-tab" data-kpi-main-tab="review">Team Review</button>
+                </div>
+
+                <section class="kpi-main-panel active" id="myKpiPanel" data-kpi-main-panel="my">
+                    <div class="kpi-overview" id="kpiOverview">
+                        <div class="kpi-overview-item">
+                            <span class="kpi-overview-label">Current Cycle</span>
+                            <span class="kpi-overview-value" id="kpiPeriod">-</span>
+                        </div>
+                        <div class="kpi-overview-item">
+                            <span class="kpi-overview-label">Current KPI Score</span>
+                            <span class="kpi-overview-value" id="overallKpiScore">-</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-summary-stats" id="kpiSummary">
+                        <div class="kpi-stat">
+                            <div class="number blue" id="totalKpis">-</div>
+                            <div class="label">Total KPIs</div>
+                        </div>
+                        <div class="kpi-stat">
+                            <div class="number green" id="achievedKpis">-</div>
+                            <div class="label">Achieved</div>
+                        </div>
+                        <div class="kpi-stat">
+                            <div class="number yellow" id="activeKpis">-</div>
+                            <div class="label">In Progress</div>
+                        </div>
+                        <div class="kpi-stat">
+                            <div class="number red" id="missedKpis">-</div>
+                            <div class="label">Missed</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-sub-tabs" role="tablist" aria-label="KPI views">
+                        <button type="button" class="kpi-sub-tab active" data-kpi-view="active">Active <span class="tab-count" id="kpiTabActive">0</span></button>
+                        <button type="button" class="kpi-sub-tab" data-kpi-view="submitted">Submitted <span class="tab-count" id="kpiTabSubmitted">0</span></button>
+                        <button type="button" class="kpi-sub-tab" data-kpi-view="completed">Completed <span class="tab-count" id="kpiTabCompleted">0</span></button>
+                        <button type="button" class="kpi-sub-tab" data-kpi-view="all">All <span class="tab-count" id="kpiTabAll">0</span></button>
+                    </div>
+
+                    <div class="kpi-grid" id="kpiGrid">
+                        <div class="kpi-empty">
+                            <h3>Loading your KPIs...</h3>
+                            <p>Please wait while we fetch your performance metrics.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="kpi-main-panel" id="teamAssignPanel" data-kpi-main-panel="assign">
+                    <div class="kpi-work-card supervisor-kpi-manager">
+                        <div class="kpi-work-head">
+                            <div>
+                                <h2>Assigned Staff KPIs</h2>
+                                <p>Each staff and period appears once. Open details to view, edit, or add KPI rows.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" data-open-supervisor-kpi-assign>Create Assigned KPI</button>
+                        </div>
+                        <div class="supervisor-kpi-table-head">
+                            <div>
+                                <h3>Assigned KPIs</h3>
+                                <p>Use Details / Edit to manage all KPIs under a staff member.</p>
+                            </div>
+                            <div class="supervisor-kpi-table-filters">
+                                <select id="assignedKpiStaffFilter" class="form-control">
+                                    <option value="">All staff</option>
+                                </select>
+                                <select id="assignedKpiStatusFilter" class="form-control">
+                                    <option value="">All statuses</option>
+                                    <option value="active">Active</option>
+                                    <option value="pending_supervisor">Pending Supervisor</option>
+                                    <option value="pending_hr">Pending HR</option>
+                                    <option value="reviewed">Reviewed</option>
+                                    <option value="closed">Closed</option>
+                                    <option value="expired">Expired</option>
+                                    <option value="achieved">Achieved</option>
+                                    <option value="missed">Missed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container supervisor-kpi-table-wrap">
+                            <table class="data-table supervisor-kpi-table">
+                                <thead>
+                                    <tr>
+                                        <th>Staff</th>
+                                        <th>Period</th>
+                                        <th>Total KPIs</th>
+                                        <th>Total Weight</th>
+                                        <th>Average Progress</th>
+                                        <th>Status Mix</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="supervisorKpiRowsBody">
+                                    <tr><td colspan="7" class="loading-message">Loading KPI records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="kpi-work-note">KPI item weights shape only the KPI score. HR Performance Score Weights still decide the quarter-end final score split.</p>
+                    </div>
+                </section>
+
+                <div id="supervisorKpiAssignModal" class="modal">
+                    <div class="modal-content supervisor-kpi-assign-shell">
+                        <div class="modal-header">
+                            <h2>Assign and Manage Staff KPIs</h2>
+                            <span class="close-modal" data-close="supervisorKpiAssignModal">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <form id="supervisorKpiAssignForm" class="supervisor-kpi-form">
+                                <div class="supervisor-kpi-grid">
+                                    <div class="form-group">
+                                        <label>Staff</label>
+                                        <select id="supervisorKpiStaffId" class="form-control" required></select>
+                                    </div>
+                                    <div class="form-group supervisor-template-picker">
+                                        <label>KPI Template</label>
+                                        <div class="supervisor-template-row">
+                                            <select id="supervisorKpiGroupId" class="form-control" required></select>
+                                            <button type="button" class="btn btn-secondary" data-new-kpi-template>Create New</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Period</label>
+                                        <select id="supervisorKpiPeriodPreset" class="form-control"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Start Date</label>
+                                        <input type="date" id="supervisorKpiPeriodStart" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>End Date</label>
+                                        <input type="date" id="supervisorKpiPeriodEnd" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Duplicate Handling</label>
+                                        <label class="supervisor-kpi-checkbox">
+                                            <input type="checkbox" id="supervisorKpiReplaceExisting">
+                                            Replace matching KPIs
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="supervisor-kpi-selected" id="supervisorKpiStaffInfo">No direct report selected</div>
+                                <div class="supervisor-kpi-actions">
+                                    <span id="supervisorKpiWeightTotal" class="supervisor-kpi-weight-total valid">Total KPI item weight: 0%</span>
+                                    <button type="button" class="btn btn-secondary" id="supervisorKpiAddRowBtn">Add KPI Row</button>
+                                    <button type="submit" class="btn btn-primary" id="supervisorKpiAssignBtn">Save Assignment</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="kpi-main-panel" id="teamTemplatesPanel" data-kpi-main-panel="templates">
+                    <div class="kpi-work-card">
+                        <div class="kpi-work-head">
+                            <div>
+                                <h2>KPI Templates</h2>
+                                <p>Create reusable KPI templates for assignment to your direct reports.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" data-new-kpi-template>New Template</button>
+                        </div>
+                        <div class="kpi-template-list" id="kpiTemplateList">
+                            <div class="kpi-empty">
+                                <h3>Loading templates...</h3>
+                                <p>Please wait while we fetch KPI templates.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="kpi-main-panel" id="teamProjectsPanel" data-kpi-main-panel="team-projects">
+                    <div class="kpi-work-card supervisor-kpi-manager">
+                        <div class="kpi-work-head">
+                            <div>
+                                <h2>Team KPI Projects</h2>
+                                <p>Create one project KPI and split the work across staff while balancing each person's 100% KPI weight.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" data-open-team-kpi-project>Create Team KPI</button>
+                        </div>
+                        <div class="table-container supervisor-kpi-table-wrap">
+                            <table class="data-table supervisor-kpi-table">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Period</th>
+                                        <th>Staff</th>
+                                        <th>Tasks</th>
+                                        <th>Average Progress</th>
+                                        <th>Status Mix</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamKpiProjectBody">
+                                    <tr><td colspan="7" class="loading-message">Loading team KPI projects...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="kpi-work-note">Team KPI tasks are saved as normal staff KPI rows, so HR quarter-end performance still uses the existing KPI percentage calculation.</p>
+                    </div>
+                </section>
+
+                <section class="kpi-main-panel" id="teamReviewPanel" data-kpi-main-panel="review">
+                    <div class="kpi-work-card">
+                        <div class="kpi-work-head">
+                            <div>
+                                <h2>Team KPI Review</h2>
+                                <p>Approve KPI tranches from your direct reports. Final HR submission happens only after close or expiry.</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="refreshTeamKpiBtn">Refresh</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>KPI</th>
+                                        <th>Target</th>
+                                        <th>Approved + Tranche</th>
+                                        <th>Progress</th>
+                                        <th>Period</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamKpiReviewBody">
+                                    <tr><td colspan="7" class="loading-message">Loading KPI reviews...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+                </div>
+
+                <div id="teamKpiProjectModal" class="modal">
+                    <div class="modal-content team-kpi-project-shell">
+                        <div class="modal-header">
+                            <h2>Create Team KPI Project</h2>
+                            <span class="close-modal" data-close="teamKpiProjectModal">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <form id="teamKpiProjectForm" class="supervisor-kpi-form">
+                                <div class="supervisor-kpi-grid">
+                                    <div class="form-group">
+                                        <label>Project Name</label>
+                                        <input type="text" id="teamKpiProjectName" class="form-control" required placeholder="e.g. Branch Audit Cleanup">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Period</label>
+                                        <select id="teamKpiProjectPeriodPreset" class="form-control"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Overall Goal</label>
+                                        <input type="text" id="teamKpiProjectGoal" class="form-control" placeholder="Optional project goal">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Start Date</label>
+                                        <input type="date" id="teamKpiProjectStart" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>End Date</label>
+                                        <input type="date" id="teamKpiProjectEnd" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Assignment</label>
+                                        <button type="button" class="btn btn-secondary btn-block" id="teamKpiAddMemberBtn">Add Staff Task</button>
+                                    </div>
+                                </div>
+                                <div id="teamKpiMemberRows" class="team-kpi-member-list"></div>
+                                <div class="team-kpi-balance-head">
+                                    <div>
+                                        <h3>Weight Balancing</h3>
+                                        <p>Adjust existing and incoming KPI weights until each staff total is 100% or below.</p>
+                                    </div>
+                                    <div class="team-kpi-balance-tools">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="teamKpiScaleExistingBtn">Scale Existing</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="teamKpiFitTeamBtn">Fit Team KPI</button>
+                                        <span id="teamKpiBalanceStatus" class="supervisor-kpi-weight-total valid">Ready</span>
+                                    </div>
+                                </div>
+                                <div id="teamKpiBalanceList" class="team-kpi-balance-list"></div>
+                                <div class="supervisor-kpi-actions">
+                                    <button type="button" class="btn btn-secondary" data-close="teamKpiProjectModal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary" id="teamKpiProjectSaveBtn">Save Team KPI</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="teamKpiProjectDetailModal" class="modal">
+                    <div class="modal-content modal-lg">
+                        <div class="modal-header">
+                            <h2 id="teamKpiProjectDetailTitle">Team KPI Project</h2>
+                            <span class="close-modal" data-close="teamKpiProjectDetailModal">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div id="teamKpiProjectDetailBody" class="team-kpi-project-detail"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="teamKpiReviewModal" class="modal">
+                    <div class="modal-content modal-lg">
+                        <div class="modal-header">
+                            <h2 id="teamKpiReviewModalTitle">KPI Progress Review</h2>
+                            <span class="close-modal" data-close="teamKpiReviewModal">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <div id="teamKpiReviewModalBody" class="team-kpi-project-detail"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="kpiTemplateModal" class="modal">
+        <div class="modal-content kpi-template-modal-shell">
+            <div class="modal-header">
+                <h2 id="kpiTemplateModalTitle">Create KPI Template</h2>
+                <span class="close-modal" data-close="kpiTemplateModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="kpiTemplateForm">
+                    <input type="hidden" id="kpiTemplateId">
+                    <div class="form-group">
+                        <label>Template Name</label>
+                        <input type="text" id="kpiTemplateName" class="form-control" required placeholder="e.g. Branch Operations KPI">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="kpiTemplateDescription" class="form-control" rows="2" placeholder="Optional"></textarea>
+                    </div>
+                    <div class="supervisor-kpi-actions" style="margin:10px 0;">
+                        <span id="kpiTemplateWeightTotal" class="supervisor-kpi-weight-total valid">Total template weight: 0%</span>
+                        <button type="button" class="btn btn-secondary" id="addKpiTemplateItemBtn">Add KPI Item</button>
+                    </div>
+                    <div id="kpiTemplateItems" class="supervisor-kpi-manager"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="saveKpiTemplateBtn">Save Template</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="teamKpiDetailModal" class="modal">
+        <div class="modal-content modal-lg supervisor-kpi-detail-shell">
+            <div class="modal-header">
+                <h2 id="teamKpiDetailTitle">KPI Details</h2>
+                <span class="close-modal" data-close="teamKpiDetailModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="supervisor-kpi-selected" id="teamKpiDetailMeta">Loading KPI details...</div>
+                <div class="supervisor-kpi-actions" style="margin:12px 0;">
+                    <span id="teamKpiDetailWeightTotal" class="supervisor-kpi-weight-total valid">Total KPI item weight: 0%</span>
+                </div>
+                <div class="table-container supervisor-kpi-table-wrap">
+                    <table class="data-table supervisor-kpi-detail-table">
+                        <thead>
+                            <tr>
+                                <th>KPI</th>
+                                <th>Type</th>
+                                <th>Target</th>
+                                <th>Current</th>
+                                <th>Weight</th>
+                                <th>Direction</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teamKpiDetailRowsBody">
+                            <tr><td colspan="9" class="loading-message">Loading KPI details...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="kpi-work-note">Changes here synchronize with the staff KPI record and quarter-end appraisal KPI score.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/kpi-core.js?v=20261017-five-point-ratings"></script>
+    <script src="../js/staff-performance-summary.js?v=20261019-decimal-aggregate"></script>
+    <script src="staff-sidebar.js?v=20261021-form-padding-20"></script>
+    <script src="staff-common.js?v=20261017-five-point-ratings"></script>
+    <script src="staff-kpi.js?v=20261017-five-point-ratings"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+/* Keep the compact desktop appearance; responsive containers handle page fit. */
+@media screen {
+    html body:is(body, #hrWorkspacePage, #hrDashboardPage, #staffDashboardPage, #adminDashboardPage) {
+        zoom: 1 !important;
+        min-width: 0 !important;
+        max-width: 100%;
+        --app-zoom: 1;
+        --desktop-content-zoom: 1;
+        --desktop-sidebar-content-zoom: 1;
+    }
+    html body .login-wrapper { zoom: 1 !important; max-width: 100%; }
+    @media (min-width: 769px) {
+        html body.hr-login-page .login-wrapper { zoom: .85 !important; }
+    }
+    @media (min-width: 901px) {
+        html body:is(body, #hrWorkspacePage, #hrDashboardPage, #staffDashboardPage, #adminDashboardPage)[data-app-zoom="85"]:not(.hr-login-page) {
+            zoom: .85 !important;
+            min-height: calc(100dvh / .85);
+        }
+    }
+    @media (min-width: 1001px) {
+        html body#staffDashboardPage[data-app-zoom="90"] {
+            zoom: .9 !important;
+            min-height: calc(100dvh / .9);
+        }
+    }
+    html body :is(.main-content, .staff-main-ref, .ref-dashboard-wrap, .ref-card-grid, .kpi-grid, .form-group, .kpi-management-shell, .kpi-tab-panel, .kpi-management-card, .deposit-sub-panel, .approvals-page-shell > *) { min-width: 0; }
+    html body .approvals-page-shell { grid-template-columns: minmax(0, 1fr); }
+    html body :is(.table-container, .staff-directory-table-container, .table-responsive, .kpi-table-wrap) {
+        max-width: 100%; min-width: 0; overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    html body :is(.modal-content, .modal-panel, .app-dialog__panel, dialog) {
+        box-sizing: border-box;
+        max-width: calc(100vw - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow-y: auto;
+    }
+    html body :is(input, select, textarea) { box-sizing: border-box; min-width: 0; max-width: 100%; }
+    html body :is(.filters-bar, .section-header, .page-header, .modal-footer) { flex-wrap: wrap; }
+    html body :is(.kpi-tabs, .performance-tabs, .leave-subtabs, .payroll-tabs) { max-width: 100%; overflow-x: auto; }
+    html body.hr-login-page { min-height: 100dvh; }
+    @media (max-width: 900px) {
+        html body :is(.form-row-3, .form-row-4) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    @media (max-width: 640px) {
+        html body :is(.form-row, .form-row-2, .form-row-3, .form-row-4) {
+            display: grid !important; grid-template-columns: minmax(0, 1fr) !important;
+        }
+        html body :is(.form-row, .form-row-2, .form-row-3, .form-row-4) > * { min-width: 0; grid-column: auto !important; }
+        html body :is(.filters-bar, .section-header, .page-header) { gap: 10px; }
+        html body :is(.filters-bar input, .filters-bar select) { flex: 1 1 160px; }
+        html body .modal { padding: 12px !important; }
+        html body .modal-content { margin: 0 auto !important; }
+        html body .modal-body { padding: 16px !important; }
+        html body.hr-login-page { padding: 16px 12px; }
+        html body.hr-login-page .login-wrapper { width: 100%; margin-top: 0; }
+    }
+}
+@media print {
+    html body:is(body, #hrWorkspacePage, #hrDashboardPage)[data-app-zoom="85"] { zoom: 1 !important; }
+}

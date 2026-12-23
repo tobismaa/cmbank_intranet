@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activate Staff Account - CMBank HRIS</title>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-client.js?v=20261019-end-cycle"></script>
+    <style>
+        :root { --green: #168a4b; --ink: #18352a; --muted: #6d8176; --line: #dbe7df; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f4f8f5; color: var(--ink); font-family: Inter, Arial, sans-serif; }
+        .shell { width: min(100%, 430px); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; box-shadow: 0 16px 45px rgba(24, 53, 42, .08); }
+        .brand { color: var(--green); font-size: 20px; font-weight: 800; margin-bottom: 22px; }
+        h1 { margin: 0 0 7px; font-size: 24px; }
+        .intro { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+        .step { display: none; }
+        .step.active { display: block; }
+        label { display: block; margin: 14px 0 6px; font-size: 12px; font-weight: 700; }
+        input { width: 100%; border: 1px solid #cbd9d0; border-radius: 8px; padding: 11px 12px; font: inherit; color: var(--ink); background: #fff; }
+        input:focus { outline: 2px solid rgba(22, 138, 75, .18); border-color: var(--green); }
+        button { width: 100%; margin-top: 20px; border: 0; border-radius: 8px; padding: 12px; background: var(--green); color: #fff; font-weight: 700; cursor: pointer; }
+        button:disabled { opacity: .65; cursor: wait; }
+        .message { min-height: 21px; margin-top: 14px; font-size: 13px; color: #b42318; }
+        .message.success { color: #137443; }
+        .back { display: block; margin-top: 20px; text-align: center; color: var(--green); font-size: 13px; text-decoration: none; }
+        .verified { padding: 10px 12px; border-radius: 8px; background: #edf8f1; color: #137443; font-size: 13px; }
+    </style>
+<link rel="stylesheet" href="css/app-scale.css?v=20260923-compact-responsive">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261016-hr-badge">
+<link rel="stylesheet" href="brand.css?v=20261020-cmbank-hris">
+<script src="js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85">
+    <main class="shell">
+        <div class="brand"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span></div>
+        <h1>Activate your staff account</h1>
+        <p class="intro">Use the details HR registered for you. Your official email, date of birth, and staff number must match your staff record.</p>
+
+        <section class="step active" id="verifyStep">
+            <label for="officialEmail">Official work email</label>
+            <input id="officialEmail" type="email" autocomplete="email" placeholder="you@company.com">
+            <label for="dateOfBirth">Date of birth</label>
+            <input id="dateOfBirth" type="date" autocomplete="bday">
+            <label for="staffNumber">Staff number</label>
+            <input id="staffNumber" type="text" autocomplete="off" placeholder="Your staff number">
+            <button type="button" id="verifyBtn">Verify staff record</button>
+        </section>
+
+        <section class="step" id="passwordStep">
+            <div class="verified">Staff record verified. Create your password to finish.</div>
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat your password">
+            <button type="button" id="createAccountBtn">Create account</button>
+        </section>
+
+        <div class="message" id="message" role="status"></div>
+        <a class="back" href="login.html">Back to sign in</a>
+    </main>
+    <script>
+        (() => {
+            const client = window.supabaseClient || window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+            const verifyStep = document.getElementById('verifyStep');
+            const passwordStep = document.getElementById('passwordStep');
+            const message = document.getElementById('message');
+            const verifyBtn = document.getElementById('verifyBtn');
+            const createBtn = document.getElementById('createAccountBtn');
+            let verifiedStaffId = null;
+            let verifiedEmail = '';
+
+            function showMessage(text, success = false) {
+                message.textContent = text;
+                message.className = `message${success ? ' success' : ''}`;
+            }
+
+            verifyBtn.addEventListener('click', async () => {
+                const email = document.getElementById('officialEmail').value.trim().toLowerCase();
+                const dob = document.getElementById('dateOfBirth').value;
+                const staffNumber = document.getElementById('staffNumber').value.trim();
+                if (!email || !dob || !staffNumber) return showMessage('Enter your official email, date of birth, and staff number.');
+                verifyBtn.disabled = true;
+                showMessage('');
+                try {
+                    const { data, error } = await client.rpc('verify_staff_identity', {
+                        p_email: email, p_date_of_birth: dob, p_staff_number: staffNumber
+                    });
+                    if (error) throw error;
+                    const result = typeof data === 'string' ? JSON.parse(data) : data;
+                    if (!result?.verified || !result.staff_id) throw new Error('not verified');
+                    verifiedStaffId = result.staff_id;
+                    verifiedEmail = email;
+                    verifyStep.classList.remove('active');
+                    passwordStep.classList.add('active');
+                    showMessage('Identity confirmed. Create your password.', true);
+                    document.getElementById('newPassword').focus();
+                } catch (error) {
+                    console.warn('Staff verification failed:', error);
+                    showMessage('We could not verify those details. Check with HR that your record is complete.');
+                } finally { verifyBtn.disabled = false; }
+            });
+
+            createBtn.addEventListener('click', async () => {
+                const password = document.getElementById('newPassword').value;
+                const confirm = document.getElementById('confirmPassword').value;
+                if (password.length < 8) return showMessage('Password must be at least 8 characters.');
+                if (password !== confirm) return showMessage('The passwords do not match.');
+                createBtn.disabled = true;
+                showMessage('Creating your account...');
+                try {
+                    const { data, error } = await client.auth.signUp({
+                        email: verifiedEmail,
+                        password,
+                        options: { data: { user_type: 'staff', staff_id: verifiedStaffId } }
+                    });
+                    if (error) throw error;
+                    if (data?.user) {
+                        const claim = await client.functions.invoke('claim-staff-account', { body: { staffId: verifiedStaffId } });
+                        if (claim.error) throw claim.error;
+                    }
+                    if (data?.user && (!data.user.identities || data.user.identities.length)) {
+                        showMessage(data.session ? 'Account created. Redirecting to sign in...' : 'Account created. Check your email to confirm it, then sign in.', true);
+                        setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+                    } else throw new Error('already registered');
+                } catch (error) {
+                    console.warn('Staff account creation failed:', error);
+                    showMessage(String(error?.message || '').toLowerCase().includes('already')
+                        ? 'This email already has an account. Use sign in or Reset Password.'
+                        : 'We could not create the account. Please try again or contact HR.');
+                } finally { createBtn.disabled = false; }
+            });
+        })();
+    </script>
+</body>
+</html>

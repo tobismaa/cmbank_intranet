@@ -1,0 +1,63 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const page = await browser.newPage();
+    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    await page.setContent('<button id="openAppraisalOverview">Overviews</button>');
+    await page.evaluate(() => {
+      window.viewAppraisal = async id => { window.viewedAppraisalId=id; };
+      window.currentOrg = 'our-org';
+      window.getAppraisalQuarter = () => ({ quarter: 1, year: 2026 });
+      window.averageScoreFromRows = rows => rows?.length ? rows.reduce((sum, row) => sum + row.rating, 0) / rows.length : null;
+      const staff = [{ id: 's1', staff_number: '0012', name: 'Ada <test>', organization_id: 'our-org', status: 'inactive', payroll_level_id: 'level1', role_id: 'role1' }, { id: 'other', name: 'Foreign', organization_id: 'other-org' }];
+      const rows = Array.from({length: 501}, (_, i) => ({ id: String(i).padStart(4, '0'), staff_id: 's1', status: i === 0 ? 'completed' : 'draft', final_rating: i === 0 ? 4 : null, self_rating: [{rating: 3.5, parameter: 'Delivery', comments: '=1+1'}], supervisor_rating: i === 0 ? [{rating: 4.05}] : [], self_comments: i === 0 ? 'Long comment '.repeat(500) : '<script>bad()</script>', supervisor_comments: 'Reviewed' }));
+      rows.push({ id: 'foreign', staff_id: 'other' });
+      window.supabaseClient = { from(table) {
+        let selected = table === 'staff' ? staff : table === 'payroll_levels' ? [{id:'level1',name:'Grade 7',organization_id:'our-org'}] : table === 'roles' ? [{id:'role1',name:'Analyst',organization_id:'our-org'}] : rows;
+        return { select(){return this;}, eq(key,value){selected=selected.filter(row=>row[key]===value);return this;}, in(key,values){selected=selected.filter(row=>values.includes(row[key]));return this;}, order(){return this;}, async range(start,end){return {data:selected.slice(start,end+1)};} };
+      }};
+      window.XLSX = { utils: { book_new:()=>({sheets:[]}), aoa_to_sheet:rows=>({rows}), book_append_sheet:(book,sheet)=>book.sheets.push(sheet) }, writeFile:(book,name,options)=>{window.exported={book,name,options};} };
+    });
+    await page.addScriptTag({ path: path.resolve(__dirname, '../js/vendor/jspdf-4.2.1.umd.min.js') });
+    await page.evaluate(() => { window.jspdf.jsPDF.API.save = function() { window.pdfResult = {pages:this.getNumberOfPages(), size:this.output('arraybuffer').byteLength}; }; });
+    await page.addScriptTag({ path: path.resolve(__dirname, '../hr/hr-appraisal-overview.js') });
+    await page.click('#openAppraisalOverview');
+    await page.waitForFunction(() => document.querySelector('#overviewCycle').options.length === 2);
+    assert.equal(await page.locator('#overviewRows tr').count(), 0);
+    await page.selectOption('#overviewCycle', 'Q1 2026');
+    await page.waitForFunction(() => document.querySelectorAll('#overviewRows tr').length === 501);
+    assert.equal(await page.locator('#overviewRows td').first().textContent(), 'Ada <test>');
+    assert.equal(await page.locator('#overviewRows script').count(), 0);
+    await page.selectOption('#overviewStatus', 'completed');
+    assert.equal(await page.locator('#overviewRows tr').count(), 1);
+    assert.equal(await page.locator('#overviewRows td').nth(8).textContent(), '75.5');
+    assert.equal(await page.locator('#overviewRows td').nth(1).textContent(), 'Grade 7');
+    assert.equal(await page.locator('#overviewRows td').nth(2).textContent(), 'Analyst');
+    assert.equal(await page.locator('#overviewRows td').nth(3).textContent(), 'Not assigned');
+    await page.click('#overviewXls');
+    const exported = await page.evaluate(() => window.exported);
+    assert.equal(exported.book.sheets[0].rows[5].length, 9);
+    assert.deepEqual(exported.book.sheets[0].rows[6].slice(1,3), ['Grade 7', 'Analyst']);
+    assert.equal(exported.name, 'Appraisal-overview-Q1-2026.xlsx');
+    assert.equal(exported.book.sheets[0]['A1'].s.fill.fgColor.rgb, '14643C');
+    assert.equal(exported.book.sheets[0]['I7'].s.font.bold, true);
+    assert.equal(exported.book.sheets[0]['!autofilter'].ref, 'A6:I7');
+    assert.equal(exported.book.sheets[0]['!merges'].length, 4);
+    assert.equal(exported.options.bookType, 'xlsx');
+    assert.equal(exported.book.sheets[0].rows.length, 7);
+    assert.equal(exported.book.sheets[0].rows[6][0], 'Ada <test>');
+    assert.equal(exported.book.sheets[0].rows[6][8], 75.5);
+    await page.click('#overviewPdf');
+    const pdf = await page.evaluate(() => window.pdfResult);
+    assert.ok(pdf.pages > 1); assert.ok(pdf.size > 1000);
+    await page.selectOption('#overviewStatus', 'draft');
+    assert.equal(await page.locator('#overviewRows td').nth(8).textContent(), 'Pending');
+    await page.fill('#overviewSearch', 'no matching staff');
+    assert.equal(await page.locator('#overviewPdf').isDisabled(), true);
+    assert.deepEqual(errors, []);
+    console.log('PASS: 501 appraisals, organisation isolation, inactive staff, escaped comments, filters, pending scores, XLS export data and multipage PDF.');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

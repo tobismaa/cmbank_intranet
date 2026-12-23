@@ -1,0 +1,476 @@
+/* Self-assessment presentation shared by the dashboard and appraisal page. */
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-content { border:1px solid #d9e5dc !important; border-radius:18px !important; box-shadow:0 24px 85px #102c2840 !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-header { padding:17px 22px !important; background:linear-gradient(110deg,#145b3c,#21834e) !important; border-bottom:1px solid #ffffff20 !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-header h2 { color:#fff !important; font-size:20px !important; font-weight:750 !important; letter-spacing:-.3px; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .close-modal { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid #ffffff45; border-radius:9px; color:#fff !important; background:#ffffff12; line-height:1; cursor:pointer; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-body { background:#f4f8f5 !important; padding:18px !important; }
+html body #performanceDetailModal #performanceSelfForm { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:14px !important; margin:0 !important; }
+html body #performanceDetailModal #performanceSelfForm > :not(.dashboard-self-reference) { grid-column:1 / -1; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference { margin:0 !important; padding:15px !important; border:1px solid #dce7df !important; border-radius:12px !important; background:#fff !important; box-shadow:0 2px 8px #153e2404 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference h3 { margin:0 0 10px !important; padding:0 0 9px !important; color:#24563a !important; font-size:12px !important; font-weight:750 !important; border-bottom:1px solid #e7eee9; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { grid-template-columns:minmax(100px,.9fr) minmax(0,1.3fr) !important; border:0 !important; border-bottom:1px solid #f0f3f1 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dt { background:transparent !important; color:#738076 !important; font-size:11px !important; font-weight:500 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dd { background:transparent !important; color:#172c20 !important; font-size:12px !important; font-weight:600 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-evaluation-title h3 { margin:5px 0 12px !important; color:#1a3f29 !important; font-size:14px !important; font-weight:750 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-layout { gap:14px !important; background:transparent !important; border:0 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav { padding:8px !important; border:1px solid #dce7df !important; border-radius:12px !important; background:#fff !important; gap:6px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab { border:1px solid transparent !important; border-radius:9px !important; padding:11px 12px !important; min-height:44px !important; background:transparent !important; color:#52675a !important; box-shadow:none !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab span { color:inherit !important; font-size:12px !important; font-weight:650 !important; line-height:1.5; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab:hover { background:#f0f6f2 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab.active { background:#e9f5ed !important; border-color:#badcc6 !important; color:#17673c !important; box-shadow:inset 3px 0 #249651 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-panes { padding:0 !important; border:0 !important; background:transparent !important; min-width:0; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head { padding:10px 2px !important; margin-bottom:10px !important; border-bottom:1px solid #dce7df !important; background:transparent !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head h4 { margin:0 !important; font-size:16px !important; font-weight:750 !important; color:#1c3f2b !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head > span { color:#62796a !important; border-radius:20px; padding:4px 9px; background:#e5efe8; font-size:10px; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row { padding:14px !important; border:1px solid #dce7df !important; border-radius:12px !important; background:#fff !important; box-shadow:0 2px 8px #153e2405 !important; gap:12px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row:focus-within { border-color:#7ab78e !important; box-shadow:0 0 0 3px #2496510c !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-criterion-title,.assessment-description) { color:#101b14 !important; font-size:13px !important; line-height:1.6 !important; font-weight:750 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .parameter-number-badge { background:#facc15 !important; color:#59420a !important; border:1px solid #edbf09 !important; width:27px; height:27px; min-width:27px; flex-basis:27px; box-shadow:0 2px 5px #b28c0012; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.assessment-field-label,.performance-rating-field,.performance-comment-field) { color:#5d7163 !important; font-size:9px !important; font-weight:600 !important; letter-spacing:.25px; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(select,textarea) { color:#111b14 !important; border:1px solid #d4dfd7 !important; border-radius:8px !important; background-color:#fcfefd !important; font-size:12px !important; box-shadow:none !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(select,textarea):focus { outline:2px solid #83b995 !important; outline-offset:1px; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) textarea::placeholder { color:#89958d; font-size:11px; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall { padding:14px !important; border:1px solid #dce7df; border-radius:12px; background:#fff; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall > label { color:#304b39 !important; font-size:12px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-submit { padding:12px 0 0 !important; border-top:1px solid #dce7df; gap:12px; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-submit p { color:#6b7d70 !important; font-size:11px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-submit button { border:1px solid #197940 !important; border-radius:9px !important; background:#168346 !important; color:#fff !important; padding:10px 18px !important; font-size:12px !important; box-shadow:0 4px 10px #16834618; }
+@media(max-width:768px) {
+ html body #performanceDetailModal #performanceSelfForm { grid-template-columns:minmax(0,1fr) !important; gap:12px !important; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-layout { grid-template-columns:minmax(0,1fr) !important; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav { position:static !important; }
+ html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-body { padding:12px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) :is(select,textarea) { font-size:16px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row { padding:12px !important; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { grid-template-columns:minmax(0,1fr) !important; }
+ html body #performanceDetailModal #performanceSelfForm .performance-self-submit { flex-wrap:wrap; }
+ html body #performanceDetailModal #performanceSelfForm .performance-self-submit button { width:100%; }
+}
+
+/* Final readable layout for the Staff self-assessment form. */
+@media(min-width:769px) {
+ html body #performanceDetailModal:has(#performanceSelfForm) #performanceSelfForm { padding:20px 24px 30px !important; gap:16px !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-layout { display:grid !important; grid-template-columns:220px minmax(0,1fr) !important; align-items:start !important; gap:18px !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .performance-self-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:14px !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .performance-self-card { min-width:0 !important; padding:14px !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .performance-self-head { display:grid !important; grid-template-columns:minmax(0,1fr) 150px !important; gap:12px !important; align-items:start !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .inline-assessment-comment { grid-column:1 / -1 !important; width:100% !important; max-width:none !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .inline-assessment-comment textarea { height:72px !important; min-height:72px !important; font-size:12px !important; }
+}
+
+/* Readable typography for the Staff Self Assessment form. */
+html body #performanceDetailModal:has(#performanceSelfForm) #performanceSelfForm { font-size:14px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference h3,
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-evaluation-title h3 { font-size:16px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dt,
+html body #performanceDetailModal:has(#performanceSelfForm) .assessment-field-label,
+html body #performanceDetailModal:has(#performanceSelfForm) .performance-rating-field { font-size:13px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dd,
+html body #performanceDetailModal:has(#performanceSelfForm) .performance-criterion-title,
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-tab span { font-size:14px !important; line-height:1.45 !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .performance-self-card select,
+html body #performanceDetailModal:has(#performanceSelfForm) .performance-self-card textarea,
+html body #performanceDetailModal:has(#performanceSelfForm) .performance-self-overall textarea { font-size:13px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .performance-perspective-head h4 { font-size:17px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-nav { font-size:14px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-tab { min-height:50px !important; padding:13px 14px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-tab span { font-size:14px !important; font-weight:700 !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference { padding:0 !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference h3 { padding:13px 16px !important; font-size:16px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dl { padding:10px 16px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dt { font-size:13px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dd { font-size:15px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-nav { font-size:16px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-tab { min-height:58px !important; padding:15px 16px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-perspective-tab span { font-size:16px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference h3 { padding:15px 18px !important; font-size:18px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dl { padding:12px 18px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dt { font-size:15px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .dashboard-self-reference dd { font-size:17px !important; }
+/* Direct selectors for browsers/themes that do not apply :has() rules. */
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference h3 { font-size:20px !important; line-height:1.25 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dt { font-size:16px !important; line-height:1.4 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dd { font-size:18px !important; line-height:1.4 !important; }
+/* Compact the actual content surfaces inside Self Assessment. */
+html body #performanceDetailModal #performanceSelfForm { padding:10px 14px 16px !important; gap:9px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference { margin:0 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference h3 { padding:9px 12px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl { padding:5px 12px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { padding:4px 0 !important; min-height:0 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-layout { gap:10px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav { padding:5px !important; gap:3px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab { min-height:42px !important; padding:9px 11px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-grid { gap:9px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-card { padding:9px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-head { gap:8px !important; }
+html body #performanceDetailModal #performanceSelfForm .inline-assessment-comment { margin-top:4px !important; padding:6px 8px !important; }
+html body #performanceDetailModal #performanceSelfForm .inline-assessment-comment textarea { height:120px !important; min-height:120px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) textarea.comment-input { height:120px !important; min-height:120px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) textarea.kpi-comment-input { height:120px !important; min-height:120px !important; }
+html body textarea.performance-comment-input { height:120px !important; min-height:120px !important; }
+html body textarea.performance-kpi-comment-input { height:120px !important; min-height:120px !important; }
+html body .dashboard-perspective-tab span { font-size:14px !important; font-weight:600 !important; }
+html body .performance-perspective-head h4 { font-size:16px !important; font-weight:700 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference h3 { padding:7px 10px !important; font-size:15px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl { padding:3px 10px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { padding:2px 0 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dt { font-size:12px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dd { font-size:14px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav { padding:3px !important; gap:2px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab { min-height:34px !important; padding:7px 9px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab span { font-size:13px !important; line-height:1.25 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav .dashboard-perspective-tab { min-height:62px !important; padding:17px 18px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav .dashboard-perspective-tab span { font-size:18px !important; line-height:1.35 !important; font-weight:800 !important; }
+
+html body #performanceDetailModal:has(#performanceSelfForm) .appraisal-feedback-form { padding:14px !important; border:1px solid #cddfd3 !important; border-radius:12px !important; background:#fff !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .appraisal-feedback-form h3 { margin:0 0 12px !important; color:#176448 !important; font-size:14px !important; }
+html body #performanceDetailModal:has(#performanceSelfForm) .appraisal-feedback-form textarea.form-control { display:block !important; min-height:100px !important; height:100px !important; border:1px solid #c8d9cd !important; border-radius:8px !important; background:#fff !important; color:#172c20 !important; }
+
+/* Self Assessment only — wider and taller writing workspace. */
+@media(min-width:769px) {
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-content.performance-detail-shell { width:min(1280px,98vw) !important; max-width:1280px !important; height:96vh !important; max-height:96vh !important; min-height:760px !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-body { height:calc(96vh - 72px) !important; max-height:calc(96vh - 72px) !important; overflow-y:auto !important; padding:20px !important; }
+}
+@media(max-width:768px) {
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-content.performance-detail-shell { width:98vw !important; max-width:98vw !important; height:96vh !important; max-height:96vh !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-body { height:calc(96vh - 64px) !important; max-height:calc(96vh - 64px) !important; overflow-y:auto !important; }
+}
+
+/* Final compact sizing for the two reference cards and perspective rail. */
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference { padding:0 !important; border-radius:8px !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference h3 { padding:5px 9px !important; font-size:13px !important; line-height:1.2 !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference dl { padding:2px 9px !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference dl > div { padding:1px 0 !important; min-height:0 !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference dt { font-size:10px !important; line-height:1.2 !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference dd { font-size:11px !important; line-height:1.2 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-layout { grid-template-columns:170px minmax(0,1fr) !important; gap:8px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav { padding:3px !important; gap:2px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav .dashboard-perspective-tab { min-height:30px !important; padding:5px 7px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav .dashboard-perspective-tab span { font-size:11px !important; line-height:1.2 !important; font-weight:650 !important; }
+@media(max-width:768px) {
+ html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-layout { grid-template-columns:minmax(0,1fr) !important; }
+}
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference h3 { font-size:12px !important; padding:4px 8px !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference dt { font-size:9px !important; }
+html body #performanceDetailModal #performanceSelfForm > .dashboard-self-reference dd { font-size:10px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-card .inline-assessment-comment textarea { height:82px !important; min-height:82px !important; }
+
+/* Distinct section surfaces and interaction states within the assessment. */
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) {
+ border:1px solid #cddfd3 !important; border-radius:14px !important; overflow:hidden; background:#fff !important; box-shadow:0 5px 16px #184c2e0b !important;
+}
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) h3 {
+ background:linear-gradient(100deg,#e1f3e7,#f1f8f4) !important; color:#165c36 !important; border:0 !important; border-left:4px solid #219653 !important; border-radius:8px !important; padding:12px 14px !important; margin:0 0 12px !important; font-size:14px !important; letter-spacing:.1px;
+}
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) h3::before { display:none !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block):nth-of-type(2) h3 { background:linear-gradient(100deg,#e8f0fb,#f5f8fd) !important; color:#254c76 !important; border-left-color:#608ab4 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { padding:6px 2px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-evaluation-title,.self-evaluation-heading) { background:linear-gradient(100deg,#165f3b,#258651) !important; border:0 !important; border-radius:10px !important; padding:13px 16px !important; margin:2px 0 14px !important; box-shadow:0 4px 12px #186c3b16; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-evaluation-title,.self-evaluation-heading) h3 { color:#fff !important; margin:0 !important; padding:0 !important; font-size:15px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-evaluation-title,.self-evaluation-heading) h3::before { display:none !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head { background:linear-gradient(100deg,#e5f2e9,#f3f8f5) !important; border:1px solid #d0e4d6 !important; border-radius:10px !important; padding:12px 14px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row { position:relative; border-top:3px solid #80b895 !important; box-shadow:0 4px 12px #173b240a !important; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row:hover { transform:translateY(-2px); border-color:#80b895 !important; box-shadow:0 8px 20px #173b2417 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row:focus-within { border-color:#249651 !important; box-shadow:0 0 0 3px #24965115,0 6px 18px #173b2412 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-criterion-title,.assessment-description) { background:transparent !important; border:0 !important; box-shadow:none !important; padding:2px 0 !important; font-size:11px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-head,.assessment-description-rating) { padding-bottom:12px !important; border-bottom:1px solid #e6eee8 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-head,.assessment-description-rating) small { display:inline-block; margin-top:8px; padding:3px 8px; border-radius:6px; background:#edf5ef; color:#375a43 !important; font-size:10px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .inline-assessment-comment { background:#f5f8f6 !important; border-radius:9px; padding:10px !important; margin:0 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-perspective-tab,.persp-nav-item) { transition:background .18s ease,box-shadow .18s ease,transform .18s ease; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-perspective-tab,.persp-nav-item):hover { background:#eaf4ed !important; transform:translateX(2px); }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-perspective-pane,.persp-pane).active { animation:assessment-section-enter .22s ease-out; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall { background:linear-gradient(120deg,#edf6f0,#fff) !important; border-left:4px solid #37995b !important; box-shadow:0 4px 12px #173b2408; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall > label { display:block; margin-bottom:10px; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-submit button { transition:background .18s ease,box-shadow .18s ease,transform .18s ease; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-submit button:hover { background:#106e38 !important; transform:translateY(-1px); box-shadow:0 6px 15px #16834630 !important; }
+@keyframes assessment-section-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) {
+ html body :is(#performanceSelfForm,#selfAppraisalForm) * { animation:none !important; transition:none !important; transform:none !important; }
+}
+
+/* Compact content and clearly defined overview cards. */
+html body #performanceDetailModal #performanceSelfForm { gap:10px !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-body { padding:12px !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) {
+ padding:0 !important; border:1px solid #c8ddcf !important; border-radius:12px !important; background:linear-gradient(135deg,#fff,#f0f7f2) !important; box-shadow:0 4px 12px #16482a10 !important;
+}
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) h3 {
+ margin:0 !important; border-radius:0 !important; border:0 !important; padding:10px 14px !important; background:linear-gradient(105deg,#185f3b,#2b8654) !important; color:#fff !important; font-size:11px !important; font-weight:700 !important;
+}
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block):nth-of-type(2) h3 {
+ background:linear-gradient(105deg,#285c58,#398078) !important; color:#fff !important; border:0 !important;
+}
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) :is(dl,.self-reference-table) { margin:0 !important; padding:6px 12px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { padding:5px 0 !important; min-height:0 !important; align-items:center; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference :is(dt,dd) { padding:3px 6px !important; margin:0 !important; line-height:1.4 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dd { font-weight:650 !important; color:#111 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-evaluation-title,.self-evaluation-heading) { padding:9px 12px !important; margin:0 0 9px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-layout { gap:10px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head { padding:8px 11px !important; margin-bottom:8px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-grid,.appraisal-metric-grid) { gap:9px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row { padding:10px !important; gap:8px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-head,.assessment-description-rating) { padding-bottom:7px !important; gap:10px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-criterion-title,.assessment-description) { font-size:12px !important; line-height:1.4 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-head,.assessment-description-rating) small { margin-top:4px !important; padding:2px 6px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .inline-assessment-comment { padding:7px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) textarea { min-height:48px !important; height:48px !important; padding:7px 9px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) select { min-height:34px !important; padding:6px 9px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall { padding:10px 12px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall > label { margin-bottom:6px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-submit { padding-top:8px !important; }
+@media(max-width:768px) {
+ html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) !important; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dt { font-size:10px !important; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dd { font-size:11px !important; overflow-wrap:anywhere; }
+}
+
+/* Denser assessment content without changing the dashboard zoom. */
+html body #performanceDetailModal #performanceSelfForm { gap:7px !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-body { padding:9px !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) h3 { padding:7px 11px !important; font-size:12px !important; }
+html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) :is(.dashboard-self-reference,.self-reference-block) :is(dl,.self-reference-table) { padding:4px 9px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference dl > div { padding:2px 0 !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference :is(dt,dd) { padding:2px 4px !important; font-size:11px !important; line-height:1.3 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-evaluation-title,.self-evaluation-heading) { padding:7px 10px !important; margin-bottom:7px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.dashboard-evaluation-title,.self-evaluation-heading) h3 { font-size:13px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-nav { padding:5px !important; gap:4px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab { padding:7px 9px !important; min-height:34px !important; }
+html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-tab span { font-size:11px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head { padding:6px 9px !important; margin-bottom:6px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head h4 { font-size:14px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-grid,.appraisal-metric-grid) { gap:7px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row { padding:8px !important; gap:6px !important; border-radius:9px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-criterion-title,.assessment-description) { font-size:11px !important; line-height:1.35 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .parameter-number-badge { width:23px !important; height:23px !important; min-width:23px !important; flex-basis:23px !important; font-size:11px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .inline-assessment-comment { padding:5px 7px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) :is(select,textarea) { font-size:11px !important; line-height:1.35 !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) select { min-height:30px !important; height:30px !important; padding:4px 7px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) textarea { min-height:72px !important; height:72px !important; padding:5px 7px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .self-reference-block h3 { font-size:11px !important; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .self-reference-block strong { font-size:10px !important; font-weight:600; }
+html body :is(#performanceSelfForm,#selfAppraisalForm) .self-reference-block span { font-size:11px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall { padding:8px 10px !important; }
+html body #performanceDetailModal #performanceSelfForm .performance-self-overall > label { font-size:11px !important; }
+@media(max-width:768px) {
+ html body :is(#performanceSelfForm,#selfAppraisalForm) :is(select,textarea) { font-size:16px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) select { min-height:36px !important; height:36px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) textarea { min-height:42px !important; height:42px !important; }
+}
+
+/* Smaller desktop assessment scale, including inherited oversized controls. */
+@media(min-width:769px) {
+ html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-body { zoom:.95; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference h3 { padding:6px 9px !important; font-size:11px !important; }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-self-reference :is(dt,dd) { font-size:10px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) .assessment-parameter-row { padding:6px !important; gap:4px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) :is(.performance-self-head,.assessment-description-rating) { padding-bottom:4px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) .performance-perspective-head h4 { font-size:12px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) .inline-assessment-comment { padding:4px 5px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) textarea { min-height:72px !important; height:72px !important; }
+}
+
+/* Narrower assessment shell and compact comment inputs. */
+@media(min-width:769px) {
+ html body :is(#performanceDetailModal,#appraisalModal):has(:is(#performanceSelfForm,#selfAppraisalForm)) .modal-content { width:90vw !important; max-width:1000px !important; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) .inline-assessment-comment { width:88% !important; max-width:88% !important; box-sizing:border-box; }
+ html body :is(#performanceSelfForm,#selfAppraisalForm) textarea { min-height:72px !important; height:72px !important; padding:4px 6px !important; box-sizing:border-box; }
+ html body #performanceDetailModal #performanceSelfForm .performance-self-overall textarea { width:88% !important; max-width:88% !important; min-height:34px !important; height:34px !important; }
+}
+
+/* Override the older, more specific full-width assessment rules. */
+@media(min-width:769px) {
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-content.performance-detail-shell,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-content.modal-lg {
+  width:min(940px,88vw) !important; max-width:940px !important; min-width:0 !important;
+ }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-pane .assessment-parameter-row .inline-assessment-comment,
+ html body #appraisalModal:has(#selfAppraisalForm) #selfAppraisalForm .assessment-parameter-row .inline-assessment-comment {
+  width:80% !important; max-width:80% !important; min-width:0 !important;
+ }
+ html body #performanceDetailModal #performanceSelfForm .dashboard-perspective-pane .assessment-parameter-row .inline-assessment-comment textarea,
+ html body #appraisalModal:has(#selfAppraisalForm) #selfAppraisalForm .assessment-parameter-row .inline-assessment-comment textarea {
+  width:100% !important; max-width:100% !important; height:28px !important; min-height:28px !important; padding:3px 6px !important; line-height:18px !important;
+ }
+ html body #performanceDetailModal #performanceSelfForm .performance-self-overall #performanceSelfComments {
+  width:80% !important; max-width:80% !important; height:30px !important; min-height:30px !important;
+ }
+}
+
+/* Supervisor review shares the compact self-assessment presentation. */
+html body #reviewModal.modal .modal-content.modal-lg { border:1px solid #d9e5dc !important; border-radius:14px !important; background:#f4f8f5 !important; box-shadow:0 24px 85px #102c2840 !important; }
+html body #reviewModal.modal .modal-header { background:linear-gradient(110deg,#145b3c,#21834e) !important; padding:12px 16px !important; }
+html body #reviewModal.modal .modal-header h2 { font-size:18px !important; }
+html body #reviewModal.modal .modal-body { background:#f4f8f5 !important; padding:10px !important; gap:9px !important; }
+html body #reviewModal.modal #supervisorReviewForm { gap:9px !important; font-size:11px !important; }
+html body #reviewModal.modal .review-summary { padding:10px 12px; border:1px solid #c8ddcf; border-top:4px solid #21834e; border-radius:12px; background:linear-gradient(135deg,#fff,#f0f7f2); box-shadow:0 4px 12px #16482a10; }
+html body #reviewModal.modal .rv-name { font-size:15px; }
+html body #reviewModal.modal .rv-role { font-size:11px; }
+html body #reviewModal.modal .rv-avatar { width:36px; height:36px; border-radius:10px; font-size:14px; }
+html body #reviewModal.modal .rv-stat { min-width:0; padding:6px 9px; border-radius:8px; }
+html body #reviewModal.modal .rv-stat strong { font-size:15px; }
+html body #reviewModal.modal .rv-stat span { font-size:9px; }
+html body #reviewModal.modal .rv-stats { gap:6px; flex-wrap:wrap; }
+html body #reviewModal.modal .rv-quote { padding:7px 10px; gap:4px; }
+html body #reviewModal.modal .rv-quote p { font-size:11px; line-height:1.4; }
+html body #reviewModal.modal .persp-layout { gap:10px; }
+html body #reviewModal.modal .persp-nav { padding:6px; border-radius:12px; }
+html body #reviewModal.modal .persp-nav-item { padding:7px; gap:6px; border-radius:9px; transition:background .18s,transform .18s; }
+html body #reviewModal.modal .persp-nav-item:hover { background:#eaf4ed; transform:translateX(2px); }
+html body #reviewModal.modal .persp-nav-item.active { background:#e9f5ed; border-color:#badcc6; box-shadow:inset 3px 0 #249651; }
+html body #reviewModal.modal .persp-name { font-size:12px; }
+html body #reviewModal.modal .persp-text small { font-size:10px; }
+html body #reviewModal.modal .persp-index { width:25px; height:25px; font-size:11px; }
+html body #reviewModal.modal .persp-pane-head { padding:8px 10px; background:linear-gradient(100deg,#e5f2e9,#f3f8f5); border:1px solid #d0e4d6; border-radius:10px; }
+html body #reviewModal.modal .persp-pane-head h4 { font-size:14px; }
+html body #reviewModal.modal .persp-pane-head :is(small,p) { font-size:10px; }
+html body #reviewModal.modal .review-param { border-radius:10px; border-top:3px solid #80b895; box-shadow:0 4px 12px #173b240a; transition:transform .18s,box-shadow .18s; }
+html body #reviewModal.modal .review-param:hover { transform:translateY(-2px); box-shadow:0 8px 20px #173b2417; }
+html body #reviewModal.modal .review-param:focus-within { border-color:#249651; box-shadow:0 0 0 3px #24965115; }
+html body #reviewModal.modal .rp-head { padding:8px 10px; }
+html body #reviewModal.modal .rp-name { color:#111; font-size:12px; line-height:1.4; font-weight:750; }
+html body #reviewModal.modal :is(.rp-supervisor,.review-staff-says) { padding:8px 10px; gap:6px; }
+
+/* Spacious self-assessment workspace: keep all fields visible without squeezing. */
+@media(min-width:769px) {
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-content.performance-detail-shell,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-content.modal-lg {
+  width:min(1180px,96vw) !important; max-width:1180px !important; height:min(92vh,920px) !important; max-height:92vh !important; min-height:680px !important;
+ }
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-body,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-body {
+  min-height:0 !important; height:calc(92vh - 72px) !important; max-height:calc(92vh - 72px) !important; overflow-y:auto !important; overflow-x:hidden !important; zoom:1 !important; padding:18px !important;
+ }
+}
+@media(max-width:768px) {
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-content.performance-detail-shell,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-content.modal-lg { width:96vw !important; max-width:96vw !important; height:94vh !important; max-height:94vh !important; }
+ html body #performanceDetailModal:has(#performanceSelfForm) .modal-body,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-body { height:calc(94vh - 64px) !important; max-height:calc(94vh - 64px) !important; overflow-y:auto !important; }
+}
+html body #reviewModal.modal .review-field-label { font-size:9px; }
+html body #reviewModal.modal .review-staff-comment { font-size:11px; line-height:1.4; padding:6px; }
+html body #reviewModal.modal .review-footer { padding:9px 12px; }
+html body #reviewModal.modal .review-footer .btn { min-height:34px !important; padding:6px 14px !important; font-size:11px !important; }
+@media(min-width:769px) {
+ html body #reviewModal.modal .modal-content.modal-lg { zoom:1; width:min(940px,88vw) !important; max-width:940px !important; height:94dvh !important; margin:auto !important; }
+ html body#staffDashboardPage[data-app-zoom="90"] #reviewModal.modal .modal-content.modal-lg { height:calc(94dvh / .9) !important; margin:auto !important; }
+ html body #reviewModal.modal .modal-body { zoom:.95; }
+ html body #reviewModal.modal .persp-layout { grid-template-columns:180px minmax(0,1fr); }
+ html body #reviewModal.modal .persp-pane.active { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ html body #reviewModal.modal .rp-body { grid-template-columns:1fr; }
+ html body #reviewModal.modal .review-staff-says { border-right:0; border-bottom:1px solid #e6eee8; }
+ html body #reviewModal.modal #supervisorReviewForm .review-supervisor-comment-field { width:80%; max-width:80%; }
+ html body #reviewModal.modal #supervisorReviewForm textarea.form-control { min-height:28px !important; height:28px !important; padding:3px 6px !important; font-size:11px !important; line-height:18px !important; }
+ html body #reviewModal.modal #supervisorReviewForm select.form-control { min-height:30px !important; height:30px !important; padding:4px 7px !important; font-size:11px !important; }
+}
+@media(max-width:768px) {
+ html body #reviewModal.modal .persp-layout { grid-template-columns:minmax(0,1fr); }
+ html body #reviewModal.modal .persp-pane.active { grid-template-columns:minmax(0,1fr); }
+ html body #reviewModal.modal .rv-stat { min-width:75px; }
+ html body #reviewModal.modal #supervisorReviewForm :is(select,textarea) { font-size:16px !important; }
+}
+@media(prefers-reduced-motion:reduce) { html body #reviewModal.modal * { transition:none !important; animation:none !important; transform:none !important; } }
+
+/* Shared assessment structure also applies when View opens a saved record. */
+html body #reviewModal.modal .review-reference-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+html body #reviewModal.modal .review-reference-card { overflow:hidden; border:1px solid #c8ddcf; border-radius:12px; background:linear-gradient(135deg,#fff,#f0f7f2); box-shadow:0 4px 12px #16482a10; }
+html body #reviewModal.modal .review-reference-card h3 { margin:0; padding:7px 11px; background:linear-gradient(105deg,#185f3b,#2b8654); color:#fff; font-size:12px; font-weight:700; }
+html body #reviewModal.modal .review-reference-card:nth-child(2) h3 { background:linear-gradient(105deg,#285c58,#398078); }
+html body #reviewModal.modal .review-reference-card dl { margin:0; padding:4px 9px; }
+html body #reviewModal.modal .review-reference-card dl > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:8px; padding:5px 3px; border-bottom:1px solid #e8efea; }
+html body #reviewModal.modal .review-reference-card dl > div:last-child { border-bottom:0; }
+html body #reviewModal.modal .review-reference-card :is(dt,dd) { margin:0; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+html body #reviewModal.modal .review-reference-card dt { color:#627268; }
+html body #reviewModal.modal .review-reference-card dd { color:#111; font-weight:600; }
+html body #reviewModal.modal .review-summary { background:transparent; border:0; padding:0; box-shadow:none; }
+html body #reviewModal.modal .rv-person { padding:10px 12px; border:1px solid #d4e2d8; border-radius:10px; background:#fff; }
+html body #reviewModal.modal .review-numbered-description { display:flex; align-items:flex-start; gap:8px; margin-top:4px; }
+html body #reviewModal.modal .review-parameter-number { display:grid; place-items:center; flex:0 0 23px; width:23px; height:23px; border:1px solid #edbf09; border-radius:50%; background:#facc15; color:#59420a; font-size:11px; font-weight:750; }
+html body #reviewModal.modal .review-overall { padding:10px 12px; border-left:4px solid #37995b; border-radius:12px; background:linear-gradient(120deg,#edf6f0,#fff); }
+html body #reviewModal.modal .review-overall-title { font-size:12px; }
+html body #reviewModal.modal[data-read-only="true"] :is(select:disabled,textarea:read-only) { opacity:1 !important; color:#111 !important; -webkit-text-fill-color:#111; background-color:#f5f9f6 !important; }
+@media(max-width:768px) { html body #reviewModal.modal .review-reference-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* One sizing contract for editable assessments and the saved review. */
+@media(min-width:769px) {
+ html body { --assessment-page-scale:1; }
+ html body[data-app-zoom="85"] { --assessment-page-scale:.85; }
+ html body#staffDashboardPage[data-app-zoom="90"] { --assessment-page-scale:.9; }
+ html body #performanceDetailModal.modal:has(#performanceSelfForm) .modal-content.performance-detail-shell,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-content.modal-lg,
+ html body#staffDashboardPage #reviewModal.modal .modal-content.modal-lg,
+ html body #reviewModal.modal .modal-content.modal-lg {
+  zoom:1 !important; width:min(940px,88vw) !important; max-width:940px !important; min-width:0 !important;
+  height:calc(90dvh / var(--assessment-page-scale)) !important;
+  min-height:calc(90dvh / var(--assessment-page-scale)) !important;
+  max-height:calc(90dvh / var(--assessment-page-scale)) !important;
+  margin:auto !important; padding:0 !important; box-sizing:border-box !important;
+ }
+ html body #performanceDetailModal.modal:has(#performanceSelfForm),
+ html body #appraisalModal.modal:has(#selfAppraisalForm),
+ html body #reviewModal.modal { align-items:center !important; justify-content:center !important; }
+ html body #reviewModal.modal .modal-body,
+ html body #performanceDetailModal.modal:has(#performanceSelfForm) .modal-body,
+ html body #appraisalModal.modal:has(#selfAppraisalForm) .modal-body { zoom:.95 !important; padding:9px !important; }
+ html body #reviewModal.modal .modal-header { padding:17px 22px !important; }
+ html body #reviewModal.modal .modal-header h2 { font-size:20px !important; }
+ html body #reviewModal.modal .review-head-icon,
+ html body #reviewModal.modal .review-head-text p { display:none !important; }
+ html body #reviewModal.modal #reviewEmployeeInfo { gap:7px !important; }
+ html body #reviewModal.modal .review-reference-grid { gap:7px !important; }
+ html body #reviewModal.modal .review-reference-card h3 { padding:6px 9px !important; font-size:11px !important; }
+ html body #reviewModal.modal .review-reference-card dl > div { padding:4px !important; }
+ html body #reviewModal.modal .review-reference-card :is(dt,dd) { font-size:10px !important; line-height:1.3 !important; }
+ html body #reviewModal.modal .rv-person { padding:6px 9px !important; gap:8px !important; }
+ html body #reviewModal.modal .rv-name { font-size:12px !important; }
+ html body #reviewModal.modal .rv-avatar { width:28px; height:28px; font-size:11px; }
+ html body #reviewModal.modal .rv-stat { padding:4px 6px; }
+ html body #reviewModal.modal .rv-stat strong { font-size:12px; }
+ html body #reviewModal.modal .rv-stat span { font-size:8px; }
+ html body #reviewModal.modal .rv-quote { padding:5px 8px; }
+ html body #reviewModal.modal .persp-pane.active { gap:7px !important; }
+ html body #reviewModal.modal .persp-pane-head { padding:6px 9px !important; margin:0 !important; }
+ html body #reviewModal.modal .persp-pane-head h4 { font-size:12px !important; }
+ html body #reviewModal.modal .review-param { border-radius:9px !important; }
+ html body #reviewModal.modal .rp-head { padding:6px !important; gap:4px !important; }
+ html body #reviewModal.modal .rp-name { font-size:11px !important; line-height:1.35 !important; }
+ html body #reviewModal.modal .rp-meta { gap:4px; }
+ html body #reviewModal.modal :is(.rp-weight,.rp-state) { font-size:9px; padding:2px 5px; }
+ html body #reviewModal.modal :is(.review-staff-says,.rp-supervisor) { padding:6px !important; gap:4px !important; }
+ html body #reviewModal.modal .review-staff-comment { padding:4px 6px; margin:3px 0 0; font-size:10px; }
+ html body #reviewModal.modal .review-rating-value { font-size:11px; padding:3px 7px; }
+ html body #reviewModal.modal .review-overall { padding:8px 10px !important; gap:5px !important; }
+ html body #reviewModal.modal .review-overall-hint { display:none; }
+ html body #reviewModal.modal #supervisorReviewForm #supervisorOverallComments { width:80% !important; max-width:80% !important; min-height:30px !important; height:30px !important; }
+ html body #reviewModal.modal[data-read-only="true"] .review-progress { display:none; }
+ html body #reviewModal.modal[data-read-only="true"] .review-footer { justify-content:flex-end; padding:7px 10px !important; }
+}
+
+@media(max-width:768px) {
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal.modal .modal-content.modal-lg { zoom:1 !important; width:calc(100vw - 16px) !important; max-width:calc(100vw - 16px) !important; height:90dvh !important; min-height:90dvh !important; max-height:90dvh !important; margin:auto !important; border-radius:14px !important; }
+ html body #reviewModal.modal #supervisorReviewForm textarea.form-control { min-height:42px !important; height:42px !important; padding:5px 7px !important; }
+}
+
+html body #supervisorLeaveDetailsModal { align-items:center !important; justify-content:center !important; padding:16px !important; background:#07160fa6; backdrop-filter:blur(5px); }
+html body #supervisorLeaveDetailsModal .modal-content { width:min(680px,100%) !important; max-width:680px !important; min-width:0 !important; height:auto !important; min-height:0 !important; max-height:88dvh !important; margin:auto !important; padding:0 !important; display:flex !important; flex-direction:column; overflow:hidden; border-radius:14px !important; }
+html body #supervisorLeaveDetailsModal .modal-header { background:linear-gradient(110deg,#145b3c,#21834e) !important; padding:14px 18px !important; }
+html body #supervisorLeaveDetailsModal .modal-header h2 { color:#fff !important; font-size:17px !important; margin:0; }
+html body #supervisorLeaveDetailsModal .close-modal { color:#fff !important; background:transparent; border:0; font-size:25px; cursor:pointer; }
+html body #supervisorLeaveDetailsModal .modal-body { padding:16px !important; overflow:auto !important; background:#f4f8f5; min-height:0; }
+html body #supervisorLeaveDetailsModal .leave-request-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
+html body #supervisorLeaveDetailsModal .leave-request-detail-grid > div { padding:10px 12px; border:1px solid #dce7df; border-radius:9px; background:#fff; }
+html body #supervisorLeaveDetailsModal dt { color:#617369; font-size:11px; margin-bottom:4px; }
+html body #supervisorLeaveDetailsModal dd { color:#111; font-size:13px; font-weight:600; margin:0; overflow-wrap:anywhere; }
+html body #supervisorLeaveDetailsModal .leave-request-reason { padding:12px; margin-top:12px; border-left:3px solid #37995b; background:#fff; border-radius:9px; }
+html body #supervisorLeaveDetailsModal .leave-request-reason h3 { font-size:12px; color:#24563a; margin:0 0 7px; }
+html body #supervisorLeaveDetailsModal .leave-request-reason p { font-size:13px; color:#111; white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+html body #supervisorLeaveDetailsModal .modal-footer { padding:10px 16px; display:flex; justify-content:flex-end; border-top:1px solid #dce7df; }
+@media(max-width:480px) { html body #supervisorLeaveDetailsModal .leave-request-detail-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Submitted reviews use HR's single comparison table instead of rating cards. */
+html body #reviewModal.modal[data-read-only="true"] .review-overall[hidden] { display:none !important; }
+html body #reviewModal.modal[data-read-only="true"] #supervisorReviewLayout { min-width:0; }
+html body #reviewModal.modal[data-read-only="true"] .hr-appraisal-summary + .hr-appraisal-summary { margin-top:12px; }
+html body #reviewModal.modal[data-read-only="true"] .approval-breakdown-heading { margin:0; padding:9px 11px; font-size:12px; color:#165c36; background:#edf6f0; }
+html body #reviewModal.modal[data-read-only="true"] .approval-perspective-table :is(td,th) { font-size:10px !important; padding:7px !important; }
+html body #reviewModal.modal[data-read-only="true"] .approval-perspective-table td strong { color:#111; }

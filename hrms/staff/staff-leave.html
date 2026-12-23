@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Request - CMBank HRIS</title>
+    <link rel="stylesheet" href="staff-style.css?v=20261021-form-padding">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/notifications.js?v=20261020-closing-date"></script>
+    <script src="../js/org-theme.js?v=20260710b"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <style>
+        body.staff-leave-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff;
+            color: #000;
+        }
+
+        .leave-ref-shell {
+            width: min(100%, 1080px);
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+            padding-bottom: 48px;
+        }
+
+        .leave-ref-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .leave-ref-brand {
+            color: #c5c5c5;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .leave-ref-links {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .leave-ref-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .leave-ref-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 3px solid transparent;
+            color: #000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .leave-ref-links a.active {
+            border-bottom-color: #ffbd17;
+        }
+
+        .leave-ref-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .leave-ref-icon {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.16);
+        }
+
+        .leave-ref-icon.blue { background: #16a34a; }
+        .leave-ref-icon.green { background: #338d18; }
+        .leave-ref-icon.yellow { background: #ffbd17; color: #16a34a; }
+
+        .leave-ref-content {
+            padding: 28px 38px 0;
+        }
+
+        .breadcrumb-bar {
+            min-height: 62px;
+            display: flex;
+            align-items: center;
+            padding: 0 38px;
+            margin-bottom: 18px;
+            background: #ffffff;
+            color: #000;
+            font-size: 14px;
+        }
+
+        .leave-ref-panel {
+            background: #ffffff;
+            padding: 34px 28px;
+        }
+
+        .leave-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 34px;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .leave-card-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(190px, 1fr));
+            gap: 20px;
+            overflow-x: auto;
+            padding: 0 0 34px;
+        }
+
+        .leave-balance-card {
+            min-height: 100px;
+            display: grid;
+            grid-template-columns: 78px minmax(0, 1fr);
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: 8px;
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .leave-balance-number {
+            width: 64px;
+            height: 64px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #16a34a;
+            font-size: 38px;
+            font-weight: 500;
+        }
+
+        .leave-balance-card strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .leave-balance-card button {
+            width: 125px;
+            border: 0;
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: #ffbd17;
+            color: #000;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .leave-history-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin: 28px 0 18px;
+        }
+
+        .leave-history-head h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .leave-history-actions {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .export-btn {
+            min-width: 130px;
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 20px;
+            background: #338d18;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .filter-icon {
+            font-size: 20px;
+        }
+
+        .leave-ref-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0;
+        }
+
+        .leave-ref-table th {
+            background: #dceafa;
+            padding: 15px 16px;
+            color: #000;
+            font-size: 12px;
+            text-align: left;
+            border: 0;
+        }
+
+        .leave-ref-table td {
+            padding: 15px 16px;
+            color: #000;
+            font-size: 12px;
+            border: 0;
+        }
+
+        .leave-ref-table tbody tr:nth-child(even) td {
+            background: #dceafa;
+        }
+
+        .leave-ref-table tbody tr:nth-child(odd) td {
+            background: #ffffff;
+        }
+
+        .leave-ref-table .action-btn,
+        .leave-ref-table .status {
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .hidden-leave-data {
+            display: none;
+        }
+
+        #leaveModal.modal {
+            background: rgba(15, 23, 42, 0.58);
+            padding: 18px;
+            backdrop-filter: blur(3px);
+        }
+
+        #leaveModal .modal-content {
+            width: min(92vw, 720px);
+            max-width: 720px;
+            max-height: calc(100dvh - 36px);
+            margin: 0 auto;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.32);
+            animation: staffModalPop 0.22s ease both;
+        }
+
+        #leaveModal .modal-header {
+            background: linear-gradient(135deg, #14532d, #166534);
+            border: 0;
+            justify-content: space-between;
+            position: relative;
+            min-height: 56px;
+            padding: 16px 20px;
+        }
+
+        #leaveModal .modal-header h2 {
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        #leaveModal .close-modal {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        #leaveModal .close-modal:hover {
+            background: rgba(255, 255, 255, 0.26);
+        }
+
+        #leaveModal .modal-body {
+            padding: 18px;
+            background: #f8fafc;
+        }
+
+        #leaveModal form {
+            display: grid;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+        }
+
+        #leaveModal .leave-form-note {
+            margin: 0;
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        #leaveModal .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        #leaveModal .form-group {
+            margin-bottom: 0;
+        }
+
+        #leaveModal .form-group label {
+            color: #334155;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        #leaveModal .form-control {
+            box-sizing: border-box;
+            min-height: 40px;
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+            box-shadow: none;
+        }
+
+        #leaveModal textarea.form-control {
+            min-height: 82px;
+            resize: vertical;
+        }
+
+        #leaveModal .form-control:focus {
+            border-color: #16a34a;
+            outline: none;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+        }
+
+        #leaveModal .muted {
+            color: #64748b;
+            font-size: 11.5px;
+            margin-bottom: 0 !important;
+        }
+
+        #leaveModal .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 2px;
+        }
+
+        #leaveModal .btn-primary {
+            background: linear-gradient(135deg, #15803d, #14532d);
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 12px 22px rgba(20, 83, 45, 0.22);
+        }
+
+        #leaveModal .btn-reset {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #475569;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: none;
+        }
+
+        @media (max-width: 840px) {
+            .leave-ref-nav {
+                grid-template-columns: 1fr;
+                height: auto;
+                padding: 18px 24px;
+            }
+
+            .leave-ref-links {
+                justify-content: flex-start;
+                overflow-x: auto;
+                gap: 24px;
+                height: 40px;
+            }
+
+            .leave-ref-content {
+                padding: 20px;
+            }
+
+            .leave-card-row,
+            #leaveModal .form-row,
+            #leaveModal .modal-actions {
+                grid-template-columns: 1fr;
+            }
+
+            #leaveModal.modal {
+                padding: 10px;
+            }
+
+            #leaveModal .modal-content {
+                max-height: calc(100dvh - 20px);
+            }
+
+            #leaveModal .modal-body {
+                padding: 12px;
+            }
+
+            #leaveModal form {
+                padding: 14px;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<script src="../js/kpi-core.js?v=20261017-five-point-ratings"></script>
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<link rel="stylesheet" href="../css/self-assessment-polish.css?v=20261018-shared-record-view">
+<link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+<script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="staff-leave-reference">
+    <div class="leave-ref-shell">
+        <header class="leave-ref-nav">
+            <div class="leave-ref-brand">Leave Application</div>
+            <nav class="leave-ref-links nav-menu" aria-label="Staff navigation">
+                <a href="staff-dashboard.html">Dashboard</a>
+                <a href="#" data-profile-trigger>My Profile</a>
+                <a class="active" href="staff-leave.html" data-leave-overview-trigger>Leave</a>
+                <a href="staff-payslips.html">Payslip</a>
+                <a href="staff-appraisal.html">Performance</a>
+                <a href="staff-deposits.html" data-deposit-trigger>Deposit Mobilization</a>
+                <a href="staff-approvals.html" data-supervisor-nav hidden style="display:none;">Approvals</a>
+            </nav>
+            <div class="leave-ref-icons">
+                <a class="leave-ref-icon green" href="#" data-staff-notifications-trigger aria-label="Notifications" title="Notifications">&#9993;<span class="ref-icon-badge notification-badge is-hidden" data-staff-notification-badge style="display:none;">0</span></a>
+                <a class="leave-ref-icon yellow" href="#" id="viewProfileMobile">&#128100;</a>
+                <a class="leave-ref-icon blue logout-button" href="#" id="logout" title="Logout" aria-label="Logout">Logout</a>
+            </div>
+        </header>
+
+        <main class="leave-ref-content">
+            <div class="breadcrumb-bar">Dashboard &gt; Apply for Leave</div>
+
+            <section class="leave-ref-panel">
+                <h1 class="leave-title">&#128214; Leave Application</h1>
+
+                <div class="leave-card-row">
+                    <article class="leave-balance-card">
+                        <div class="leave-balance-number" id="annualLeaveCard">60</div>
+                        <div>
+                            <strong>&#127958; Annual Leave</strong>
+                            <button type="button" class="leave-apply-btn" data-leave-type="Annual">Apply</button>
+                        </div>
+                    </article>
+                    <article class="leave-balance-card">
+                        <div class="leave-balance-number" id="casualLeaveCard">20</div>
+                        <div>
+                            <strong>&#129658; Casual Leave</strong>
+                            <button type="button" class="leave-apply-btn" data-leave-type="Casual">Apply</button>
+                        </div>
+                    </article>
+                    <article class="leave-balance-card">
+                        <div class="leave-balance-number" id="maternityLeaveCard">60</div>
+                        <div>
+                            <strong>&#129328; Maternity Leave</strong>
+                            <button type="button" class="leave-apply-btn" data-leave-type="Maternity">Apply</button>
+                        </div>
+                    </article>
+                    <article class="leave-balance-card">
+                        <div class="leave-balance-number" id="compassionateLeaveCard">30</div>
+                        <div>
+                            <strong>&#129309; Compassionate Leave</strong>
+                            <button type="button" class="leave-apply-btn" data-leave-type="Compassionate">Apply</button>
+                        </div>
+                    </article>
+                    <article class="leave-balance-card">
+                        <div class="leave-balance-number" id="examinationLeaveCard">5</div>
+                        <div>
+                            <strong>&#128218; Examination Leave</strong>
+                            <button type="button" class="leave-apply-btn" data-leave-type="Examination">Apply</button>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="leave-history-head">
+                    <h3>Leave History</h3>
+                    <div class="leave-history-actions">
+                        <span class="filter-icon">&#9660;</span>
+                        <button type="button" class="export-btn">Export &#128065;</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="leave-ref-table data-table">
+                        <thead>
+                            <tr>
+                                <th>Name(s)</th>
+                                <th>Duration(s)</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Type</th>
+                                <th>Reason(s)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaveList">
+                            <tr><td colspan="7" class="loading-message">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="hidden-leave-data">
+                    <span id="currentDate"></span>
+                    <span id="pendingCount">-</span>
+                    <span id="approvedCount">-</span>
+                    <span id="rejectedCount">-</span>
+                    <table><tbody id="leaveSummary"><tr><td>Loading...</td></tr></tbody></table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- New Leave Modal -->
+    <div id="leaveModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Leave Request</h2>
+                <span class="close-modal" data-close="leaveModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="leaveForm">
+                    <p class="leave-form-note">Complete the required details so HR can review your leave request and assign coverage properly.</p>
+                    <div class="form-group">
+                        <label>Leave Type</label>
+                        <select id="leaveType" class="form-control" required>
+                            <option value="Annual">&#127958; Annual Leave</option>
+                            <option value="Casual">&#129658; Casual Leave</option>
+                            <option value="Compassionate">&#129309; Compassionate Leave</option>
+                            <option value="Examination">&#128218; Examination Leave</option>
+                            <option value="Maternity">&#129328; Maternity Leave</option>
+                            <option value="Paternity">&#128104; Paternity Leave</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" id="startDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" id="endDate" class="form-control" disabled readonly required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Number of Days</label>
+                            <input type="number" id="leaveDays" class="form-control" min="1" max="365" step="1" aria-describedby="leaveBalanceMessage" required>
+                            <p id="leaveBalanceMessage" role="alert" style="color:#b42318;font-size:12px;margin:6px 0 0;"></p>
+                        </div>
+                        <div class="form-group">
+                            <label>Resumption Date</label>
+                            <input type="date" id="resumptionDate" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-group"><label for="reason">Reason for leave *</label><textarea id="reason" class="form-control" rows="2" required maxlength="2000"></textarea></div>
+                    <div class="form-group">
+                        <label>Attach handover document <span class="muted">(optional)</span></label>
+                        <input type="file" id="handoverFile" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Choose Relief Officer</label>
+                        <select id="relievingOfficer" class="form-control" required>
+                            <option value="">Select your relief officer</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary" id="submitLeaveBtn">Submit</button>
+                        <button type="reset" class="btn btn-reset">Reset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/staff-performance-summary.js?v=20261019-decimal-aggregate"></script>
+    <script src="staff-sidebar.js?v=20261021-form-padding-20"></script>
+    <script src="staff-common.js?v=20261017-five-point-ratings"></script>
+    <script src="staff-leave.js?v=20261019-leave-eligibility-balance"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>
+
+
+
+
+
+
+

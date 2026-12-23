@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Settings - CMBank HRIS</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <link rel="stylesheet" href="hr-style.css?v=20260915">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="../js/org-theme.js?v=20260711b"></script>
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <style>
+        body.hr-dashboard-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff !important;
+            color: #14532d;
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        body.hr-dashboard-reference .dashboard-container.modern {
+            display: block !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+
+        body.hr-dashboard-reference .sidebar,
+        body.hr-dashboard-reference .sidebar-overlay,
+        body.hr-dashboard-reference .sidebar-toggle-btn,
+        body.hr-dashboard-reference .sidebar-refresh-btn {
+            display: none !important;
+        }
+
+        body.hr-dashboard-reference .main-content,
+        body.hr-dashboard-reference.hr-ref-sidebar-shell .dashboard-container.modern .main-content {
+            width: min(100%, 1080px) !important;
+            min-height: 100vh !important;
+            margin: 0 auto !important;
+            padding: 0 0 28px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+        }
+
+        .hr-staff-layout-dashboard {
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 16px;
+            padding: 0 34px;
+            background: #ffffff;
+        }
+
+        .menu-button-ref {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .ref-top-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .ref-brand-mark {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .ref-brand-text span {
+            color: #16a34a;
+        }
+
+        .ref-top-links {
+            height: 100%;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 2px solid transparent;
+            color: #000000;
+            font-size: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .ref-top-links a.active {
+            border-bottom-color: #9aae72;
+        }
+
+        .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .ref-icon-circle {
+            position: relative;
+            width: 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 50%;
+            color: #ffffff;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.16);
+        }
+
+        .ref-icon-circle.blue { background: #233f98; }
+        .ref-icon-circle.green { background: #338d18; }
+        .ref-icon-circle.yellow { background: #ffbd17; color: #233f98; }
+
+        .ref-icon-badge {
+            position: absolute;
+            top: -4px;
+            right: -3px;
+            min-width: 15px;
+            height: 15px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #ff1d25;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .settings-wrap {
+            padding: 28px 46px;
+        }
+
+        .settings-title {
+            margin: 0 0 16px;
+            color: #16a34a;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .settings-intro {
+            max-width: 680px;
+            margin: 0 0 18px;
+            color: #52647a;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .settings-action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            max-width: 760px;
+        }
+
+        .settings-action-btn {
+            min-height: 112px;
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr);
+            align-items: center;
+            gap: 14px;
+            padding: 18px;
+            border: 1px solid #d7e3f4;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #14532d;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 14px 32px rgba(36, 63, 152, 0.08);
+            transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .settings-action-btn:hover {
+            transform: translateY(-2px);
+            border-color: #9db5f1;
+            box-shadow: 0 18px 34px rgba(36, 63, 152, 0.13);
+        }
+
+        .settings-action-btn__icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #eef5ff;
+            color: #16a34a;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .settings-action-btn strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .settings-action-btn strong + span {
+            display: block;
+            margin-top: 5px;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .settings-card {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .settings-card h2 {
+            margin: 0 0 6px;
+            color: #16a34a;
+            font-size: 15px;
+        }
+
+        .settings-card > p {
+            margin: 0 0 20px;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .settings-form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .settings-form label {
+            display: grid;
+            gap: 7px;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .settings-form textarea {
+            width: 100%;
+            min-height: 130px;
+            resize: vertical;
+            padding: 12px;
+            border: 1px solid #c9d8f5;
+            border-radius: 8px;
+            background: #f8fbff;
+            color: #334155;
+            font: inherit;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .settings-form input[type="number"] {
+            width: 100%;
+            min-height: 40px;
+            padding: 10px 12px;
+            border: 1px solid #c9d8f5;
+            border-radius: 8px;
+            background: #f8fbff;
+            color: #334155;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .settings-form textarea:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(36, 63, 152, 0.1);
+        }
+
+        .settings-form input[type="number"]:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(36, 63, 152, 0.1);
+        }
+
+        .weight-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .weight-field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .weight-field label {
+            color: #334155;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .weight-input-wrap {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weight-input-wrap span {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .weight-total {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .weight-total.valid {
+            color: #338d18;
+        }
+
+        .weight-total.invalid {
+            color: #dc2626;
+        }
+
+        .settings-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .save-settings-btn {
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 7px;
+            background: #16a34a;
+            color: #ffffff;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .save-settings-btn:hover {
+            background: #19327f;
+            transform: translateY(-1px);
+        }
+
+        .settings-status {
+            color: #338d18;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .settings-modal.modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            padding: 24px;
+            background: rgba(10, 27, 58, 0.42);
+            overflow-y: auto;
+        }
+
+        .settings-modal .modal-content {
+            width: min(94vw, 760px);
+            margin: 7vh auto 0;
+            border: 0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+            overflow: hidden;
+        }
+
+        .settings-modal .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid #e5eef9;
+            background: #f8fbff;
+        }
+
+        .settings-modal .modal-header h2 {
+            margin: 0;
+            color: #16a34a;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .settings-modal .close-modal {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            color: #52647a;
+            font-size: 24px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .settings-modal .close-modal:hover {
+            background: #eef5ff;
+            color: #16a34a;
+        }
+
+        .settings-modal .modal-body {
+            padding: 22px;
+        }
+
+        @media (max-width: 900px) {
+            .ref-top-nav {
+                grid-template-columns: 40px minmax(0, 1fr) auto;
+                gap: 10px;
+                padding: 9px 14px;
+            }
+
+            .menu-button-ref {
+                display: grid;
+                place-items: center;
+            }
+
+            .ref-top-brand {
+                grid-column: 2;
+            }
+
+            .ref-top-links {
+                position: absolute;
+                top: 60px;
+                left: 10px;
+                right: 10px;
+                z-index: 1000;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                height: auto;
+                max-height: 0;
+                overflow: hidden;
+                padding: 0;
+                border-radius: 14px;
+                background: #ffffff;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(-6px);
+                transition: max-height 220ms ease, padding 220ms ease, opacity 180ms ease, transform 180ms ease;
+            }
+
+            body.sidebar-open .ref-top-links {
+                max-height: min(70vh, 560px);
+                overflow-y: auto;
+                padding: 10px;
+                opacity: 1;
+                pointer-events: auto;
+                box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+                transform: translateY(0);
+            }
+
+            .ref-top-links a {
+                min-height: 38px;
+                justify-content: center;
+                border: 0;
+                border-radius: 8px;
+                background: #eef5ff;
+                color: #16a34a;
+                font-size: 11px;
+                font-weight: 800;
+            }
+
+            .ref-top-links a.active {
+                background: transparent;
+                color: #365a3d;
+                border-bottom: 2px solid #9aae72;
+                border-radius: 0;
+            }
+
+            .settings-wrap {
+                padding: 20px 14px;
+            }
+
+            .settings-card {
+                padding: 18px 14px;
+            }
+
+            .settings-modal.modal {
+                padding: 12px;
+            }
+
+            .settings-modal .modal-content {
+                width: min(100%, 540px);
+                margin: 12px auto 0;
+            }
+
+            .settings-modal .modal-body {
+                padding: 18px 14px;
+            }
+
+            .weight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <link rel="stylesheet" href="dashboard-design.css?v=20260912">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="workspace-design.css?v=20260918-compact-tables">
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" id="hrWorkspacePage" class="hr-dashboard-reference hr-redesign">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <section class="hr-staff-layout-dashboard" aria-label="HR settings">
+                <header class="ref-top-nav"></header>
+
+                <div class="settings-wrap">
+                    <h1 class="settings-title">Settings</h1>
+                    <p class="settings-intro">Choose a settings area to update. Each option opens in a focused window so you can make one or two changes without leaving the page.</p>
+
+                    <section class="settings-action-grid" aria-label="HR settings actions">
+                        <button type="button" class="settings-action-btn" data-settings-open="missionVisionSettingsModal">
+                            <span class="settings-action-btn__icon">MV</span>
+                            <span>
+                                <strong>Bank Mission &amp; Vision</strong>
+                                <span>Update the statements shown on HR and staff dashboards.</span>
+                            </span>
+                        </button>
+
+                        <button type="button" class="settings-action-btn" data-settings-open="performanceWeightsSettingsModal">
+                            <span class="settings-action-btn__icon">PW</span>
+                            <span>
+                                <strong>Performance Score Weights</strong>
+                                <span>Set Deposit, KPI, Self, and Supervisor score weights.</span>
+                            </span>
+                        </button>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="missionVisionSettingsModal" class="modal settings-modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Bank Mission &amp; Vision</h2>
+                <span class="close-modal" data-settings-close>&times;</span>
+            </div>
+            <div class="modal-body">
+                <section class="settings-card">
+                    <p>These statements appear in the dashboard purpose panel.</p>
+
+                    <form class="settings-form" id="missionVisionSettingsForm">
+                        <label>
+                            Mission statement
+                            <textarea id="missionSettingsInput" maxlength="500" placeholder="Enter the bank's mission statement"></textarea>
+                        </label>
+
+                        <label>
+                            Vision statement
+                            <textarea id="visionSettingsInput" maxlength="500" placeholder="Enter the bank's vision statement"></textarea>
+                        </label>
+
+                        <div class="settings-actions">
+                            <button type="submit" class="save-settings-btn">Save changes</button>
+                            <span class="settings-status" id="settingsStatus" role="status"></span>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="performanceWeightsSettingsModal" class="modal settings-modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Performance Score Weights</h2>
+                <span class="close-modal" data-settings-close>&times;</span>
+            </div>
+            <div class="modal-body">
+                <section class="settings-card">
+                    <p>Set how much each component contributes to the final performance score. The total must be 100%.</p>
+
+                    <form class="settings-form" id="performanceWeightsSettingsForm">
+                        <div class="weight-grid">
+                            <div class="weight-field">
+                                <label for="weightDepositSettings">Deposit Mobilization</label>
+                                <div class="weight-input-wrap">
+                                    <input type="number" id="weightDepositSettings" min="0" max="100" value="20">
+                                    <span>%</span>
+                                </div>
+                            </div>
+
+                            <div class="weight-field">
+                                <label for="weightKpiSettings">KPI</label>
+                                <div class="weight-input-wrap">
+                                    <input type="number" id="weightKpiSettings" min="0" max="100" value="35">
+                                    <span>%</span>
+                                </div>
+                            </div>
+
+                            <div class="weight-field">
+                                <label for="weightSelfSettings">Self Assessment</label>
+                                <div class="weight-input-wrap">
+                                    <input type="number" id="weightSelfSettings" min="0" max="100" value="15">
+                                    <span>%</span>
+                                </div>
+                            </div>
+
+                            <div class="weight-field">
+                                <label for="weightSupervisorSettings">Supervisor Assessment</label>
+                                <div class="weight-input-wrap">
+                                    <input type="number" id="weightSupervisorSettings" min="0" max="100" value="20">
+                                    <span>%</span>
+                                </div>
+                            </div>
+
+                            <div class="weight-field">
+                                <label for="weightTrainingSettings">Employee Development</label>
+                                <div class="weight-input-wrap">
+                                    <input type="number" id="weightTrainingSettings" min="0" max="100" value="10">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-actions">
+                            <button type="submit" class="save-settings-btn">Save weights</button>
+                            <span class="weight-total valid" id="performanceWeightTotal">Total: 100%</span>
+                            <span class="settings-status" id="performanceWeightsStatus" role="status"></span>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="hr-profile.js?v=20260930-shared-access"></script>
+    <script src="hr-sidebar.js?v=20261020-cmbank-hris"></script>
+    <script>
+        const SUPABASE_URL = 'https://lvzlsofjypgwzutnmkuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            uiPageSpinner?.show('Loading settings...');
+            try {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session?.user?.email) {
+                window.location.href = '../../index.html?login=1';
+                return;
+            }
+
+            const hrProfile = await window.getCurrentHRProfile(supabaseClient);
+            const organizationId = hrProfile.organization_id || '';
+            const storageKey = organizationId
+                ? `hrhub:mission-vision:org:${organizationId}`
+                : `hrhub:mission-vision:${session.user.email}`;
+            const legacyStorageKey = `hrhub:mission-vision:${session.user.email}`;
+            const missionInput = document.getElementById('missionSettingsInput');
+            const visionInput = document.getElementById('visionSettingsInput');
+            const form = document.getElementById('missionVisionSettingsForm');
+            const status = document.getElementById('settingsStatus');
+            const performanceWeightsForm = document.getElementById('performanceWeightsSettingsForm');
+            const performanceWeightsStatus = document.getElementById('performanceWeightsStatus');
+            const performanceWeightTotal = document.getElementById('performanceWeightTotal');
+            let performanceWeights = {
+                deposit: 20,
+                kpi: 35,
+                self: 15,
+                supervisor: 20,
+                training: 10
+            };
+
+            const performanceWeightInputs = {
+                deposit: document.getElementById('weightDepositSettings'),
+                kpi: document.getElementById('weightKpiSettings'),
+                self: document.getElementById('weightSelfSettings'),
+                supervisor: document.getElementById('weightSupervisorSettings'),
+                training: document.getElementById('weightTrainingSettings')
+            };
+
+            function performanceWeightStorageKey() {
+                return organizationId
+                    ? `hrhub_performance_weights_${organizationId}`
+                    : `hrhub_performance_weights_${session.user.email}`;
+            }
+
+            function normalizePerformanceWeights(weights = {}) {
+                if (!Object.prototype.hasOwnProperty.call(weights || {}, 'training')) {
+                    return { deposit: 20, kpi: 35, self: 15, supervisor: 20, training: 10 };
+                }
+                return {
+                    deposit: Math.max(0, Number(weights.deposit ?? 20) || 0),
+                    kpi: Math.max(0, Number(weights.kpi ?? 35) || 0),
+                    self: Math.max(0, Number(weights.self ?? 15) || 0),
+                    supervisor: Math.max(0, Number(weights.supervisor ?? 20) || 0),
+                    training: Math.max(0, Number(weights.training ?? 10) || 0)
+                };
+            }
+
+            function readPerformanceWeightInputs() {
+                return normalizePerformanceWeights({
+                    deposit: performanceWeightInputs.deposit?.value,
+                    kpi: performanceWeightInputs.kpi?.value,
+                    self: performanceWeightInputs.self?.value,
+                    supervisor: performanceWeightInputs.supervisor?.value,
+                    training: performanceWeightInputs.training?.value
+                });
+            }
+
+            function applyPerformanceWeightInputs() {
+                Object.entries(performanceWeightInputs).forEach(([key, input]) => {
+                    if (input) input.value = String(performanceWeights[key]);
+                });
+                updatePerformanceWeightTotal();
+            }
+
+            function updatePerformanceWeightTotal() {
+                const weights = readPerformanceWeightInputs();
+                const total = weights.deposit + weights.kpi + weights.self + weights.supervisor + weights.training;
+                if (performanceWeightTotal) {
+                    performanceWeightTotal.textContent = `Total: ${total}%`;
+                    performanceWeightTotal.classList.toggle('valid', total === 100);
+                    performanceWeightTotal.classList.toggle('invalid', total !== 100);
+                }
+                return total;
+            }
+
+            async function loadPerformanceWeights() {
+                try {
+                    const saved = localStorage.getItem(performanceWeightStorageKey());
+                    if (saved) performanceWeights = normalizePerformanceWeights(JSON.parse(saved));
+                } catch (error) {
+                    console.warn('Performance weights local load warning:', error);
+                }
+
+                if (organizationId) {
+                    try {
+                        const { data, error } = await supabaseClient
+                            .from('organizations')
+                            .select('performance_score_weights')
+                            .eq('id', organizationId)
+                            .maybeSingle();
+                        if (error) throw error;
+                        if (data?.performance_score_weights) {
+                            performanceWeights = normalizePerformanceWeights(data.performance_score_weights);
+                            localStorage.setItem(performanceWeightStorageKey(), JSON.stringify(performanceWeights));
+                        }
+                    } catch (error) {
+                        console.warn('Performance weights database load warning:', error);
+                    }
+                }
+
+                applyPerformanceWeightInputs();
+            }
+
+            async function savePerformanceWeights() {
+                const weights = readPerformanceWeightInputs();
+                const total = weights.deposit + weights.kpi + weights.self + weights.supervisor + weights.training;
+                if (total !== 100) {
+                    updatePerformanceWeightTotal();
+                    if (performanceWeightsStatus) performanceWeightsStatus.textContent = 'Weights must total 100%.';
+                    return;
+                }
+
+                performanceWeights = weights;
+                if (performanceWeightsStatus) performanceWeightsStatus.textContent = 'Saving weights...';
+                try {
+                    localStorage.setItem(performanceWeightStorageKey(), JSON.stringify(performanceWeights));
+                    if (organizationId) {
+                        const { error } = await supabaseClient
+                            .from('organizations')
+                            .update({ performance_score_weights: performanceWeights })
+                            .eq('id', organizationId);
+                        if (error) throw error;
+                    }
+                    if (performanceWeightsStatus) performanceWeightsStatus.textContent = 'Weights saved for performance scoring.';
+                    setTimeout(() => { if (performanceWeightsStatus) performanceWeightsStatus.textContent = ''; }, 4500);
+                } catch (error) {
+                    if (performanceWeightsStatus) performanceWeightsStatus.textContent = 'Saved here. Run the performance_score_weights migration to save for all HR users.';
+                    console.warn('Performance weights save warning:', error);
+                }
+            }
+
+            function openSettingsModal(id) {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                modal.style.display = 'block';
+                modal.setAttribute('aria-hidden', 'false');
+                const firstField = modal.querySelector('textarea, input:not([type="hidden"]), button, [tabindex]:not([tabindex="-1"])');
+                firstField?.focus?.();
+            }
+
+            function closeSettingsModal(modal) {
+                if (!modal) return;
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+            }
+
+            document.querySelectorAll('[data-settings-open]').forEach((button) => {
+                button.addEventListener('click', () => openSettingsModal(button.dataset.settingsOpen));
+            });
+
+            document.querySelectorAll('[data-settings-close]').forEach((button) => {
+                button.addEventListener('click', () => closeSettingsModal(button.closest('.settings-modal')));
+            });
+
+            document.querySelectorAll('.settings-modal').forEach((modal) => {
+                modal.addEventListener('click', (event) => {
+                    if (event.target === modal) closeSettingsModal(modal);
+                });
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'Escape') return;
+                document.querySelectorAll('.settings-modal').forEach((modal) => {
+                    if (modal.style.display === 'block') closeSettingsModal(modal);
+                });
+            });
+
+            Object.values(performanceWeightInputs).forEach((input) => {
+                input?.addEventListener('input', updatePerformanceWeightTotal);
+            });
+
+            performanceWeightsForm?.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                await savePerformanceWeights();
+            });
+
+            try {
+                const organizationValue = localStorage.getItem(storageKey);
+                const legacyValue = localStorage.getItem(legacyStorageKey);
+                const saved = JSON.parse(organizationValue || legacyValue || 'null');
+                if (!organizationValue && legacyValue && storageKey !== legacyStorageKey) {
+                    localStorage.setItem(storageKey, legacyValue);
+                }
+                missionInput.value = saved?.mission || '';
+                visionInput.value = saved?.vision || '';
+            } catch (error) {
+                console.warn('Mission and vision settings load warning:', error);
+            }
+
+            async function loadOrganizationPurpose() {
+                if (!organizationId) return null;
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('organizations')
+                        .select('*')
+                        .eq('id', organizationId)
+                        .maybeSingle();
+                    if (error) return null;
+                    const value = {
+                        mission: data?.mission_statement || data?.mission || data?.settings?.mission_statement || data?.settings?.mission,
+                        vision: data?.vision_statement || data?.vision || data?.settings?.vision_statement || data?.settings?.vision
+                    };
+                    if (value.mission || value.vision) return value;
+                } catch {}
+                return null;
+            }
+
+            async function saveOrganizationPurpose(statements) {
+                if (!organizationId) {
+                    return { global: false, reason: 'Organization was not found.' };
+                }
+
+                const attempts = [
+                    {
+                        name: 'mission_statement',
+                        run: () => supabaseClient
+                            .from('organizations')
+                            .update({
+                                mission_statement: statements.mission,
+                                vision_statement: statements.vision
+                            })
+                            .eq('id', organizationId)
+                    },
+                    {
+                        name: 'mission',
+                        run: () => supabaseClient
+                            .from('organizations')
+                            .update({
+                                mission: statements.mission,
+                                vision: statements.vision
+                            })
+                            .eq('id', organizationId)
+                    },
+                    {
+                        name: 'settings',
+                        run: async () => {
+                            const { data } = await supabaseClient
+                                .from('organizations')
+                                .select('*')
+                                .eq('id', organizationId)
+                                .maybeSingle();
+                            const settings = data?.settings && typeof data.settings === 'object' ? data.settings : {};
+                            return supabaseClient
+                                .from('organizations')
+                                .update({
+                                    settings: {
+                                        ...settings,
+                                        mission_statement: statements.mission,
+                                        vision_statement: statements.vision
+                                    }
+                                })
+                                .eq('id', organizationId);
+                        }
+                    }
+                ];
+
+                let lastError = null;
+                for (const attempt of attempts) {
+                    try {
+                        const result = await attempt.run();
+                        if (!result?.error) return { global: true, target: attempt.name };
+                        lastError = result.error;
+                    } catch (error) {
+                        lastError = error;
+                    }
+                }
+
+                return {
+                    global: false,
+                    reason: lastError?.message || 'Unable to update organization mission and vision.'
+                };
+            }
+
+            try {
+                const databasePurpose = await loadOrganizationPurpose();
+                if (databasePurpose?.mission || databasePurpose?.vision) {
+                    missionInput.value = databasePurpose.mission || '';
+                    visionInput.value = databasePurpose.vision || '';
+                    localStorage.setItem(storageKey, JSON.stringify(databasePurpose));
+                }
+            } catch (error) {
+                console.warn('Mission and vision database load warning:', error);
+            }
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const statements = {
+                    mission: missionInput.value.trim() || "Add the bank's mission statement.",
+                    vision: visionInput.value.trim() || "Add the bank's vision statement."
+                };
+
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(statements));
+                    status.textContent = 'Saving...';
+                    const result = await saveOrganizationPurpose(statements);
+                    status.textContent = result.global
+                        ? 'Saved for all staff.'
+                        : 'Saved here. Add mission_statement and vision_statement columns to apply for all staff.';
+                    window.__refreshHRPurpose?.();
+                    setTimeout(() => { status.textContent = ''; }, 4500);
+                } catch (error) {
+                    status.textContent = 'Unable to save changes.';
+                    console.warn('Mission and vision settings save warning:', error);
+                }
+            });
+
+            await loadPerformanceWeights();
+            } finally {
+                uiPageSpinner?.hide();
+            }
+        });
+    </script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+</body>
+</html>

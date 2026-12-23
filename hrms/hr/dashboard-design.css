@@ -1,0 +1,493 @@
+/* Dashboard-only layout. Shared HR navigation and action handlers remain active. */
+body.hr-redesign{--primary:#275f43;--primary-dark:#19452f;--text:#263e31;--muted:#7b8873;background:radial-gradient(ellipse at 90% 0,#e6eddc77,transparent 45%),#f6f7f1;color:var(--text);min-width:320px;min-height:100vh;height:auto;overflow-y:auto;zoom:.9}
+body.hr-redesign *{font-family:'DM Sans',sans-serif}body.hr-redesign h1,body.hr-redesign h2,body.hr-redesign h3{font-family:Manrope,sans-serif}body.hr-redesign .dashboard-container.modern{display:block!important;padding:0!important;margin:0!important;height:auto!important;min-height:100vh;overflow:visible!important;width:100%}body.hr-redesign .dashboard-container.modern .main-content{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;min-height:100vh;height:auto!important;overflow:visible!important;background:transparent;border:0;border-radius:0;box-shadow:none;zoom:1;transform:none}body.hr-redesign .hr-staff-layout-dashboard{display:block;padding:0;min-height:100vh;height:auto;overflow:visible}body.hr-redesign .sidebar-toggle-btn{display:none!important}
+body.hr-redesign .ref-top-nav{display:flex;align-items:center;gap:25px;min-height:78px;padding:15px max(28px,calc((100vw - 1380px)/2));position:sticky;top:0;z-index:100;background:#fafcf6ed;backdrop-filter:blur(18px);border-bottom:1px solid #dde5d4;box-shadow:0 2px 12px #29432a03;width:100%;overflow:visible}
+body.hr-redesign .ref-top-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#274a34;flex-shrink:0}.ref-brand-mark{height:38px;width:38px;display:grid;place-items:center;background:#244e37;color:#e5edca;border-radius:11px;font-size:13px;font-weight:800;box-shadow:inset 0 1px #ffffff20}.ref-brand-text{font:800 20px Manrope,sans-serif!important;letter-spacing:-.7px}.ref-brand-text>span{font:inherit!important;color:#849d64}
+body.hr-redesign .ref-top-links.nav-menu{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:thin}.ref-top-links a{display:flex;align-items:center;gap:4px;flex-shrink:0;padding:10px 9px;color:#76836b;font-size:10px;font-weight:500;white-space:nowrap;text-decoration:none;border-radius:7px;border:1px solid transparent;transition:background .2s,color .2s}.ref-top-links a.active{color:#365a3d;background:transparent;border-color:transparent;font-weight:700;box-shadow:inset 0 -2px #9aae72;border-radius:0}.ref-top-links a:hover{background:#edf2e4;color:#36562b}.ref-top-links a.active:hover{background:transparent}.ref-top-icons{display:flex;align-items:center;gap:7px;flex-shrink:0}.ref-icon-circle{width:31px;height:31px;display:grid;place-items:center;position:relative;border:1px solid #e0e7d7;border-radius:9px;background:#f1f5e9;color:#6a8056;font-size:13px;text-decoration:none;transition:background .2s}.ref-icon-circle:hover{background:#e1eace}.ref-icon-circle.yellow{border-radius:50%;color:#5e7949;background:#e3eccf;font-size:10px;font-weight:800}.ref-icon-badge{position:absolute;right:-3px;top:-5px;min-width:14px;padding:2px 3px;background:#a5654d;color:white;border-radius:8px;font-size:8px}.menu-button-ref{display:none;border:1px solid #dce5d1;border-radius:8px;background:#eef3e5;color:#456536;width:34px;height:34px;cursor:pointer}.ref-top-links .nav-badge{font-size:8px;min-width:13px;padding:2px 4px;border-radius:8px;background:#d8e5c1;color:#43612f}
+body.hr-redesign .ref-dashboard-wrap{width:min(1320px,calc(100% - 64px));max-width:none;margin:0 auto;padding:33px 0 25px;height:auto;overflow:visible;background:transparent}.dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.dash-kicker{font-size:8px;letter-spacing:1.8px;font-weight:700;color:#879576;margin:0 0 9px}.ref-page-title{font-size:32px;font-weight:700;line-height:1.25;letter-spacing:-1.2px;margin:0;color:#263f30}.ref-page-title>span{color:#8ca769}.dash-description{font-size:12px;line-height:1.8;color:#7e8a73;margin:8px 0 0}.intranet-link{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;padding:10px 13px;border:1px solid #dde5d4;border-radius:8px;background:#fafcf5;color:#71805f;font-size:10px;text-decoration:none}.intranet-link:hover{background:#edf3e2}.intranet-link span{font-size:15px}
+.ref-profile-banner{display:flex;align-items:center;gap:23px;min-height:188px;padding:30px 34px;background:radial-gradient(ellipse at 85% 15%,#73925233,transparent 55%),linear-gradient(115deg,#173f2e,#2e5439);border:1px solid #2a5039;border-radius:19px;position:relative;isolation:isolate;overflow:hidden;box-shadow:0 10px 24px #243d2a0c}.ref-profile-banner:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#d8e6b420 .8px,transparent .8px);background-size:19px 19px;mask-image:linear-gradient(90deg,transparent,#000);z-index:-1}.ref-profile-banner:after{content:'';width:260px;height:260px;position:absolute;right:18%;top:-130px;border:1px solid #d5e6b315;border-radius:50%;box-shadow:0 0 0 27px #d5e6b306,0 0 0 54px #d5e6b304;z-index:-1}.ref-hero-avatar{height:69px;width:69px;flex-shrink:0;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#dce8bf,#b6cd94);border:1px solid #e1edc4;color:#456537;font:800 22px Manrope,sans-serif!important;box-shadow:0 0 0 6px #e3edc60a;overflow:hidden}.ref-hero-avatar img{width:100%;height:100%;object-fit:cover}.ref-profile-copy{min-width:0;flex:1;position:relative;z-index:1}.hero-kicker{display:block;font-size:8px;letter-spacing:1.8px;color:#c1d4a1;margin-bottom:10px}.ref-profile-copy h2{font-size:27px;font-weight:600;letter-spacing:-.8px;color:#f3f6e8;line-height:1.3;margin:0}.ref-profile-copy p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 13px;font-size:10px;line-height:1.8;color:#b8cdb1;margin:12px 0 0}.ref-profile-copy p span+span{border-left:1px solid #cadfb433;padding-left:13px}.ref-edit-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 17px;border:1px solid #dceab8;border-radius:9px;background:#dce9b9;color:#35502a;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;position:relative;z-index:2;transition:transform .2s,background .2s}.ref-edit-btn:hover{background:#e8f1d0;transform:translateY(-2px)}.ref-edit-btn span{font-size:17px}.hero-team-art{width:115px;height:95px;position:relative;margin-right:14px;flex-shrink:0;opacity:.7;animation:team-float 7s ease-in-out infinite}.hero-team-art>span{position:absolute;bottom:10px;left:0;width:40px;height:43px;border-radius:22px 22px 7px 7px;border:1px solid #dcebc07a;background:#a1be7540;transform:rotate(-10deg)}.hero-team-art>span:before{content:'';position:absolute;left:10px;top:-26px;width:21px;height:21px;border-radius:50%;border:1px solid #dcebc088;background:#afc68c77}.hero-team-art>span:nth-child(2){left:33px;bottom:2px;width:47px;height:52px;background:#dce9b9cc;transform:none;z-index:1}.hero-team-art>span:nth-child(2):before{background:#dce9b9;left:12px}.hero-team-art>span:nth-child(3){left:73px;transform:rotate(10deg)}.hero-team-art i{position:absolute;inset:-15px;border:1px solid #dcebc020;border-radius:50%}
+.quick-actions-title{font-size:12px;font-weight:600;color:#566b46;margin:25px 0 13px}.quick-actions-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:27px}.quick-actions-row>a,.quick-actions-row>button{--tile:#eaf0dc;--tone:#6e8a50;display:flex;align-items:center;gap:12px;min-height:76px;width:100%;padding:16px;border:1px solid #e0e6d7;border-radius:12px;background:#fffefa;color:#435737;text-align:left;text-decoration:none;font-size:11px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}.quick-actions-row>:nth-child(2){--tile:#f3ecd9;--tone:#9b854e}.quick-actions-row>:nth-child(3){--tile:#e8efed;--tone:#60887c}.quick-actions-row>:nth-child(4){--tile:#efeaf2;--tone:#8d7b9c}.quick-actions-row>a:hover,.quick-actions-row>button:hover{transform:translateY(-3px);box-shadow:0 8px 19px #28402a0b;border-color:#c8d5b7}.quick-symbol{display:grid;place-items:center;height:36px;width:36px;flex-shrink:0;border-radius:10px;background:var(--tile);color:var(--tone);font-size:22px;font-weight:400}.quick-actions-row small{display:block;font-size:9px;font-weight:400;color:#8f9882;line-height:1.6;margin-top:4px}.quick-arrow{margin-left:auto;color:#9aa68b;font-size:16px}
+.ref-card-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}.ref-dashboard-card{grid-column:span 6;padding:23px;border:1px solid #dfe5d7;border-radius:16px;background:#fffefa;box-shadow:0 3px 12px #26412b03;min-width:0;overflow:hidden;transition:border-color .2s,box-shadow .2s}.ref-dashboard-card:hover{border-color:#cbd8bb;box-shadow:0 6px 20px #26412b08}.ref-dashboard-card:first-child{grid-column:1/-1;padding:23px 0 0}.ref-dashboard-card:first-child .ref-card-head{padding:0 23px}.ref-dashboard-card:nth-child(2){grid-column:span 7}.ref-dashboard-card:nth-child(3){grid-column:span 5}.ref-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px;min-height:25px}.ref-card-head h3{font-size:15px;font-weight:700;letter-spacing:-.3px;color:#314931;margin:0}.ref-card-head .dash-kicker{font-size:7px;letter-spacing:1.6px;margin-bottom:6px}.ref-menu-dot{font-size:20px;color:#a5af99}.ref-card-action{padding:6px 9px;border:1px solid #dce5d0;border-radius:6px;background:#f8faf2;color:#68834d;font-size:9px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}.ref-card-action:hover{background:#eaf1de}
+.hr-stat-card-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 0 8px}.hr-stat-tile{min-width:0;padding:6px 21px 18px;border-right:1px solid #e8ecdf;position:relative;cursor:pointer}.hr-stat-tile:last-child{border:0}.hr-stat-tile strong{display:block;font:700 clamp(23px,2.2vw,32px)/1.35 Manrope,sans-serif;color:#355237;letter-spacing:-.8px;overflow-wrap:anywhere;margin-bottom:9px}.hr-stat-tile span{display:block;font-size:10px;font-weight:600;color:#6c7e5a;line-height:1.6}.hr-stat-tile small{display:block;font-size:9px;color:#98a08d;margin-top:4px;line-height:1.6}.hr-stat-tile:hover{background:#f7faee}.chart-shell{height:255px;position:relative;width:100%;min-width:0}.department-chart-layout{display:flex;align-items:center;gap:22px;min-height:255px}.department-chart-canvas{position:relative;width:47%;max-width:205px;height:210px;flex-shrink:0}.legend-list{flex:1;min-width:0;display:grid;gap:12px;font-size:10px;color:#78866a}.legend-item{display:flex;align-items:center;gap:8px}.legend-item .legend-dot,.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}.legend-item strong{margin-left:auto}.empty-state-admin{padding:20px 5px;color:#8d997e;font-size:11px;line-height:1.8;background:transparent;border:0;text-align:center}
+body.hr-redesign .dashboard-table-wrap{overflow-x:auto;border:0;border-radius:0;max-height:340px;scrollbar-width:thin}body.hr-redesign .dashboard-mini-table{width:100%;min-width:480px;border-collapse:collapse;table-layout:auto;background:transparent;font-size:11px;margin:0}body.hr-redesign .dashboard-mini-table th{padding:12px 10px;border:0;border-bottom:1px solid #e1e8d7;background:#f2f6e9;color:#80916e;font-size:8px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap}body.hr-redesign .dashboard-mini-table td{padding:15px 10px;border:0;border-bottom:1px solid #edf0e4;background:transparent;color:#61734f;font-size:10px;line-height:1.7;vertical-align:middle;word-break:normal}body.hr-redesign .dashboard-mini-table tbody tr:hover{background:#f8faf3}body.hr-redesign .dashboard-mini-table tbody tr:last-child td{border-bottom:0}body.hr-redesign .dashboard-mini-table td[colspan]{padding:30px 12px;text-align:center;color:#96a188}body.hr-redesign .dashboard-mini-table th:first-child{border-radius:6px 0 0 6px}body.hr-redesign .dashboard-mini-table th:last-child{border-radius:0 6px 6px 0}body.hr-redesign .dashboard-mini-table small{color:#95a086;font-size:9px}.dashboard-mini-table .badge,.dashboard-mini-table .status-badge{font-size:8px;padding:4px 7px;border-radius:20px}.dash-footer{display:flex;justify-content:space-between;gap:15px;margin-top:29px;border-top:1px solid #dfe6d5;padding-top:19px;color:#97a088;font-size:9px}
+body.hr-redesign .modal{z-index:10000}body.hr-redesign .modal-content{border:1px solid #d9e3cd;border-radius:16px;max-width:min(680px,calc(100vw - 32px));max-height:90vh;overflow-y:auto}body.hr-redesign .modal-header{background:#f1f6e8;border-bottom:1px solid #dce6d0;padding:20px 25px}body.hr-redesign .modal-header h2{font-size:20px;color:#38562f}body.hr-redesign .modal-body{padding:24px}.superset-dashboard-modal__content{width:95vw!important;max-width:1400px!important}.hr-superset-frame{height:70vh;min-height:350px}.hr-superset-frame iframe{width:100%;height:100%;border:0}.hr-superset-status{font-size:12px;color:#7b8e69;margin-bottom:15px}.parameter-item{padding:15px;margin:12px 0;background:#f8faf3;border:1px solid #e1e9d6;border-radius:10px}.parameter-item .form-row{display:flex;gap:12px;flex-wrap:wrap}.parameter-item .form-group{flex:1;min-width:120px}.hr-redesign [role=link]{cursor:pointer}.hr-redesign a:focus-visible,.hr-redesign button:focus-visible,.hr-redesign [role=link]:focus-visible{outline:3px solid #a1ba7f;outline-offset:3px}.hr-redesign button:disabled{cursor:wait;opacity:.6}
+.dashboard-heading,.ref-profile-banner{animation:dash-enter .55s ease both}.ref-card-grid{animation:dash-enter .65s ease both}@keyframes dash-enter{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}@keyframes team-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:1200px){body.hr-redesign .ref-top-nav{gap:15px;padding:14px 23px;flex-wrap:wrap}.ref-top-icons{margin-left:auto}.ref-top-links.nav-menu{order:3;flex-basis:100%!important;justify-content:flex-start!important}.ref-top-brand{margin-right:auto}.hero-team-art{display:none}.hr-stat-tile{padding-inline:15px}.quick-actions-row>a,.quick-actions-row>button{padding:13px;gap:9px}.quick-actions-row small{font-size:8px}.department-chart-layout{gap:12px}}
+@media(max-width:900px){.hr-stat-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 0}.hr-stat-tile:nth-child(3){border:0}.ref-dashboard-card:nth-child(2),.ref-dashboard-card:nth-child(3){grid-column:span 6}.department-chart-layout{flex-direction:column;justify-content:center}.department-chart-canvas{width:100%;height:175px}.legend-list{width:100%;flex:0}.chart-shell{height:270px}.quick-actions-row{grid-template-columns:repeat(2,minmax(0,1fr))}.ref-profile-banner{padding:26px;gap:18px}.ref-profile-copy h2{font-size:23px}.ref-edit-btn{padding:11px 13px}.ref-profile-copy p{font-size:9px}.intranet-link{font-size:9px}}
+@media(max-width:640px){body.hr-redesign .ref-top-nav{min-height:65px;padding:14px 18px;gap:12px}.menu-button-ref{display:grid;place-items:center;order:0}.ref-top-brand{order:1}.ref-top-icons{order:2;margin-left:auto}.ref-brand-text{font-size:18px!important}.ref-brand-mark{width:33px;height:33px;font-size:11px}.ref-top-icons{gap:5px}.ref-icon-circle{width:28px;height:28px;font-size:11px}.ref-icon-circle.yellow{display:none}body.hr-redesign .ref-top-links.nav-menu{display:none;order:3;width:100%;flex:0 0 100%;max-height:60vh;overflow:auto;padding-top:10px}body.hr-redesign.sidebar-open .ref-top-links.nav-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ref-top-links a{font-size:11px;padding:12px;white-space:normal;min-height:40px}.ref-top-links a.active{border-color:#c9d9b3}body.hr-redesign .ref-dashboard-wrap{width:calc(100% - 32px);padding:25px 0 20px}.dashboard-heading{align-items:flex-start;gap:12px;margin-bottom:20px}.ref-page-title{font-size:27px}.dash-description{font-size:11px;max-width:310px}.dash-kicker{font-size:7px}.intranet-link{font-size:0;padding:7px 10px;gap:0}.intranet-link span{font-size:17px}.ref-profile-banner{flex-wrap:wrap;padding:23px;gap:17px;min-height:190px;border-radius:15px}.ref-hero-avatar{width:49px;height:49px;border-radius:14px;font-size:17px!important}.ref-profile-copy{flex:1;min-width:175px}.hero-kicker{font-size:6px;letter-spacing:1.2px}.ref-profile-copy h2{font-size:21px}.ref-profile-copy p{gap:4px 8px}.ref-profile-copy p span+span{padding-left:8px}.ref-edit-btn{margin-left:66px;min-height:39px;font-size:10px}.quick-actions-title{font-size:11px;margin-top:22px}.quick-actions-row{gap:10px;margin-bottom:21px}.quick-actions-row>a,.quick-actions-row>button{min-height:78px;padding:12px;gap:8px;font-size:10px}.quick-symbol{height:30px;width:30px;border-radius:8px;font-size:19px}.quick-arrow{display:none}.quick-actions-row small{font-size:8px}.ref-card-grid{gap:17px}.ref-dashboard-card,.ref-dashboard-card:nth-child(2),.ref-dashboard-card:nth-child(3){grid-column:1/-1;padding:19px}.ref-dashboard-card:first-child{padding:20px 0 5px}.ref-dashboard-card:first-child .ref-card-head{padding-inline:19px}.hr-stat-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 0}.hr-stat-tile{padding:4px 19px 13px;border-right:1px solid #e8ecdf!important}.hr-stat-tile:nth-child(2n){border:0!important}.hr-stat-tile strong{font-size:28px}.ref-card-head h3{font-size:14px}.ref-card-head .dash-kicker{font-size:6px}.ref-card-head{margin-bottom:17px}.department-chart-layout{flex-direction:row;min-height:205px}.department-chart-canvas{width:47%;height:185px}.legend-list{flex:1;width:auto;font-size:9px}.chart-shell{height:220px}.dash-footer{font-size:8px;line-height:1.6}.ref-dashboard-card:first-child .ref-menu-dot{font-size:18px}.hr-redesign .modal-body{padding:18px!important}}
+@media(max-width:380px){.ref-brand-text{font-size:16px!important}.ref-top-icons{gap:3px}body.hr-redesign .ref-top-nav{gap:8px;padding-inline:14px}.ref-profile-copy{min-width:150px}.ref-profile-copy h2{font-size:19px}.ref-profile-banner{padding:19px;gap:13px}.ref-edit-btn{margin-left:0}.quick-symbol{height:25px;width:25px;font-size:17px}.quick-actions-row>a,.quick-actions-row>button{padding:10px;font-size:9px}.quick-actions-row small{font-size:7px}.hr-stat-tile strong{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ref-edit-btn:hover,.quick-actions-row>a:hover,.quick-actions-row>button:hover{transform:none}}
+
+/* Override the legacy shared fixed-height shell only on this dashboard. */
+:is(#hrDashboardPage, #hrWorkspacePage){height:auto!important;overflow:auto!important;min-height:100vh!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-container.modern,:is(#hrDashboardPage, #hrWorkspacePage) .main-content,:is(#hrDashboardPage, #hrWorkspacePage) .hr-staff-layout-dashboard{height:auto!important;min-height:100vh!important;overflow:visible!important;padding-top:0!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-nav{position:sticky!important;top:0!important;left:auto!important;width:100%!important;max-width:none!important;transform:none!important;z-index:100!important;height:auto!important;overflow:visible!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap{height:auto!important;overflow:visible!important;min-height:0!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap *,:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-nav *{font-family:'DM Sans',sans-serif!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap h1,:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap h2,:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap h3,:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-tile strong{font-family:Manrope,sans-serif!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#82916f}
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-row .name{display:flex;align-items:center;gap:7px;min-width:0}
+
+:is(#hrDashboardPage, #hrWorkspacePage){background:radial-gradient(ellipse at 90% 0,#e6eddc77,transparent 45%),#f6f7f1!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-container.modern,:is(#hrDashboardPage, #hrWorkspacePage) .main-content,:is(#hrDashboardPage, #hrWorkspacePage) .hr-staff-layout-dashboard{width:100%!important;max-width:none!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap{width:min(1320px,calc(100% - 64px))!important;max-width:none!important;margin:0 auto!important;padding:33px 0 25px!important;background:transparent!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row>a,:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row>button{background:#fffefa!important;min-height:76px!important;padding:16px!important;color:#435737!important;border:1px solid #e0e6d7!important;border-radius:12px!important;box-shadow:none!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-card{background:#fffefa!important;border:1px solid #dfe5d7!important;box-shadow:0 3px 12px #26412b03!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-card-head{background:transparent!important;border:0!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-tile{background:transparent!important;border-top:0!important;border-bottom:0!important;border-left:0!important;box-shadow:none!important;border-radius:0!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-card-action{background:#f8faf2!important;color:#68834d!important;border:1px solid #dce5d0!important;box-shadow:none!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links .nav-badge{background:#d8e5c1!important;color:#43612f!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links .nav-badge[style*="display:none"],:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links .nav-badge[style*="display: none"]{display:none!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table th{background:#f2f6e9!important;color:#80916e!important;font-size:8px!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td{color:#61734f!important;font-size:10px!important;background:transparent!important}
+@media(max-width:640px){:is(#hrDashboardPage, #hrWorkspacePage) .ref-dashboard-wrap{width:calc(100% - 32px)!important;padding:25px 0 20px!important}:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row>a,:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row>button{padding:12px!important}}
+
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-page-title{font-size:32px!important;line-height:1.25!important;letter-spacing:-1.2px!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy h2{font-size:27px!important;line-height:1.3!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:flex!important;flex-wrap:wrap!important;font-size:10px!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row>a,:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row>button{justify-content:flex-start!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-card-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-tile strong{font-size:clamp(18px,1.8vw,26px)!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-tile #payrollTotal{font-family:Manrope,sans-serif!important;font-size:clamp(16px,1.6vw,24px)!important;font-weight:700!important;letter-spacing:-.8px!important;white-space:nowrap}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-nav{background:#fafcf6ed!important;box-shadow:0 2px 12px #29432a03!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-edit-btn{width:auto!important;min-width:0!important;flex:none!important}
+@media(max-width:900px){:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:640px){:is(#hrDashboardPage, #hrWorkspacePage) .ref-page-title{font-size:27px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy h2{font-size:21px!important}:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}:is(#hrDashboardPage, #hrWorkspacePage) .hr-stat-tile strong{font-size:28px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-banner{display:flex!important;flex-wrap:wrap!important;gap:17px!important;padding:23px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy{min-width:175px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy p{font-size:9px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-edit-btn{margin-left:66px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-nav{min-height:65px!important;padding:14px 18px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links.nav-menu{display:none!important}:is(#hrDashboardPage, #hrWorkspacePage).sidebar-open .ref-top-links.nav-menu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:380px){:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy{min-width:150px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy h2{font-size:19px!important}:is(#hrDashboardPage, #hrWorkspacePage) .ref-edit-btn{margin-left:0!important}}
+
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links.nav-menu{gap:8px!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links a{font-size:13px!important;font-weight:700!important;text-transform:uppercase;padding-inline:10px!important}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-top-links a.active{font-weight:800!important}
+
+/* Keep chart and table rows on the same column and header guides. */
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    gap: 22px !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-card-grid > .ref-dashboard-card {
+    grid-column: auto !important;
+    padding: 23px;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-card-grid > .ref-dashboard-card:first-child {
+    grid-column: 1 / -1 !important;
+    padding: 23px 0 0;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-card-grid > .ref-dashboard-card:not(:first-child) .ref-card-head {
+    height: 48px;
+    min-height: 48px;
+    margin: 0 0 18px !important;
+    padding: 0 !important;
+    align-items: center;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .chart-shell,
+:is(#hrDashboardPage, #hrWorkspacePage) .department-chart-layout {
+    height: 260px !important;
+    min-height: 260px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .department-chart-layout {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+    align-items: center;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .department-chart-canvas {
+    width: 100% !important;
+    max-width: 220px !important;
+    height: 220px !important;
+    margin: 0 auto;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-list { width: 100%; min-width: 0; }
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 8px 0;
+    background: transparent !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-row .name { align-items: flex-start; line-height: 1.6; overflow-wrap: anywhere; }
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-dot { margin-top: 4px; }
+:is(#hrDashboardPage, #hrWorkspacePage) .legend-row > span:last-child { white-space: nowrap; line-height: 1.6; }
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-menu-dot { background: transparent !important; line-height: 1; }
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table th { text-align: left !important; }
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-table-wrap { margin: 0 !important; }
+@media (max-width: 1000px) and (min-width: 761px) {
+    :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-layout { grid-template-columns: 1fr; gap: 8px; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-canvas { height: 165px !important; max-width: 165px !important; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .legend-list { max-height: 87px; overflow-y: auto; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .legend-row { padding: 3px 0; }
+}
+@media (max-width: 760px) {
+    :is(#hrDashboardPage, #hrWorkspacePage) .ref-card-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 17px !important; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .ref-card-grid > .ref-dashboard-card { padding: 19px; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .chart-shell, :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-layout { height: 240px !important; min-height: 240px !important; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-layout { grid-template-columns: minmax(120px, 0.9fr) minmax(0, 1.1fr); gap: 14px; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-canvas { height: 170px !important; max-width: 170px !important; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .legend-row { font-size: 9px; gap: 7px; }
+}
+@media (max-width: 380px) {
+    :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-layout { grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr); gap: 10px; }
+    :is(#hrDashboardPage, #hrWorkspacePage) .department-chart-canvas { height: 135px !important; }
+}
+
+/* Readable table typography at desktop and mobile sizes. */
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table {
+    min-width: 560px;
+    font-size: 11px !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table th {
+    padding: 10px 9px !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    letter-spacing: .3px !important;
+    color: #263b28 !important;
+    background: #e9efdf !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td {
+    padding: 10px 9px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+    color: #202b23 !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td:first-child {
+    font-weight: 600 !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td :is(span, a, strong, p, div) {
+    font-size: inherit !important;
+    color: inherit !important;
+    line-height: inherit !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td small {
+    font-size: 9px !important;
+    color: #4e5b4e !important;
+    line-height: 1.45 !important;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td :is(.status, .badge, .status-badge) {
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    padding: 3px 7px !important;
+    white-space: nowrap;
+}
+:is(#hrDashboardPage, #hrWorkspacePage) .dashboard-mini-table td[colspan] {
+    color: #52604c !important;
+}
+
+/* Apply the dashboard visual language to the shared HR page shell. */
+body.hr-redesign {
+    background: radial-gradient(ellipse at 90% 0, #e6eddc77, transparent 45%), #f6f7f1 !important;
+    color: #263e31 !important;
+}
+body.hr-redesign .dashboard-container.modern,
+body.hr-redesign .dashboard-container.modern .main-content,
+body.hr-redesign .hr-staff-layout-dashboard {
+    background: transparent !important;
+}
+body.hr-redesign .ref-top-nav {
+    background: #fafcf6ed !important;
+    border-bottom: 1px solid #dde5d4 !important;
+    box-shadow: 0 2px 12px #29432a03 !important;
+}
+body.hr-redesign .ref-top-links a {
+    color: #76836b !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    padding-inline: 10px !important;
+}
+body.hr-redesign .ref-top-links a.active {
+    color: #365a3d !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    border-bottom: 2px solid #9aae72 !important;
+    box-shadow: none !important;
+    font-weight: 800 !important;
+}
+body.hr-redesign .hr-staff-layout-dashboard .ref-top-links a {
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+body.hr-redesign .hr-staff-layout-dashboard .ref-top-links a.active {
+    border-bottom: 2px solid #9aae72 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body.hr-redesign .dashboard-container.modern,
+body.hr-redesign .dashboard-container.modern .main-content,
+body.hr-redesign .hr-staff-layout-dashboard {
+    width: 100% !important;
+    max-width: none !important;
+}
+body.hr-redesign .dashboard-container.modern .main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+body.hr-redesign .hr-staff-layout-dashboard .ref-top-nav {
+    width: min(1320px, calc(100% - 64px)) !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+    min-height: 78px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 25px !important;
+    padding: 15px max(28px, calc((100vw - 1380px) / 2)) !important;
+}
+body.hr-redesign .hr-staff-layout-dashboard .ref-dashboard-wrap {
+    width: min(1320px, calc(100% - 64px)) !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+}
+@media (max-width: 640px) {
+    body.hr-redesign .hr-staff-layout-dashboard .ref-top-nav {
+        width: calc(100% - 32px) !important;
+        margin: 0 auto !important;
+        min-height: 65px !important;
+        padding: 14px 18px !important;
+        gap: 12px !important;
+    }
+    body.hr-redesign .hr-staff-layout-dashboard .ref-dashboard-wrap {
+        width: calc(100% - 32px) !important;
+    }
+}
+
+@media(max-width:640px){body.hr-redesign{zoom:1!important}}
+
+.ref-top-icons #logout.logout-button {
+    width: auto;
+    height: 31px;
+    min-width: 0;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #f1f5e9;
+    color: #5f7550;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+}
+.ref-top-icons #logout.logout-button:hover {
+    background: #e1eace;
+    color: #36562b;
+}
+@media(max-width:640px) {
+    .ref-top-icons #logout.logout-button {
+        height: 28px;
+        padding: 0 9px;
+        font-size: 9px;
+    }
+}
+
+/* Compact profile banner across HR dashboard pages. */
+body.hr-redesign .ref-profile-banner,
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-banner {
+    min-height: 128px !important;
+    padding: 20px 26px !important;
+    gap: 17px !important;
+    border-radius: 15px !important;
+}
+body.hr-redesign .ref-profile-banner::after,
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-banner::after {
+    width: 190px !important;
+    height: 190px !important;
+    top: -100px !important;
+}
+body.hr-redesign .ref-hero-avatar,
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-hero-avatar {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 15px !important;
+    font-size: 17px !important;
+}
+body.hr-redesign .ref-profile-copy h2,
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy h2 {
+    font-size: 22px !important;
+    line-height: 1.25 !important;
+}
+body.hr-redesign .ref-profile-copy p,
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy p {
+    margin-top: 7px !important;
+    font-size: 9px !important;
+    line-height: 1.55 !important;
+}
+body.hr-redesign .hero-kicker,
+:is(#hrDashboardPage, #hrWorkspacePage) .hero-kicker {
+    margin-bottom: 7px !important;
+    font-size: 7px !important;
+}
+body.hr-redesign .hero-team-art,
+:is(#hrDashboardPage, #hrWorkspacePage) .hero-team-art {
+    width: 86px !important;
+    height: 68px !important;
+    margin-right: 5px !important;
+}
+body.hr-redesign .ref-edit-btn,
+:is(#hrDashboardPage, #hrWorkspacePage) .ref-edit-btn {
+    min-height: 34px !important;
+    padding: 8px 13px !important;
+    font-size: 10px !important;
+}
+@media(max-width:640px) {
+    body.hr-redesign .ref-profile-banner,
+    :is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-banner {
+        min-height: 112px !important;
+        padding: 16px 18px !important;
+        gap: 12px !important;
+    }
+    body.hr-redesign .ref-hero-avatar,
+    :is(#hrDashboardPage, #hrWorkspacePage) .ref-hero-avatar {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+        font-size: 15px !important;
+    }
+    body.hr-redesign .ref-profile-copy h2,
+    :is(#hrDashboardPage, #hrWorkspacePage) .ref-profile-copy h2 {
+        font-size: 18px !important;
+    }
+}
+
+/* Topbar action buttons should feel clickable, but never open panels on hover. */
+.ref-top-icons :is(#topNotificationBtn, [data-chat-open="true"], #logout) {
+    transition: transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+.ref-top-icons :is(#topNotificationBtn, [data-chat-open="true"], #logout):hover,
+.ref-top-icons :is(#topNotificationBtn, [data-chat-open="true"], #logout):focus-visible {
+    transform: translateY(-2px);
+    background: #e1eace !important;
+    color: #36562b !important;
+    border-color: #c9dab8 !important;
+    box-shadow: 0 7px 16px #23412c14 !important;
+}
+.ref-top-icons :is(#topNotificationBtn, [data-chat-open="true"], #logout):active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px #23412c10 !important;
+}
+
+/* Final logout normalization across HR pages. */
+body.hr-redesign .ref-top-icons #logout.logout-button,
+#hrWorkspacePage .ref-top-icons #logout.logout-button,
+#hrDashboardPage .ref-top-icons #logout.logout-button {
+    width: auto !important;
+    min-width: 64px !important;
+    max-width: none !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    padding: 0 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    border: 1px solid #c9dab8 !important;
+    border-radius: 8px !important;
+    background: #edf5e7 !important;
+    color: #36562b !important;
+    box-shadow: 0 2px 6px #23412c08 !important;
+    font: 700 10px/1 'DM Sans', sans-serif !important;
+    letter-spacing: 0 !important;
+    text-decoration: none !important;
+}
+body.hr-redesign .ref-top-icons #logout.logout-button:hover,
+body.hr-redesign .ref-top-icons #logout.logout-button:focus-visible,
+#hrWorkspacePage .ref-top-icons #logout.logout-button:hover,
+#hrWorkspacePage .ref-top-icons #logout.logout-button:focus-visible,
+#hrDashboardPage .ref-top-icons #logout.logout-button:hover,
+#hrDashboardPage .ref-top-icons #logout.logout-button:focus-visible {
+    transform: translateY(-2px) !important;
+    background: #275f43 !important;
+    color: #ffffff !important;
+    border-color: #275f43 !important;
+    box-shadow: 0 7px 16px #23412c24 !important;
+}
+@media(max-width:640px) {
+    body.hr-redesign .ref-top-icons #logout.logout-button,
+    #hrWorkspacePage .ref-top-icons #logout.logout-button,
+    #hrDashboardPage .ref-top-icons #logout.logout-button {
+        min-width: 58px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 10px !important;
+        font-size: 9px !important;
+    }
+}
+
+/* Cool professional action palette. */
+body.hr-redesign :is(.quick-actions-row > a, .quick-actions-row > button),
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.quick-actions-row > a, .quick-actions-row > button) {
+    background: #fbfcfd !important;
+    border: 1px solid #dbe6ea !important;
+    color: #2d4652 !important;
+    box-shadow: 0 4px 12px #203a4210 !important;
+    transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease !important;
+}
+body.hr-redesign :is(.quick-actions-row > a, .quick-actions-row > button):hover,
+body.hr-redesign :is(.quick-actions-row > a, .quick-actions-row > button):focus-visible,
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.quick-actions-row > a, .quick-actions-row > button):hover,
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.quick-actions-row > a, .quick-actions-row > button):focus-visible {
+    background: #eef5f6 !important;
+    border-color: #adc8cc !important;
+    color: #1f5558 !important;
+    box-shadow: 0 10px 22px #203a4217 !important;
+}
+body.hr-redesign .quick-symbol,
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-symbol {
+    background: #e8f3f1 !important;
+    color: #25635f !important;
+}
+body.hr-redesign .quick-actions-row > :nth-child(2) .quick-symbol,
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row > :nth-child(2) .quick-symbol {
+    background: #edf2f8 !important;
+    color: #3f5f86 !important;
+}
+body.hr-redesign .quick-actions-row > :nth-child(3) .quick-symbol,
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row > :nth-child(3) .quick-symbol {
+    background: #eef3ee !important;
+    color: #4f6f58 !important;
+}
+body.hr-redesign .quick-actions-row > :nth-child(4) .quick-symbol,
+:is(#hrDashboardPage, #hrWorkspacePage) .quick-actions-row > :nth-child(4) .quick-symbol {
+    background: #f1f0f7 !important;
+    color: #665d8f !important;
+}
+body.hr-redesign :is(.btn-primary, .primary-button, .save-settings-btn, .ref-edit-btn, .ref-card-action):not(#logout),
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.btn-primary, .primary-button, .save-settings-btn, .ref-edit-btn, .ref-card-action):not(#logout) {
+    background: #25635f !important;
+    border-color: #25635f !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px #214f5220 !important;
+}
+body.hr-redesign :is(.btn-primary, .primary-button, .save-settings-btn, .ref-edit-btn, .ref-card-action):not(#logout):hover,
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.btn-primary, .primary-button, .save-settings-btn, .ref-edit-btn, .ref-card-action):not(#logout):hover {
+    background: #1b4f4b !important;
+    border-color: #1b4f4b !important;
+    color: #ffffff !important;
+}
+body.hr-redesign :is(.btn-secondary, .settings-action-btn, .action-btn):not(.success):not(.danger):not(.approve):not(.reject):not(.primary):not(#logout),
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.btn-secondary, .settings-action-btn, .action-btn):not(.success):not(.danger):not(.approve):not(.reject):not(.primary):not(#logout) {
+    background: #f3f7f9 !important;
+    border-color: #d5e3ea !important;
+    color: #38566b !important;
+    box-shadow: 0 4px 12px #203a420b !important;
+}
+body.hr-redesign :is(.btn-success, .action-btn.success, .action-btn.approve):not(#logout),
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.btn-success, .action-btn.success, .action-btn.approve):not(#logout) {
+    background: #2f7d5f !important;
+    border-color: #2f7d5f !important;
+    color: #ffffff !important;
+}
+body.hr-redesign :is(.btn-danger, .action-btn.danger, .action-btn.reject):not(#logout),
+:is(#hrDashboardPage, #hrWorkspacePage) :is(.btn-danger, .action-btn.danger, .action-btn.reject):not(#logout) {
+    background: #b35a5a !important;
+    border-color: #b35a5a !important;
+    color: #ffffff !important;
+}

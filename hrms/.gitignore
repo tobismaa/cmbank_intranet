@@ -1,0 +1,11 @@
+# Local credentials and generated files
+hrhub-b943c-firebase-adminsdk-*.json
+firebase-functions/node_modules/
+
+**/node_modules/
+.firebase/
+.tmp/
+**/firebase-debug.log
+**/.env*
+!**/.env.example
+**/service-account.json

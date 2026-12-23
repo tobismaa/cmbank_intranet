@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /organizations/{organizationId}/{allPaths=**} {
+      allow read, write: if request.auth != null
+        && firestore.get(/databases/(default)/documents/user_profiles/$(request.auth.uid)).data.organization_id == organizationId
+        && !allPaths.matches('staff-communications/.*');
+    }
+    match /organizations/{organizationId}/staff-communications/{postId}/{fileName} {
+      function profilePath() {
+        return /databases/(default)/documents/user_profiles/$(request.auth.uid);
+      }
+      function organizationMember() {
+        return request.auth != null && string(firestore.get(profilePath()).data.get('organization_id', '')) == organizationId;
+      }
+      function communicationsManager() {
+        return organizationMember() &&
+          firestore.get(profilePath()).data.get('user_type', '') in ['hr', 'admin', 'super_admin'];
+      }
+      allow read: if organizationMember();
+      allow create, update: if false;
+      allow delete: if communicationsManager();
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

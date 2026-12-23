@@ -1,0 +1,79 @@
+/* Phone and tablet layout shared by staff pages and their dialogs. */
+@media screen and (max-width:768px) {
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) { min-width:0 !important; zoom:1 !important; overflow-x:clip; }
+ html body#staffDashboardPage.staff-dashboard-reference .staff-main-ref { width:100% !important; margin:0 !important; padding:0 !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-top-nav {
+  position:relative !important; inset:auto !important; transform:none !important;
+  display:grid !important; grid-template-columns:34px minmax(0,1fr) auto !important;
+  width:100% !important; max-width:100% !important; height:auto !important; min-height:64px !important;
+  margin:0 !important; padding:10px 12px !important; gap:8px !important; box-sizing:border-box;
+ }
+ html body#staffDashboardPage.staff-dashboard-reference .menu-button-ref { display:grid !important; place-items:center; width:34px; height:40px; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-top-brand { min-width:0; grid-column:auto !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .hr-brand-identity { gap:6px; }
+ html body#staffDashboardPage.staff-dashboard-reference .hr-brand-label { font-size:12px; white-space:normal; }
+ html body#staffDashboardPage.staff-dashboard-reference .hr-brand-monogram { width:30px; height:32px; flex-basis:30px; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-top-icons { display:flex; gap:5px !important; margin:0 !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-icon-circle { min-width:32px; height:36px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-top-icons .logout-button { width:auto !important; padding:0 8px !important; font-size:11px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-top-links { display:none !important; grid-column:1 / -1; width:100% !important; order:4; position:static !important; height:auto !important; max-height:60dvh !important; padding:0 !important; transform:none !important; }
+ html body#staffDashboardPage.staff-dashboard-reference.sidebar-open .ref-top-links { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px !important; opacity:1 !important; pointer-events:auto !important; overflow-y:auto !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-top-links a { min-width:0; min-height:40px; padding:9px !important; white-space:normal !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-dashboard-wrap { width:100% !important; max-width:100% !important; padding:18px 12px !important; margin:0 !important; box-sizing:border-box; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-profile-banner { padding:16px !important; gap:12px !important; flex-wrap:wrap !important; min-width:0; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-profile-copy { min-width:0 !important; overflow-wrap:anywhere; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-profile-copy h2 { font-size:19px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .quick-actions-row { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .quick-actions-row > a { display:flex !important; min-width:0 !important; width:auto !important; min-height:70px !important; padding:10px !important; gap:8px !important; overflow:visible !important; box-sizing:border-box; }
+ html body#staffDashboardPage.staff-dashboard-reference .quick-actions-row > a > span:last-child { min-width:0; white-space:normal !important; font-size:12px !important; overflow-wrap:anywhere; }
+ html body#staffDashboardPage.staff-dashboard-reference .quick-actions-row > a small { white-space:normal !important; font-size:10px !important; line-height:1.35; }
+ html body#staffDashboardPage.staff-dashboard-reference .quick-symbol { flex:0 0 28px; width:28px !important; height:28px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .ref-card-grid { grid-template-columns:minmax(0,1fr) !important; gap:14px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference .staff-dashboard-card-column { gap:14px !important; }
+ html body#staffDashboardPage.staff-dashboard-reference :is(.ref-dashboard-card,.leave-item,.task-item,.announcement-item,.birthday-item) { min-width:0 !important; overflow-wrap:anywhere; }
+ html body#staffDashboardPage.staff-dashboard-reference :is(.task-item,.announcement-item,.birthday-item) > * { min-width:0; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) {
+  inset:0 !important; width:100% !important; height:100dvh !important; max-height:100dvh !important;
+  padding:8px !important; box-sizing:border-box !important; overflow:auto !important;
+  align-items:center !important; justify-content:center !important;
+ }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) > :is(.modal-content,.modal-box,.modal-panel) {
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+  height:auto !important; min-height:0 !important; max-height:calc(100dvh - 16px) !important;
+  display:flex !important; flex-direction:column !important; margin:auto !important;
+  transform:none !important; border-radius:12px !important; overflow:hidden !important; box-sizing:border-box;
+ }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) .modal-header {
+  flex:0 0 auto !important; padding:12px !important; gap:8px !important; min-width:0 !important;
+ }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) .modal-header h2 { font-size:17px !important; overflow-wrap:anywhere; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) .modal-body {
+  flex:1 1 auto !important; min-height:0 !important; height:auto !important; max-height:none !important;
+  padding:12px !important; overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain;
+ }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(.form-row,.form-row-2,.form-row-3,.profile-fields-grid,.profile-form-grid,.deposit-summary-grid,.deposit-target-grid,.performance-self-grid,.dashboard-perspective-layout,.assessment-layout,.assessment-parameter-row,.rp-body,.persp-layout) {
+  display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:12px !important; min-width:0 !important;
+ }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(input,select,textarea) { max-width:100% !important; min-width:0 !important; font-size:16px !important; box-sizing:border-box; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(.form-group,.profile-field,.performance-detail-panel,.persp-content,.review-param,.rp-body > *) { min-width:0 !important; max-width:100% !important; overflow-wrap:anywhere; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(.table-container,.table-responsive,.performance-overview-table-wrap,.performance-detail-table-wrap,.policy-table-wrap,.deposit-statement-table-wrap) { width:100% !important; max-width:100% !important; min-width:0 !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(.performance-tabs,.approval-history-tabs,.profile-tabs,.deposit-tabs) { display:flex !important; flex-wrap:nowrap !important; max-width:100%; overflow-x:auto !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(.performance-tabs,.approval-history-tabs,.profile-tabs,.deposit-tabs) > button { flex:0 0 auto; white-space:nowrap; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) :is(.modal-footer,.review-footer) { flex:0 0 auto; display:flex !important; flex-wrap:wrap !important; gap:10px !important; padding:12px !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal :is(#supervisorReviewLayout,.persp-content,.persp-pane) { height:auto !important; max-height:none !important; overflow:visible !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .persp-nav { position:static !important; display:flex !important; flex-direction:row !important; max-height:none !important; overflow-x:auto !important; padding:6px !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .persp-nav-item { flex:0 0 190px; width:190px; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .rv-person { flex-wrap:wrap; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .rv-stats { flex-wrap:wrap; width:100%; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .review-head-icon { display:none; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .review-head-text p { font-size:11px; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #reviewModal .rp-head { flex-wrap:wrap; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #performanceOverviewModal .performance-overview-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #performanceOverviewModal .performance-score-stat { grid-column:1 / -1; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #performanceDetailModal .dashboard-perspective-tabs { position:static !important; max-height:none !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) .close-modal { flex-shrink:0; min-width:36px; min-height:36px; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) .modal-header p { color:#e0eee5 !important; font-size:12px !important; line-height:1.4; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) [style*="grid-template-columns"] { grid-template-columns:minmax(0,1fr) !important; min-width:0 !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) :is(.modal,#reviewModal,#performanceDetailModal,#performanceOverviewModal,#appraisalModal) iframe { width:100% !important; min-width:0 !important; max-width:100% !important; }
+ html body:is(#staffDashboardPage,.staff-page-reference,.staff-leave-reference) #payslipDetailModal :is(.payslip-detail-preview,.payslip-detail-document) { width:100% !important; min-width:0 !important; padding:10px !important; box-sizing:border-box; }
+}

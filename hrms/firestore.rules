@@ -1,0 +1,193 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function profilePath() {
+      return /databases/$(database)/documents/user_profiles/$(request.auth.uid);
+    }
+    function profileData() {
+      return get(profilePath()).data;
+    }
+    function supportOrSuperAdmin() {
+      return signedIn() && (
+        request.auth.token.get('email', '') == 'naniadezz@gmail.com' ||
+        (exists(profilePath()) && profileData().get('user_type', '') in ['support', 'super_admin'])
+      );
+    }
+    function superAdmin() {
+      return signedIn() && (
+        request.auth.token.get('email', '') == 'naniadezz@gmail.com' ||
+        (exists(profilePath()) && profileData().get('user_type', '') == 'super_admin')
+      );
+    }
+    function communicationsOrgMember(organizationId) {
+      return signedIn() && exists(profilePath()) &&
+        profileData().get('organization_id', '') == organizationId;
+    }
+    function communicationsManager(organizationId) {
+      return communicationsOrgMember(organizationId) &&
+        profileData().get('user_type', '') in ['hr', 'admin', 'super_admin'];
+    }
+    function birthdayCommentPost(postId) {
+      return get(/databases/$(database)/documents/staff_communications/$(postId)).data;
+    }
+    function sameOrganizationBirthdayPost(postId) {
+      let post = birthdayCommentPost(postId);
+      return communicationsOrgMember(post.get('organization_id', '')) &&
+        post.get('type', '') == 'birthday';
+    }
+    function publishedBirthdayPost(postId) {
+      let post = birthdayCommentPost(postId);
+      return communicationsOrgMember(post.get('organization_id', '')) &&
+        post.get('type', '') == 'birthday' &&
+        post.get('status', '') == 'published';
+    }
+    function validBirthdayComment(data) {
+      return data.keys().hasAll(['author_uid', 'author_name', 'text', 'created_at']) &&
+        data.keys().hasOnly(['author_uid', 'author_name', 'text', 'created_at', 'updated_at']) &&
+        data.author_uid == request.auth.uid &&
+        data.author_name is string && data.author_name.size() > 0 && data.author_name.size() <= 120 &&
+        (
+          data.author_name == profileData().get('name', '') ||
+          data.author_name == request.auth.token.get('name', '') ||
+          data.author_name == request.auth.token.get('email', '')
+        ) &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 500;
+    }
+    function validCommunicationImageMetadata(data) {
+      let storage = data.get('image_storage', {});
+      let contentType = data.get('image_content_type', '');
+      let storageFields = ['provider', 'fileId', 'path', 'bucketId'];
+      return storage is map &&
+        storage.keys().hasOnly(storageFields) &&
+        (
+          (!storage.keys().hasAny(storageFields) && contentType == '') ||
+          (
+            storage.keys().hasAll(storageFields) &&
+            storage.provider == 'backblaze' &&
+            storage.fileId is string && storage.fileId.size() > 0 && storage.fileId.size() <= 200 &&
+            storage.path is string && storage.path.size() > 0 && storage.path.size() <= 300 &&
+            storage.bucketId is string && storage.bucketId.size() > 0 && storage.bucketId.size() <= 128 &&
+            contentType in ['image/jpeg', 'image/png', 'image/webp']
+          )
+        );
+    }
+    function validCommunicationPost(data, organizationId) {
+      return data.keys().hasOnly([
+          'organization_id', 'type', 'title', 'caption', 'status', 'image_path',
+          'image_url', 'image_storage', 'image_content_type', 'author_uid', 'author_name',
+          'created_at', 'updated_at', 'published_at'
+        ]) &&
+        data.organization_id == organizationId &&
+        data.type in ['birthday', 'announcement'] &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 120 &&
+        data.caption is string && data.caption.size() > 0 && data.caption.size() <= 3000 &&
+        data.status in ['draft', 'published'] &&
+        data.get('image_path', '') is string && data.get('image_url', '') is string &&
+        validCommunicationImageMetadata(data) &&
+        data.author_uid is string && data.author_name is string;
+    }
+    function loanRole() {
+      return signedIn() && exists(profilePath()) &&
+        profileData().get('staff_id', '') != '' &&
+        exists(/databases/$(database)/documents/app_access/$(profileData().get('staff_id', ''))) &&
+        get(/databases/$(database)/documents/app_access/$(profileData().get('staff_id', ''))).data.get('status', 'active') == 'active' &&
+        get(/databases/$(database)/documents/app_access/$(profileData().get('staff_id', ''))).data.get('apps', []).hasAny(['loans'])
+          ? get(/databases/$(database)/documents/app_access/$(profileData().get('staff_id', ''))).data.get('roles', {}).get('loans', '')
+          : '';
+    }
+    function loanBorrower() { return loanRole() == 'borrower'; }
+    function loanStaff() { return loanRole() == 'credit'; }
+    function canReviewLoans() { return loanRole() == 'credit'; }
+    function validApplicantCreate() {
+      return loanBorrower() &&
+        request.resource.data.keys().hasOnly(['applicantUid','applicantEmail','applicantName','applicantPhone','product','amount','termMonths','branch','purpose','status','reference','createdAt','updatedAt','createdBy','createdByEmail']) &&
+        request.resource.data.applicantUid == request.auth.uid &&
+        request.resource.data.applicantEmail == request.auth.token.email &&
+        request.resource.data.applicantName is string && request.resource.data.applicantName.size() > 0 &&
+        request.resource.data.applicantPhone is string &&
+        request.resource.data.product is string &&
+        request.resource.data.amount is number && request.resource.data.amount > 0 &&
+        request.resource.data.termMonths is int && request.resource.data.termMonths > 0 && request.resource.data.termMonths <= 360 &&
+        request.resource.data.branch is string && request.resource.data.purpose is string &&
+        request.resource.data.status == 'Submitted' &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.createdByEmail == request.auth.token.email &&
+        request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+    }
+    function validStaffCreate() {
+      return loanStaff() &&
+        request.resource.data.keys().hasOnly(['applicantName','customerId','applicantPhone','product','amount','termMonths','branch','purpose','status','reference','createdAt','createdBy','createdByEmail','updatedAt','updatedBy']) &&
+        request.resource.data.applicantName is string && request.resource.data.applicantName.size() > 0 &&
+        request.resource.data.amount is number && request.resource.data.amount > 0 &&
+        request.resource.data.termMonths is int && request.resource.data.termMonths > 0 && request.resource.data.termMonths <= 360 &&
+        request.resource.data.status == 'Submitted' && request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+    }
+
+    // Legacy apps retain their current access; sensitive access and loan records use explicit rules below.
+    match /{collection}/{document=**} {
+      allow read, write: if !(collection in ['fms_departments', 'fms_sessions', 'fms_attempts', 'hr_cleanup_jobs', 'voucher_cleanup_jobs', 'app_access', 'user_profiles', 'loan_applications', 'staff_communications']);
+    }
+
+    match /staff_communications/{postId} {
+      allow get, list: if communicationsOrgMember(resource.data.organization_id) &&
+        (communicationsManager(resource.data.organization_id) || resource.data.status == 'published');
+      allow create: if communicationsManager(request.resource.data.organization_id) &&
+        request.resource.data.author_uid == request.auth.uid &&
+        validCommunicationPost(request.resource.data, request.resource.data.organization_id);
+      allow update: if communicationsManager(resource.data.organization_id) &&
+        request.resource.data.organization_id == resource.data.organization_id &&
+        request.resource.data.author_uid == resource.data.author_uid &&
+        validCommunicationPost(request.resource.data, resource.data.organization_id);
+      allow delete: if communicationsManager(resource.data.organization_id);
+    }
+
+    match /staff_communications/{postId}/comments/{commentId} {
+      allow get, list: if publishedBirthdayPost(postId) ||
+        (sameOrganizationBirthdayPost(postId) &&
+          communicationsManager(birthdayCommentPost(postId).get('organization_id', '')));
+      allow create: if publishedBirthdayPost(postId) &&
+        validBirthdayComment(request.resource.data) &&
+        !request.resource.data.keys().hasAny(['updated_at']) &&
+        request.resource.data.created_at == request.time;
+      allow update: if publishedBirthdayPost(postId) &&
+        (resource.data.author_uid == request.auth.uid ||
+          communicationsManager(birthdayCommentPost(postId).get('organization_id', ''))) &&
+        validBirthdayComment(request.resource.data) &&
+        request.resource.data.author_uid == resource.data.author_uid &&
+        request.resource.data.author_name == resource.data.author_name &&
+        request.resource.data.created_at == resource.data.created_at &&
+        request.resource.data.updated_at == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updated_at']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasAny(['text']);
+      allow delete: if (
+          publishedBirthdayPost(postId) && resource.data.author_uid == request.auth.uid
+        ) ||
+        (sameOrganizationBirthdayPost(postId) &&
+          communicationsManager(birthdayCommentPost(postId).get('organization_id', '')));
+    }
+
+    match /app_access/{staffId} {
+      allow get, list: if supportOrSuperAdmin() || (signedIn() && resource.data.get('email', '') == request.auth.token.get('email', ''));
+      allow create, update, delete: if superAdmin();
+    }
+    match /user_profiles/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || supportOrSuperAdmin());
+      allow list: if supportOrSuperAdmin() || (signedIn() && resource.data.get('email', '') == request.auth.token.get('email', ''));
+      allow create, update, delete: if false;
+    }
+    match /loan_applications/{applicationId} {
+      allow create: if validApplicantCreate() || validStaffCreate();
+      allow get, list: if loanStaff() || (loanBorrower() && resource.data.get('applicantUid', '') == request.auth.uid);
+      allow update: if canReviewLoans() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewedAt','reviewedBy','reviewedByEmail','updatedAt','updatedBy']) &&
+        request.resource.data.status in ['Under review','More information','Approved','Declined'] &&
+        request.resource.data.updatedAt == request.time && request.resource.data.reviewedAt == request.time &&
+        request.resource.data.reviewedBy == request.auth.uid;
+      allow delete: if false;
+    }
+  }
+}

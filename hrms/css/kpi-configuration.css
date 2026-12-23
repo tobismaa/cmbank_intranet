@@ -1,0 +1,98 @@
+#groupModal, #hrKpiAssignModal { padding:24px 16px; overflow-y:auto; background:rgba(15,23,42,.55); backdrop-filter:blur(4px); }
+#groupModal .modal-content, #hrKpiAssignModal .modal-content { width:min(860px,100%); max-height:calc(100dvh - 48px); margin:0 auto; overflow:auto; border-radius:18px; border:1px solid #dce5e0; box-shadow:0 24px 80px #0f172a40; background:#fff; }
+#groupModal .modal-header, #hrKpiAssignModal .modal-header { position:sticky; top:0; z-index:2; padding:20px 24px; background:#f3faf6; border-bottom:1px solid #dce5e0; }
+#groupModal .modal-body, #hrKpiAssignModal .modal-body { padding:24px; }
+#groupModal .parameter-item { padding:20px; margin:16px 0; background:#f8fafc; border:1px solid #dce5e0; border-radius:12px; }
+#groupModal .form-row-3 { display:grid; grid-template-columns:1.3fr 1fr 1fr auto; gap:12px; align-items:start; }
+#groupModal .form-row-2, #hrKpiAssignModal .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+#groupModal label, #hrKpiAssignModal label { display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
+#groupModal input, #groupModal select, #groupModal textarea, #hrKpiAssignModal input, #hrKpiAssignModal select { box-sizing:border-box; width:100%; min-height:42px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:white; font:inherit; }
+#groupModal :focus-visible, #hrKpiAssignModal :focus-visible { outline:3px solid #86cfa4; outline-offset:2px; }
+.measurement-example { font-size:13px; line-height:1.5; color:#476254; margin:12px 0 0; }
+.assignment-preview { padding:12px 16px; border-radius:10px; background:#f3faf6; margin:16px 0; }
+.assignment-preview p { display:flex; justify-content:space-between; gap:16px; }
+#hrAssignError { color:#b91c1c; }
+.hr-kpi-conflict-modal { position:fixed; z-index:100000 !important; inset:0; display:grid; place-items:center; padding:20px; background:rgba(15,23,42,.5); backdrop-filter:blur(3px); }
+.hr-kpi-conflict-card { box-sizing:border-box; width:min(620px,100%); max-height:calc(100dvh - 40px); overflow:auto; padding:22px; border:1px solid #fecaca; border-radius:16px; background:#fff; box-shadow:0 24px 80px #0f172a55; color:#334155; }
+.hr-kpi-conflict-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.hr-kpi-conflict-head span { color:#b91c1c; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.hr-kpi-conflict-head h3 { margin:3px 0 0; color:#14532d; font-size:20px; }
+.hr-kpi-conflict-head button { width:34px; height:34px; border:1px solid #fecaca; border-radius:50%; background:#fff7f7; color:#b91c1c; font-size:22px; cursor:pointer; }
+.hr-kpi-conflict-card > p { margin:13px 0; }
+.hr-kpi-conflict-list { display:grid; gap:9px; }
+.hr-kpi-conflict-list article { padding:12px; border:1px solid #fee2e2; border-radius:10px; background:#fff7f7; }
+.hr-kpi-conflict-list article > strong { color:#991b1b; }
+.hr-kpi-conflict-list article > p { margin:6px 0 0; font-size:13px; }
+.hr-kpi-weight-equation { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; }
+.hr-kpi-weight-equation span { padding:6px 8px; border-radius:7px; background:#fff; }
+.hr-kpi-weight-equation i { color:#94a3b8; font-style:normal; }
+.hr-kpi-weight-equation .is-over { background:#fee2e2; color:#b91c1c; }
+.hr-kpi-resolution { margin-top:14px; padding:12px 14px; border-radius:10px; background:#f0fdf4; color:#365a45; }
+.hr-kpi-resolution ul { margin:7px 0 0; padding-left:20px; }
+.hr-kpi-resolution li + li { margin-top:5px; }
+.hr-kpi-conflict-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:17px; }
+.hr-kpi-conflict-card :focus-visible { outline:3px solid #86cfa4; outline-offset:2px; }
+.hr-assign-staff-picker { margin:16px 0; padding:0; border:0; }
+.hr-assign-staff-picker legend { margin-bottom:8px; font-size:13px; font-weight:700; color:#163c2a; }
+.hr-assign-mode-picker { margin:16px 0; padding:0; border:0; }
+.hr-assign-mode-picker legend { margin-bottom:8px; font-size:13px; font-weight:700; color:#163c2a; }
+.hr-assign-mode-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#hrKpiAssignModal .hr-assign-mode-options label { display:flex !important; align-items:flex-start; gap:10px; margin:0; padding:12px; border:1px solid #cbd5e1; border-radius:10px; cursor:pointer; }
+#hrKpiAssignModal .hr-assign-mode-options label:has(input:checked) { border-color:#16803c; background:#f3faf6; box-shadow:0 0 0 1px #16803c; }
+#hrKpiAssignModal .hr-assign-mode-options input { width:18px; min-height:18px; margin:2px 0 0; accent-color:#16803c; }
+.hr-assign-mode-options span { display:flex; flex-direction:column; }
+.hr-assign-mode-options small { margin-top:2px; color:#64748b; }
+#hrKpiAssignModal #hrAssignRolePanel[hidden], #hrKpiAssignModal #hrAssignStaffPanel[hidden] { display:none !important; }
+.hr-assign-staff-toolbar { display:grid; grid-template-columns:minmax(180px,1fr) auto; gap:12px; align-items:center; }
+#hrKpiAssignModal .hr-assign-select-all { display:flex; align-items:center; gap:8px; margin:0; white-space:nowrap; }
+#hrKpiAssignModal .hr-assign-select-all input,
+#hrKpiAssignModal .hr-assign-staff-option input { width:18px; min-height:18px; margin:0; accent-color:#16803c; }
+.hr-assign-staff-list { max-height:230px; margin-top:10px; overflow:auto; border:1px solid #cbd5e1; border-radius:10px; background:#fff; }
+#hrKpiAssignModal .hr-assign-staff-option { display:flex !important; align-items:center; gap:12px; margin:0; padding:11px 13px; border-bottom:1px solid #edf2ef; cursor:pointer; }
+#hrKpiAssignModal .hr-assign-staff-option[hidden] { display:none !important; }
+#hrKpiAssignModal .hr-assign-staff-option:last-child { border-bottom:0; }
+#hrKpiAssignModal .hr-assign-staff-option:hover { background:#f3faf6; }
+.hr-assign-staff-option span { display:flex; min-width:0; flex-direction:column; }
+.hr-assign-staff-option strong { color:#163c2a; }
+.hr-assign-staff-option small { margin-top:2px; overflow:hidden; color:#64748b; text-overflow:ellipsis; white-space:nowrap; }
+.hr-assign-staff-count { margin:7px 0 0; color:#476254; font-size:12px; }
+@media(max-width:640px) { #groupModal .form-row-3, #groupModal .form-row-2, #hrKpiAssignModal .form-row-2, .hr-assign-staff-toolbar, .hr-assign-mode-options { grid-template-columns:1fr; } #groupModal .modal-body, #hrKpiAssignModal .modal-body { padding:16px; } .assignment-preview p { flex-direction:column; gap:4px; } }
+@media(max-width:640px) { .hr-kpi-conflict-modal { padding:10px; } .hr-kpi-conflict-card { padding:17px; } .hr-kpi-weight-equation { align-items:stretch; flex-direction:column; } .hr-kpi-weight-equation i { display:none; } .hr-kpi-conflict-actions { flex-direction:column-reverse; } .hr-kpi-conflict-actions button { width:100%; } }
+
+#groupModal .modal-content, #hrKpiAssignModal .modal-content { box-sizing:border-box; max-width:100%; min-width:0; }
+
+#groupModal, #hrKpiAssignModal { box-sizing:border-box; }
+
+/* Display configuration at natural size, including the full-screen backdrop. */
+html body#hrWorkspacePage[data-app-zoom="85"]:has(#groupModal[style*="block"]),
+html body#hrWorkspacePage[data-app-zoom="85"]:has(#hrKpiAssignModal) { zoom:1 !important; }
+#groupModal, #hrKpiAssignModal { width:100vw; height:100dvh; inset:0; padding:24px 12px !important; }
+#groupModal .modal-content, #hrKpiAssignModal .modal-content { max-height:calc(100dvh - 48px) !important; }
+
+#groupModal .btn-remove-item { align-self:end; min-height:36px; min-width:36px; border:1px solid #fecaca; border-radius:8px; background:#fff1f2; color:#b91c1c; cursor:pointer; }
+@media(max-width:640px) { #groupModal .btn-remove-item { justify-self:end; } }
+
+#kpiSummaryModal { box-sizing:border-box; width:100vw; height:100dvh; inset:0; padding:24px 12px !important; background:rgba(15,23,42,.55); backdrop-filter:blur(4px); }
+#kpiSummaryModal .kpi-summary-card { box-sizing:border-box; width:min(760px,100%) !important; max-width:760px !important; max-height:calc(100dvh - 48px) !important; margin:0 auto !important; overflow:hidden !important; border:1px solid #dce5e0; border-radius:18px; box-shadow:0 24px 80px #0f172a40; }
+#kpiSummaryModal .modal-header { padding:19px 22px; background:#f3faf6; border-bottom:1px solid #dce5e0; }
+.kpi-summary-kicker { color:#16803c; font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+#kpiSummaryModal .modal-header h2 { margin:3px 0 0; }
+#kpiSummaryModal .modal-body { padding:20px 22px; overflow:auto; }
+.kpi-summary-description { margin:0 0 15px; color:#52675b; line-height:1.55; }
+.kpi-summary-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.kpi-summary-stats div { padding:12px; border:1px solid #dce5e0; border-radius:10px; background:#f8fafc; }
+.kpi-summary-stats strong, .kpi-summary-stats span { display:block; }
+.kpi-summary-stats strong { color:#14532d; font-size:20px; }
+.kpi-summary-stats span { margin-top:2px; color:#64748b; font-size:11px; }
+.kpi-summary-list { display:grid; gap:10px; }
+.kpi-summary-item { padding:14px; border:1px solid #dce5e0; border-radius:11px; background:#fff; }
+.kpi-summary-item header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.kpi-summary-item header strong { color:#173d2a; }
+.kpi-summary-item header span { padding:4px 8px; border-radius:999px; background:#eaf7ee; color:#16803c; font-size:12px; font-weight:800; }
+.kpi-summary-item dl { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 0; }
+.kpi-summary-item dl div { min-width:0; }
+.kpi-summary-item dt { margin-bottom:3px; color:#64748b; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.kpi-summary-item dd { margin:0; overflow-wrap:anywhere; color:#334155; font-size:13px; }
+.kpi-summary-footer { display:flex; justify-content:flex-end; margin-top:18px; }
+html body#hrWorkspacePage[data-app-zoom="85"]:has(#kpiSummaryModal) { zoom:1 !important; }
+@media(max-width:640px) { .kpi-summary-stats { grid-template-columns:1fr 1fr; } .kpi-summary-item dl { grid-template-columns:1fr; gap:8px; } #kpiSummaryModal .modal-body { padding:16px; } }

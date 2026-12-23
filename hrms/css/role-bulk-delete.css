@@ -1,0 +1,21 @@
+#roleBulkDelete.modal{position:fixed!important;inset:0!important;z-index:10060!important;align-items:center;justify-content:center;padding:18px!important;background:#07160fa6;backdrop-filter:blur(4px)}
+#roleBulkDelete .modal-content{display:flex!important;flex-direction:column;width:min(900px,94vw)!important;max-width:900px!important;min-width:0!important;max-height:90dvh!important;height:auto!important;margin:auto!important;padding:0!important;overflow:hidden;border-radius:14px!important;background:#fff}
+#roleBulkDelete .modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px!important;background:linear-gradient(110deg,#145b3c,#21834e)!important;color:#fff}
+#roleBulkDelete h2{margin:0;color:#fff;font-size:19px}#roleBulkDelete .modal-header p{margin:4px 0 0;font-size:12px;color:#e6f2ea}
+#roleDeleteClose{border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer}
+#roleBulkDelete .modal-body{padding:18px!important;overflow:auto!important;min-height:0;max-height:none!important;background:#f6f9f7;font-size:13px;color:#183e29}
+#roleBulkDelete .role-delete-tools{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:14px 0}#roleBulkDelete .role-delete-tools label{display:grid;gap:6px}
+#roleDeleteErrors{color:#a12b25;overflow-wrap:anywhere}#roleDeleteErrors p{padding:8px;background:#fff1ef;border-radius:7px}
+#roleBulkDelete .role-delete-table{overflow-x:auto;border:1px solid #dce7df;border-radius:9px;background:#fff}#roleBulkDelete table{width:100%;border-collapse:collapse;font-size:12px}#roleBulkDelete th,#roleBulkDelete td{padding:10px;text-align:left;border-bottom:1px solid #e5ede7;overflow-wrap:anywhere}#roleBulkDelete th{background:#e7f3eb;color:#245d3c}#roleBulkDelete td:nth-child(2){max-width:180px}
+#roleDeleteConfirmation{padding:12px;margin-top:12px;border:1px solid #eccbc5;background:#fff5f3;border-radius:9px}#roleDeleteConfirmation[hidden]{display:none}#roleDeleteConfirmText{padding:8px 10px;border:1px solid #c9d9ce;border-radius:7px;font:inherit;width:180px;max-width:100%}
+#roleBulkDelete .role-delete-footer{padding:12px 18px;border-top:1px solid #dce7df;display:flex;justify-content:flex-end}#roleBulkDelete .btn-danger{background:#b5312b;color:#fff;border:0;border-radius:8px;padding:10px 16px}#roleBulkDelete button:disabled{opacity:.5;cursor:not-allowed}
+.role-delete-spinner{display:inline-block;width:13px;height:13px;margin-right:7px;border:2px solid #ffffff70;border-top-color:#fff;border-radius:50%;vertical-align:middle;animation:roleDeleteSpin .7s linear infinite}@keyframes roleDeleteSpin{to{transform:rotate(360deg)}}
+@media(max-width:600px){#roleBulkDelete.modal{padding:8px!important}#roleBulkDelete .modal-content{width:100%!important;max-height:95dvh!important}#roleBulkDelete .modal-body{padding:12px!important}#roleBulkDelete table{min-width:570px}#roleBulkDelete input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.role-delete-spinner{animation:none}}
+
+#roleDeleteParameterWarning{padding:12px 14px;margin-top:12px;border:1px solid #e9c56d;border-left:4px solid #e6a817;border-radius:9px;background:#fff8e5;color:#704b0a;font-size:13px}
+#roleDeleteParameterWarning[hidden]{display:none}
+#roleDeleteParameterWarning ul{margin:8px 0;padding-left:20px}
+#roleDeleteParameterWarning p{margin:8px 0}
+#roleDeleteParameterWarning label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:600}
+#roleDeleteParameterAck{flex:0 0 auto;width:17px;height:17px;margin:1px 0;accent-color:#a36b00}

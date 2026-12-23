@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvals - CMBank HRIS</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="hr-style.css?v=20260915">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+    <script src="../js/notifications.js?v=20261020-closing-date"></script>
+    <script src="../js/org-theme.js?v=20260907b"></script>
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <style>
+        body.hr-dashboard-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff !important;
+            color: #14532d;
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+        body.hr-dashboard-reference .dashboard-container.modern {
+            display: block !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+        body.hr-dashboard-reference .sidebar,
+        body.hr-dashboard-reference .sidebar-overlay,
+        body.hr-dashboard-reference .sidebar-toggle-btn,
+        body.hr-dashboard-reference .sidebar-refresh-btn {
+            display: none !important;
+        }
+        body.hr-dashboard-reference .main-content,
+        body.hr-dashboard-reference.hr-ref-sidebar-shell .dashboard-container.modern .main-content {
+            width: min(100%, 1080px) !important;
+            min-height: 100vh !important;
+            margin: 0 auto !important;
+            padding: 0 0 28px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+        .hr-staff-layout-dashboard {
+            display: block;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+        .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 150px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            padding: 0 18px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+        .ref-top-links {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .ref-top-links::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            display: none;
+        }
+        .ref-top-links a {
+            flex: 0 0 auto;
+            white-space: nowrap;
+            font-size: 11px;
+            line-height: 1;
+            padding: 8px 9px;
+        }
+        .ref-dashboard-wrap {
+            padding: 24px;
+        }
+        .ref-profile-banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #14532d, #16a34a);
+            color: #ffffff;
+            box-shadow: 0 18px 36px rgba(20, 83, 45, 0.18);
+            margin-bottom: 16px;
+        }
+        .ref-hero-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ffffff;
+            color: #14532d;
+            font-weight: 900;
+            flex: 0 0 auto;
+        }
+        .ref-profile-copy h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+        }
+        .ref-profile-copy p {
+            margin: 5px 0 0;
+            color: rgba(255,255,255,0.86);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .page-alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin: 0 0 14px;
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .page-alert.hidden { display: none; }
+        .page-alert.success { background: #ecfdf5; border-color: #bbf7d0; color: #166534; }
+        .page-alert.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .page-alert button {
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .approvals-shell {
+            display: grid;
+            gap: 14px;
+        }
+        .approval-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .approval-stat-card {
+            border: 1px solid #dbe7fb;
+            border-radius: 14px;
+            background: #ffffff;
+            padding: 14px;
+            box-shadow: 0 12px 28px rgba(36, 63, 152, 0.08);
+        }
+        .approval-stat-card small {
+            display: block;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .approval-stat-card strong {
+            display: block;
+            margin-top: 6px;
+            color: #0f766e;
+            font-size: 26px;
+            line-height: 1;
+        }
+        .approval-board {
+            border: 1px solid #dbe7fb;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 16px 36px rgba(36, 63, 152, 0.08);
+            overflow: hidden;
+        }
+        .approval-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            border-bottom: 1px solid #e5edf8;
+            background: #f8fbff;
+        }
+        .approval-tab {
+            border: 1px solid #dbe7fb;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #16a34a;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .approval-tab.active {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+        }
+        .approval-count {
+            min-width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 184, 166, 0.16);
+            color: #0f766e;
+            font-size: 11px;
+            font-weight: 900;
+        }
+        .approval-tab.active .approval-count {
+            background: rgba(255,255,255,0.18);
+            color: #ffffff;
+        }
+        .approval-table-wrap {
+            overflow-x: auto;
+        }
+        .approval-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+        }
+        .approval-table th {
+            text-align: left;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            background: #f8fbff;
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5edf8;
+        }
+        .approval-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf2fb;
+            color: #1e293b;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-align: top;
+        }
+        .approval-table td small {
+            display: block;
+            margin-top: 3px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .approval-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 24px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #075985;
+            font-size: 11px;
+            font-weight: 900;
+        }
+        .approval-pill.deposit { background: #dcfce7; color: #166534; }
+        .approval-pill.leave { background: #fef3c7; color: #92400e; }
+        .approval-pill.kpi { background: #ede9fe; color: #5b21b6; }
+        .approval-pill.appraisal { background: #ffe4e6; color: #9f1239; }
+        .approval-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Compact HR approvals workspace. */
+        .ref-dashboard-wrap {
+            padding: 12px 18px;
+        }
+
+        .approvals-shell {
+            gap: 8px;
+        }
+
+        .approval-stats {
+            gap: 6px;
+            grid-template-columns: repeat(4, minmax(0, 130px));
+        }
+
+        .approval-stat-card {
+            min-height: 58px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            border-color: transparent;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        }
+
+        .approval-stat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: #2563eb;
+        }
+
+        .approval-stat-card:nth-child(1) {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border-color: #bfdbfe;
+        }
+
+        .approval-stat-card:nth-child(1)::before { background: #2563eb; }
+
+        .approval-stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border-color: #a7f3d0;
+        }
+
+        .approval-stat-card:nth-child(2)::before { background: #10b981; }
+
+        .approval-stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border-color: #fde68a;
+        }
+
+        .approval-stat-card:nth-child(3)::before { background: #f59e0b; }
+
+        .approval-stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+            border-color: #ddd6fe;
+        }
+
+        .approval-stat-card:nth-child(4)::before { background: #8b5cf6; }
+
+        .approval-stat-card:nth-child(1) strong { color: #1d4ed8; }
+        .approval-stat-card:nth-child(2) strong { color: #047857; }
+        .approval-stat-card:nth-child(3) strong { color: #b45309; }
+        .approval-stat-card:nth-child(4) strong { color: #6d28d9; }
+
+        .approval-stat-card:hover,
+        .approval-stat-card:focus-within {
+            transform: translateY(-4px);
+            border-color: currentColor;
+            box-shadow: 0 16px 28px rgba(15, 23, 42, 0.14);
+        }
+
+        .approval-stat-card small {
+            font-size: 8px;
+            line-height: 1.15;
+        }
+
+        .approval-stat-card strong {
+            margin-top: 4px;
+            font-size: 18px;
+        }
+
+        .approval-board {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .approval-tabs {
+            gap: 4px;
+            padding: 7px;
+        }
+
+        .approval-tab {
+            padding: 5px 8px;
+            font-size: 10px;
+            gap: 5px;
+        }
+
+        .approval-count {
+            min-width: 16px;
+            height: 16px;
+            font-size: 9px;
+        }
+
+        .approval-table {
+            min-width: 560px;
+        }
+
+        .approval-table th,
+        .approval-table td {
+            padding: 6px 8px;
+            font-size: 10px;
+            line-height: 1.2;
+        }
+
+        .approval-table th {
+            font-size: 8px;
+        }
+
+        .approval-table td small {
+            margin-top: 2px;
+            font-size: 9px;
+        }
+
+        .approval-pill {
+            min-height: 20px;
+            padding: 3px 7px;
+            font-size: 9px;
+        }
+
+        .approval-action-btn {
+            min-height: 24px;
+            padding: 4px 6px;
+            font-size: 9px;
+        }
+        .approval-action-btn {
+            border: 1px solid #dbe7fb;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #16a34a;
+            min-height: 30px;
+            padding: 6px 9px;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .approval-action-btn.primary {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+        .approval-action-btn.success {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+        .approval-action-btn.danger {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .approval-empty {
+            padding: 26px 14px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .approval-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 7000;
+            background: rgba(15, 23, 42, 0.42);
+            padding: 24px;
+            overflow: auto;
+        }
+        .approval-modal-box {
+            width: min(1100px, 100%);
+            margin: 24px auto;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+            overflow: hidden;
+        }
+        .approval-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 20px 24px;
+            flex-shrink: 0;
+            border-bottom: 1px solid #e5edf8;
+            background: #15803d;
+        }
+        .approval-modal-head h3 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 900;
+        }
+        .approval-modal-close {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #fecaca;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .approval-modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            min-height: 0;
+            display: grid;
+            gap: 10px;
+        }
+        .approval-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .approval-detail-cell {
+            border: 1px solid #e5edf8;
+            border-radius: 10px;
+            padding: 9px 10px;
+            background: #ffffff;
+            min-width: 0;
+        }
+        .approval-detail-cell.full {
+            grid-column: 1 / -1;
+        }
+        .approval-detail-cell small {
+            display: block;
+            margin-bottom: 4px;
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .approval-detail-cell strong,
+        .approval-detail-cell span {
+            color: #172554;
+            font-size: 12px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+        .approval-modal-actions {
+            position: sticky;
+            bottom: -20px;
+            background: #ffffff;
+            border-top: 1px solid #dce8df;
+            padding: 14px 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 4px;
+        }
+        #approvalDetailModal.appraisal-detail-open { align-items: center; justify-content: center; padding: 0; background: rgba(8, 28, 16, .64); backdrop-filter: blur(5px); }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-box { width: min(900px, 94vw); height: 96dvh; max-height: 96dvh; margin: 0 auto; border: 1px solid #d5e7d9; border-radius: 12px; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-head { padding: 11px 18px; background: linear-gradient(110deg, #14532d, #16803c); }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-head h3 { font-size: 17px; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-body { flex: 1 1 auto; align-content: start; padding: 12px 16px 16px; gap: 7px; background: #f2f8f3; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-grid { gap: 6px; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-cell { padding: 7px 9px; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-cell small { font-size: 9px; margin-bottom: 2px; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-cell span { font-size: 11px; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-cell { border-color: #d6e9da; background: #fff; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-cell span { color: #193c28; }
+        .approval-appraisal-intro { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: 0; align-items: stretch; overflow: hidden; border: 1px solid #cfe2d3; border-radius: 10px; background: #fff; }
+        .approval-appraisal-person { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 15px 18px; background: #eaf5ed; }
+        .approval-appraisal-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 11px; background: #16803c; color: #fff; font-size: 19px; font-weight: 900; }
+        .approval-appraisal-person small, .approval-appraisal-meta small { display: block; margin-bottom: 4px; color: #678573; font-size: 9px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+        .approval-appraisal-person h3 { margin: 0; color: #123b23; font-size: 16px; line-height: 1.25; }
+        .approval-appraisal-person p { margin: 3px 0 0; color: #476451; font-size: 11px; font-weight: 650; }
+        .approval-appraisal-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; }
+        .approval-appraisal-meta > div { min-width: 0; padding: 11px 13px; border-left: 1px solid #e1ebe3; }
+        .approval-appraisal-meta strong { display: block; color: #1e3f2a; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+        .approval-appraisal-meta .approval-appraisal-status { color: #166534; }
+        .approval-appraisal-review { grid-column: 1 / -1; min-width: 0; background: #fff; border: 1px solid #d6e7da; border-radius: 8px; overflow: hidden; }
+        .approval-summary-line { display: flex; flex-wrap: wrap; gap: 22px; padding: 10px 13px; color: #14532d; font-size: 12px; border-bottom: 1px solid #d6e7da; }
+        .approval-perspective-scroll { overflow-x: auto; }
+        .approval-perspective-table { width: 100%; min-width: 1000px; border-collapse: collapse; }
+        .approval-perspective-table th { padding: 8px 9px; background: #f1f8f3; color: #235837; text-align: left; font-size: 10px; font-weight: 800; }
+        .approval-perspective-table td { padding: 9px; border-top: 1px solid #e4eee6; color: #213c2b; font-size: 11px; line-height: 1.35; vertical-align: top; overflow-wrap: anywhere; }
+        .approval-perspective-table td:first-child { min-width: 190px; }
+        .approval-perspective-table td small { display: block; margin-top: 2px; color: #728378; }
+        .approval-perspective-table td .approval-rating-points { color: #14532d; font-weight: 900; }
+        .approval-perspective-table td:last-child strong { color: #166534; }
+        .approval-perspective-table .approval-perspective-row th { padding: 9px; background: #e4f2e8; color: #14532d; font-size: 12px; }
+        .approval-perspective-row span { margin-left: 8px; color: #567261; font-size: 10px; font-weight: 600; }
+        .approval-summary-comments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 13px; border-top: 1px solid #d6e7da; }
+        .approval-summary-comments p { margin: 0; color: #264230; font-size: 11px; white-space: pre-wrap; }
+        .approval-summary-comments strong { color: #14532d; }
+        /* Appraisal review dialog. */
+        #approvalDetailModal.appraisal-detail-open .approval-modal-box { border: 1px solid #ffffff80; border-radius: 16px; box-shadow: 0 28px 90px #081c104d; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-head { padding: 15px 20px; background: #14532d; border-bottom: 1px solid #ffffff1f; }
+        #approvalDetailModal .approval-modal-subtitle { display: none; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-subtitle { display: block; margin: 4px 0 0; color: #d4e7da; font-size: 11px; line-height: 1.4; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-close { display: grid; place-items: center; flex: 0 0 34px; border: 1px solid #ffffff40; border-radius: 9px; background: #ffffff14; color: #fff; font-size: 23px; font-weight: 500; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-close:hover { background: #ffffff2b; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-body { padding: 16px 18px; background: #f4f7f5; scrollbar-width: thin; scrollbar-color: #bdd0c2 transparent; }
+        #approvalDetailModal.appraisal-detail-open .approval-detail-grid { gap: 13px; }
+        #approvalDetailModal.appraisal-detail-open .approval-appraisal-intro { border-color: #dce7df; border-radius: 12px; box-shadow: 0 2px 5px #163d2410; }
+        #approvalDetailModal.appraisal-detail-open .approval-appraisal-person { background: #f0f6f2; padding: 17px; }
+        #approvalDetailModal.appraisal-detail-open .approval-appraisal-avatar { background: #e0ede4; color: #14532d; border: 1px solid #c7dccd; }
+        #approvalDetailModal.appraisal-detail-open .approval-appraisal-meta .approval-appraisal-status { color: #166534; font-size: 10px; }
+        #approvalDetailModal.appraisal-detail-open .approval-appraisal-review { border-color: #dce7df; border-radius: 12px; }
+        #approvalDetailModal.appraisal-detail-open .approval-summary-line { gap: 10px 24px; padding: 13px 15px; background: #fff; border-bottom-color: #e2ebe5; }
+        #approvalDetailModal.appraisal-detail-open .approval-perspective-table thead th { background: #f7f9f8; color: #566b5d; font-size: 10px; padding: 11px 10px; }
+        #approvalDetailModal.appraisal-detail-open .approval-perspective-table td { padding: 10px; color: #203428; border-top-color: #edf1ee; }
+        #approvalDetailModal.appraisal-detail-open .approval-perspective-table tbody tr:not(.approval-perspective-row):hover { background: #fafcfb; }
+        #approvalDetailModal.appraisal-detail-open .approval-perspective-row th { padding: 10px; background: #edf5ef; border-top: 1px solid #dae8de; border-bottom: 1px solid #dae8de; }
+        #approvalDetailModal.appraisal-detail-open .approval-perspective-table td:last-child { background: #f5faf6; white-space: nowrap; }
+        #approvalDetailModal.appraisal-detail-open .approval-summary-comments { padding: 14px 15px; gap: 20px; background: #fcfdfc; }
+        #approvalDetailModal.appraisal-detail-open .approval-summary-comments strong { display: block; margin-bottom: 4px; font-size: 10px; }
+        .approval-modal-footer { display: none; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-footer { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 9px; padding: 13px 20px; background: #fff; border-top: 1px solid #dce7df; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-footer .approval-action-btn { min-height: 35px; padding: 8px 18px; border-radius: 8px; font-size: 11px; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-footer .danger { background: #fff; color: #b42318; border: 1px solid #edc8c4; }
+        #approvalDetailModal.appraisal-detail-open .approval-modal-footer .success { background: #15803d; border: 1px solid #15803d; box-shadow: 0 2px 4px #14532d1a; }
+        #approvalDetailModal.appraisal-detail-open button:focus-visible { outline: 2px solid #58ac70; outline-offset: 3px; }
+        @media (max-width: 760px) {
+            .ref-dashboard-wrap { padding: 10px; }
+            .approval-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ref-profile-banner { border-radius: 14px; }
+            .approval-modal { padding: 12px; }
+            .approval-detail-grid { grid-template-columns: 1fr; }
+            #approvalDetailModal.appraisal-detail-open { padding: 0; }
+            #approvalDetailModal.appraisal-detail-open .approval-modal-box { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+            #approvalDetailModal.appraisal-detail-open .approval-modal-body { padding: 12px; }
+            .approval-appraisal-intro { grid-template-columns: 1fr; }
+            .approval-appraisal-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .approval-appraisal-meta > div { border-top: 1px solid #e1ebe3; }
+            .approval-summary-comments { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="dashboard-design.css?v=20260912">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="workspace-design.css?v=20260918-compact-tables">
+<style>
+/* Approval workspace: keep the shared 85% scale and polish the local cards/tabs. */
+#hrWorkspacePage.hr-approvals-page { zoom:1 !important; }
+#hrWorkspacePage.hr-approvals-page .approvals-shell { gap:18px; }
+#hrWorkspacePage.hr-approvals-page .approval-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card {
+    position:relative;
+    min-height:104px;
+    padding:18px 18px 16px 20px !important;
+    border-radius:10px !important;
+    border:1px solid #d8e5db !important;
+    box-shadow:0 8px 20px rgba(20,83,45,.07) !important;
+    overflow:hidden;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+#hrWorkspacePage.hr-approvals-page .approval-stat-card::before {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:5px;
+    border-radius:10px 0 0 10px;
+    background:#15803d;
+}
+#hrWorkspacePage.hr-approvals-page .approval-stat-card::after {
+    content:"";
+    position:absolute;
+    right:-28px;
+    top:-34px;
+    width:92px;
+    height:92px;
+    border-radius:50%;
+    background:rgba(255,255,255,.55);
+}
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(1) { background:linear-gradient(135deg,#eef6ff,#ffffff) !important; border-color:#cfe1f5 !important; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(1)::before { background:#2563eb; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(2) { background:linear-gradient(135deg,#ecfdf3,#ffffff) !important; border-color:#ccebd7 !important; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(2)::before { background:#16a34a; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(3) { background:linear-gradient(135deg,#fff8e8,#ffffff) !important; border-color:#f1dfb8 !important; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(3)::before { background:#f59e0b; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(4) { background:linear-gradient(135deg,#f5f0ff,#ffffff) !important; border-color:#e1d6f6 !important; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:nth-child(4)::before { background:#7c3aed; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card small { position:relative; z-index:1; display:block; max-width:140px; font-size:12px !important; line-height:1.35; font-weight:700; color:#3f5148; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card strong { position:relative; z-index:1; display:block; margin-top:10px; font-size:30px !important; line-height:1; font-weight:800; color:#14532d !important; font-variant-numeric:tabular-nums; }
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:hover,
+#hrWorkspacePage.hr-approvals-page .approval-stat-card:focus-within { transform:translateY(-3px); border-color:#aacbb6 !important; box-shadow:0 14px 28px rgba(20,83,45,.11) !important; }
+#hrWorkspacePage.hr-approvals-page .approval-board { padding:16px !important; border-radius:12px !important; border-color:#d7e3da !important; box-shadow:0 8px 22px rgba(20,83,45,.06) !important; }
+#hrWorkspacePage.hr-approvals-page .approval-tabs { display:flex; flex-wrap:wrap; gap:7px; padding:7px; margin-bottom:14px; border:1px solid #dbe8df; border-radius:10px; background:#edf4ef; }
+#hrWorkspacePage.hr-approvals-page .approval-tab {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:38px;
+    padding:8px 14px !important;
+    border-radius:8px !important;
+    border:1px solid transparent !important;
+    background:transparent !important;
+    color:#3f5a49 !important;
+    font-size:13px !important;
+    font-weight:700;
+    transition:background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+#hrWorkspacePage.hr-approvals-page .approval-tab:hover,
+#hrWorkspacePage.hr-approvals-page .approval-tab:focus-visible { background:#ffffff !important; color:#14532d !important; border-color:#b9d6c3 !important; box-shadow:0 5px 14px rgba(20,83,45,.09) !important; transform:translateY(-1px); outline:none; }
+#hrWorkspacePage.hr-approvals-page .approval-tab.active { background:#166534 !important; color:#fff !important; border-color:#166534 !important; box-shadow:0 6px 14px rgba(22,101,52,.20) !important; }
+#hrWorkspacePage.hr-approvals-page .approval-tab.active:hover,
+#hrWorkspacePage.hr-approvals-page .approval-tab.active:focus-visible { background:#14532d !important; color:#fff !important; border-color:#14532d !important; }
+#hrWorkspacePage.hr-approvals-page .approval-count { min-width:22px; height:22px; padding:0 6px; display:inline-grid; place-items:center; font-size:11px; border-radius:7px; background:#dce8df; color:#31543c; font-weight:800; }
+#hrWorkspacePage.hr-approvals-page .approval-tab:hover .approval-count,
+#hrWorkspacePage.hr-approvals-page .approval-tab:focus-visible .approval-count { background:#e6f3ea; color:#14532d; }
+#hrWorkspacePage.hr-approvals-page .approval-tab.active .approval-count,
+#hrWorkspacePage.hr-approvals-page .approval-tab.active:hover .approval-count,
+#hrWorkspacePage.hr-approvals-page .approval-tab.active:focus-visible .approval-count { background:rgba(255,255,255,.2) !important; color:#fff !important; }
+#hrWorkspacePage.hr-approvals-page .approval-table th { font-size:11px !important; padding:10px 12px !important; }
+#hrWorkspacePage.hr-approvals-page .approval-table td { font-size:14px !important; padding:10px 12px !important; line-height:1.45 !important; }
+#hrWorkspacePage.hr-approvals-page .approval-table td small { font-size:12px !important; }
+#hrWorkspacePage.hr-approvals-page .approval-table .approval-pill { font-size:11px !important; padding:4px 8px !important; }
+#hrWorkspacePage.hr-approvals-page .approval-table .approval-action-btn { min-height:34px !important; padding:7px 11px !important; font-size:12px !important; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-section { grid-column:1 / -1; padding:14px; border:1px solid #dce8df; border-radius:10px; background:#f8fbf9; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-head h4 { margin:0; color:#166534; font-size:14px; font-weight:800; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-head span { padding:4px 8px; border-radius:7px; background:#e1f3e8; color:#166534; font-size:12px; font-weight:800; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-table { width:100%; border-collapse:collapse; border:1px solid #dce8df; border-radius:8px; overflow:hidden; background:#fff; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-table th,
+#hrWorkspacePage.hr-approvals-page .approval-rating-table td { padding:8px 10px; border-bottom:1px solid #edf2ee; text-align:left; font-size:12px; line-height:1.35; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-table th { background:#e8f1ec; color:#24543b; font-size:10px; text-transform:uppercase; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-table tr:last-child td { border-bottom:0; }
+#hrWorkspacePage.hr-approvals-page .approval-rating-section p { margin:10px 0 0; color:#33483b; font-size:12px; line-height:1.45; }
+@media(max-width:700px) { #hrWorkspacePage.hr-approvals-page .approval-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } #hrWorkspacePage.hr-approvals-page .approval-stat-card { padding:14px 14px 14px 16px !important; } #hrWorkspacePage.hr-approvals-page .approval-stat-card strong { font-size:26px !important; } #hrWorkspacePage.hr-approvals-page .approval-board { padding:10px !important; } #hrWorkspacePage.hr-approvals-page .approval-tab { flex:1 1 calc(50% - 8px); } }
+</style>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+    <link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+    <script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<style>
+/* Keep navigation labels whole and approval filters on a usable tab strip. */
+#hrWorkspacePage.hr-approvals-page .approval-tabs { flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden; align-items:center; gap:6px; scrollbar-width:thin; }
+#hrWorkspacePage.hr-approvals-page .approval-tabs .approval-tab { flex:0 0 auto !important; white-space:nowrap !important; min-height:38px; line-height:1.3; text-decoration:none; }
+#hrWorkspacePage.hr-approvals-page .approval-count { flex-shrink:0; }
+#hrWorkspacePage.hr-approvals-page .approval-table td:nth-child(2) { min-width:160px; font-weight:600; overflow-wrap:anywhere; }
+#hrWorkspacePage.hr-approvals-page .approval-table td:nth-child(3) { min-width:140px; overflow-wrap:anywhere; }
+@media(min-width:641px) {
+ html body#hrWorkspacePage.hr-approvals-page .hr-staff-layout-dashboard .ref-top-nav { padding:12px 18px !important; gap:14px !important; box-sizing:border-box; }
+ html body#hrWorkspacePage.hr-approvals-page .hr-staff-layout-dashboard .ref-top-brand,
+ html body#hrWorkspacePage.hr-approvals-page .hr-staff-layout-dashboard .ref-top-icons { flex:0 0 auto !important; }
+ html body#hrWorkspacePage.hr-approvals-page .hr-staff-layout-dashboard .ref-top-links { min-width:0 !important; flex:1 1 0 !important; justify-content:flex-start !important; flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden !important; }
+ html body#hrWorkspacePage.hr-approvals-page .hr-staff-layout-dashboard .ref-top-links a { flex:0 0 auto !important; white-space:nowrap !important; word-break:normal !important; overflow-wrap:normal !important; padding:10px 9px !important; line-height:1.3 !important; }
+}
+</style>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<script src="../js/hr-appraisal-approval.js?v=20261020-comment"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" id="hrWorkspacePage" class="hr-dashboard-reference hr-redesign hr-approvals-page">
+    <div class="dashboard-container modern">
+        <main class="main-content">
+            <section class="hr-staff-layout-dashboard" aria-label="HR approvals">
+                <header class="ref-top-nav"></header>
+
+                <div class="ref-dashboard-wrap">
+                    <section class="ref-profile-banner">
+                        <div class="ref-hero-avatar" id="hrProfileAvatar">HR</div>
+                        <div class="ref-profile-copy">
+                            <h2>Approvals</h2>
+                            <p><span id="hrProfileName">HR Administrator</span> <span>All HR approval queues in one place.</span></p>
+                        </div>
+                    </section>
+
+                    <div id="pageAlert" class="page-alert hidden info" role="status">
+                        <div id="pageAlertMessage"></div>
+                        <button type="button" onclick="hidePageAlert()" aria-label="Close alert">&times;</button>
+                    </div>
+
+                    <section class="approvals-shell">
+                        <div class="approval-stats" id="approvalStats">
+                            <div class="approval-stat-card"><small>Total Pending</small><strong id="statAll">0</strong></div>
+                            <div class="approval-stat-card"><small>Deposits</small><strong id="statDeposit">0</strong></div>
+                            <div class="approval-stat-card"><small>Leave</small><strong id="statLeave">0</strong></div>
+                            <div class="approval-stat-card"><small>KPI / Performance</small><strong id="statOther">0</strong></div>
+                        </div>
+
+                        <div class="approval-board">
+                            <div class="approval-tabs" role="tablist" aria-label="Approval categories">
+                                <button type="button" class="approval-tab active" data-approval-tab="all">All <span class="approval-count" data-count="all">0</span></button>
+                                <button type="button" class="approval-tab" data-approval-tab="deposit">Deposits <span class="approval-count" data-count="deposit">0</span></button>
+                                <button type="button" class="approval-tab" data-approval-tab="leave">Leave <span class="approval-count" data-count="leave">0</span></button>
+                                <button type="button" class="approval-tab" data-approval-tab="kpi">KPI <span class="approval-count" data-count="kpi">0</span></button>
+                                <button type="button" class="approval-tab" data-approval-tab="appraisal">Performance <span class="approval-count" data-count="appraisal">0</span></button>
+                            </div>
+                            <div class="approval-table-wrap">
+                                <table class="approval-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Staff Name</th>
+                                            <th>Role</th>
+                                            <th>Request</th>
+                                            <th>Details</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="approvalBody">
+                                        <tr><td colspan="7"><div class="approval-empty">Loading approvals...</div></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="approval-modal" id="approvalDetailModal" role="dialog" aria-modal="true" aria-labelledby="approvalDetailTitle">
+        <div class="approval-modal-box">
+            <div class="approval-modal-head">
+                <div><h3 id="approvalDetailTitle">Approval Details</h3><p class="approval-modal-subtitle">Review staff performance, ratings and feedback before making your decision.</p></div>
+                <button type="button" class="approval-modal-close" data-close-approval-modal aria-label="Close details">&times;</button>
+            </div>
+            <div class="approval-modal-body" id="approvalDetailBody"></div>
+            <div class="approval-modal-footer" id="approvalDetailActions"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentHrStaff = null;
+        let currentOrg = null;
+        let approvalOrgStaff = new Map();
+        let approvalRows = [];
+        let activeApprovalTab = 'all';
+        let pageAlertTimer = null;
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function formatDate(value) {
+            if (!value) return '-';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value).slice(0, 10);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function formatMoney(value) {
+            return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(value || 0));
+        }
+
+        function appraisalScoreFromValue(value) {
+            const numeric = Number(value);
+            if (Number.isFinite(numeric)) return numeric;
+            const label = String(value || '').toLowerCase();
+            if (label.includes('outstanding') || label.includes('excellent')) return 5;
+            if (label.includes('very good')) return 4;
+            if (label.includes('good')) return 4;
+        if (label.includes('average')) return 3;
+            if (label.includes('fair')) return 2;
+            if (label.includes('poor')) return 1;
+            return null;
+        }
+
+        function appraisalRatingRows(value) {
+            if (Array.isArray(value)) return value;
+            if (typeof value === 'string') {
+                try {
+                    const parsed = JSON.parse(value);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        function appraisalRowScore(row) {
+            return appraisalScoreFromValue(row?.score ?? row?.rating ?? row?.value ?? row?.rating_value ?? row?.answer);
+        }
+
+        function appraisalAverage(rows) {
+            const scores = appraisalRatingRows(rows).map(appraisalRowScore).filter(score => Number.isFinite(score));
+            if (!scores.length) return null;
+            return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+        }
+
+        function appraisalRatingTable(title, rowsValue, comments) {
+            const rows = appraisalRatingRows(rowsValue);
+            const average = appraisalAverage(rows);
+            const body = rows.length
+                ? rows.map((row, index) => {
+                    const item = row?.parameter || row?.item || row?.question || row?.criteria || row?.competency || row?.label || row?.title || row?.name || '-';
+                    const rating = appraisalRowScore(row);
+                    const note = row?.comments || row?.comment || row?.note || row?.remark || '';
+                    return `
+                        <tr>
+                            <td>${escapeHtml(item)}</td>
+                            <td>${escapeHtml(Number.isFinite(rating) ? `${rating}/5` : (row?.rating_label || row?.rating || '-'))}</td>
+                            <td>${escapeHtml(note || '-')}</td>
+                        </tr>
+                    `;
+                }).join('')
+                : '<tr><td colspan="3">No rating rows submitted.</td></tr>';
+            return `
+                <section class="approval-rating-section">
+                    <div class="approval-rating-head">
+                        <h4>${escapeHtml(title)}</h4>
+                        <span>${average === null ? 'No average' : `${average.toFixed(1)}/5`}</span>
+                    </div>
+                    <table class="approval-rating-table">
+                        <thead><tr><th>Parameter</th><th>Rating</th><th>Comment</th></tr></thead>
+                        <tbody>${body}</tbody>
+                    </table>
+                    <p><strong>Overall comments:</strong> ${escapeHtml(comments || '-')}</p>
+                </section>
+            `;
+        }
+
+        function hidePageAlert() {
+            const alert = document.getElementById('pageAlert');
+            if (alert) alert.classList.add('hidden');
+            if (pageAlertTimer) clearTimeout(pageAlertTimer);
+            pageAlertTimer = null;
+        }
+
+        function showPageAlert(kind, message, autoHideMs = 2600) {
+            const alert = document.getElementById('pageAlert');
+            const msg = document.getElementById('pageAlertMessage');
+            if (!alert || !msg) return;
+            if (pageAlertTimer) clearTimeout(pageAlertTimer);
+            alert.classList.remove('hidden', 'info', 'success', 'error');
+            alert.classList.add(kind || 'info');
+            msg.textContent = message || '';
+            if (autoHideMs) pageAlertTimer = setTimeout(hidePageAlert, autoHideMs);
+        }
+
+        function missingColumn(error) {
+            if (error?.code !== 'PGRST204') return null;
+            const match = String(error.message || '').match(/'([^']+)' column/);
+            return match ? match[1] : null;
+        }
+
+        function isMissingDepositStatusError(error) {
+            const message = String(error?.message || '').toLowerCase();
+            return missingColumn(error) === 'status'
+                || (message.includes('deposit_transactions.status') && message.includes('does not exist'))
+                || (message.includes('status') && message.includes('deposit_transactions') && message.includes('schema cache'));
+        }
+
+        async function confirmAction(message, options = {}) {
+            if (window.AppDialog?.confirm) return AppDialog.confirm(message, options);
+            return window.confirm(message);
+        }
+
+        function staffName(staff) {
+            const clean = value => {
+                const name = String(value || '').trim().replace(/\s+/g, ' ');
+                return /^(unknown|staff user|staff|user)$/i.test(name) ? '' : name;
+            };
+            return clean(staff?.name)
+                || clean([staff?.surname, staff?.other_names].filter(Boolean).join(' '))
+                || clean(staff?.full_name)
+                || clean([staff?.first_name, staff?.last_name].filter(Boolean).join(' '))
+                || clean(staff?.email)
+                || 'Staff record unavailable';
+        }
+
+        function calculateKpiAchievement(row) {
+            if (window.HRHubKpi?.calculateAchievement) return window.HRHubKpi.calculateAchievement(row);
+            const target = Number(row?.target_value);
+            const current = Number(row?.current_value);
+            const status = String(row?.status || '').toLowerCase();
+            if (status === 'achieved') return 100;
+            if (status === 'missed') return 0;
+            if (!Number.isFinite(target) || !Number.isFinite(current) || target === 0) return 0;
+            return Math.max(0, Math.min(100, Math.round((current / target) * 100)));
+        }
+
+        function workingDaysBetween(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
+            let days = 0;
+            const cursor = new Date(start);
+            while (cursor <= end) {
+                const day = cursor.getDay();
+                if (day !== 0 && day !== 6) days += 1;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            return days;
+        }
+
+        async function updateWithFallback(table, id, payload, idColumn = 'id') {
+            let updates = { ...payload };
+            for (let attempt = 0; attempt < 8; attempt += 1) {
+                const { error } = await supabaseClient.from(table).update(updates).eq(idColumn, id);
+                if (!error) return;
+                const col = missingColumn(error);
+                if (col && Object.prototype.hasOwnProperty.call(updates, col)) {
+                    delete updates[col];
+                    continue;
+                }
+                throw error;
+            }
+        }
+
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = '../../index.html?login=1';
+                return false;
+            }
+            return true;
+        }
+
+        async function loadHrContext() {
+            const hrUser = await window.getCurrentHRProfile(supabaseClient);
+            currentHrStaff = hrUser;
+            currentOrg = hrUser.organization_id;
+            if (hrUser?.name) document.getElementById('hrProfileName').textContent = hrUser.name;
+        }
+
+        async function getOrgStaffIds() {
+            if (!currentOrg) return [];
+            const { data, error } = await supabaseClient
+                .from('staff')
+                .select('id, name, surname, other_names, full_name, first_name, last_name, email, role, role_id')
+                .eq('organization_id', currentOrg);
+            if (error) throw error;
+            approvalOrgStaff = new Map((data || []).map(row => [String(row.id), row]));
+            return (data || []).map(row => row.id).filter(Boolean);
+        }
+
+        async function fetchByIds(table, ids, columns = '*') {
+            const uniqueIds = [...new Set((ids || []).filter(Boolean).map(String))];
+            if (!uniqueIds.length) return new Map();
+            const { data, error } = await supabaseClient.from(table).select(columns).in('id', uniqueIds);
+            if (error) throw error;
+            return new Map((data || []).map(row => [String(row.id), row]));
+        }
+
+        async function fetchPendingDepositApprovals(staffIds) {
+            const result = await supabaseClient
+                .from('deposit_transactions')
+                .select('*')
+                .in('staff_id', staffIds)
+                .eq('status', 'pending_hr')
+                .order('created_at', { ascending: false });
+
+            if (!result.error) return result;
+            if (!isMissingDepositStatusError(result.error)) return result;
+
+            showPageAlert(
+                'error',
+                'Deposit approval is not enabled in Supabase yet. Run the deposit transaction approval migration so HR can review deposits.',
+                0
+            );
+            return { data: [], error: null, depositStatusMissing: true };
+        }
+
+        async function loadApprovalRows() {
+            const staffIds = await getOrgStaffIds();
+            if (!staffIds.length) {
+                approvalRows = [];
+                return;
+            }
+
+            const [depositResult, leaveResult, kpiResult, appraisalResult] = await Promise.all([
+                fetchPendingDepositApprovals(staffIds),
+                supabaseClient.from('leave_requests').select('*').in('staff_id', staffIds).eq('status', 'pending_hr').order('created_at', { ascending: false }),
+                supabaseClient.from('staff_kpi_progress').select('*').in('staff_id', staffIds).eq('status', 'pending_hr').order('updated_at', { ascending: false }),
+                supabaseClient.from('appraisals').select('*').in('staff_id', staffIds).eq('status', 'supervisor_completed').order('updated_at', { ascending: false })
+            ]);
+
+            [depositResult, leaveResult, kpiResult, appraisalResult].forEach(result => {
+                if (result.error) throw result.error;
+            });
+
+            const deposits = depositResult.data || [];
+            const leaves = leaveResult.data || [];
+            const kpis = kpiResult.data || [];
+            const appraisals = appraisalResult.data || [];
+            const staffMap = approvalOrgStaff;
+            const customerMap = await fetchByIds('deposit_customers', deposits.map(row => row.customer_id), 'id, customer_name, account_number, customer_phone, customer_details');
+            const targetMap = await fetchByIds('staff_kpi_progress', deposits.map(row => row.kpi_progress_id), 'id, parameter_name, target_value, current_value');
+            const roleMap = await fetchByIds('roles', [...appraisals.map(row => row.role_id), ...Array.from(staffMap.values(), row => row.role_id)], 'id, name, parameters, appraisal_sections');
+            staffMap.forEach(staff => { staff.role_name = roleMap.get(String(staff.role_id))?.name || ''; });
+
+            approvalRows = [
+                ...deposits.map(row => ({
+                    kind: 'deposit',
+                    id: `deposit:${row.id}`,
+                    raw: row,
+                    staff: staffMap.get(String(row.staff_id)),
+                    customer: customerMap.get(String(row.customer_id)),
+                    target: targetMap.get(String(row.kpi_progress_id || '')),
+                    createdAt: row.created_at || row.transaction_date
+                })),
+                ...leaves.map(row => ({
+                    kind: 'leave',
+                    id: `leave:${row.id}`,
+                    raw: row,
+                    staff: staffMap.get(String(row.staff_id)),
+                    createdAt: row.created_at || row.start_date
+                })),
+                ...kpis.map(row => ({
+                    kind: 'kpi',
+                    id: `kpi:${row.id}`,
+                    raw: row,
+                    staff: staffMap.get(String(row.staff_id)),
+                    createdAt: row.updated_at || row.created_at
+                })),
+                ...appraisals.map(row => ({
+                    kind: 'appraisal',
+                    id: `appraisal:${row.id}`,
+                    raw: row,
+                    staff: staffMap.get(String(row.staff_id)),
+                    role: row.role_snapshot || roleMap.get(String(row.role_id)),
+                    supervisor: staffMap.get(String(row.supervisor_id)),
+                    createdAt: row.updated_at || row.created_at
+                }))
+            ].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        }
+
+        function kindLabel(kind) {
+            if (kind === 'deposit') return 'Deposit';
+            if (kind === 'leave') return 'Leave';
+            if (kind === 'kpi') return 'KPI';
+            return 'Performance';
+        }
+
+        function renderRequest(row) {
+            const item = row.raw;
+            if (row.kind === 'deposit') {
+                const customer = row.customer?.customer_name || 'Customer';
+                const type = String(item.transaction_type || 'deposit').toLowerCase();
+                return `${escapeHtml(type === 'withdrawal' ? 'Withdrawal' : 'Deposit')}<small>${escapeHtml(customer)}</small>`;
+            }
+            if (row.kind === 'leave') {
+                return `${escapeHtml(item.leave_type || 'Leave request')}<small>${formatDate(item.start_date)} - ${formatDate(item.end_date)}</small>`;
+            }
+            if (row.kind === 'kpi') {
+                return `${escapeHtml(item.parameter_name || 'KPI progress')}<small>Progress: ${calculateKpiAchievement(item)}%</small>`;
+            }
+            return `${escapeHtml(item.cycle_name || item.appraisal_period || 'Appraisal')}<small>Supervisor review completed</small>`;
+        }
+
+        function renderDetails(row) {
+            const item = row.raw;
+            if (row.kind === 'deposit') {
+                const parts = [
+                    `${formatMoney(item.amount)}`,
+                    row.target?.parameter_name ? `Target: ${row.target.parameter_name}` : '',
+                    row.customer?.account_number ? `Acct: ${row.customer.account_number}` : '',
+                    item.details || ''
+                ].filter(Boolean);
+                return escapeHtml(parts.join(' | '));
+            }
+            if (row.kind === 'leave') {
+                return escapeHtml(`${workingDaysBetween(item.start_date, item.end_date)} working day(s)${item.reason ? ` | ${item.reason}` : ''}`);
+            }
+            if (row.kind === 'kpi') {
+                return escapeHtml(`Target: ${item.target_value || '-'} | Current: ${item.current_value || '-'}${item.evidence ? ` | ${item.evidence}` : ''}`);
+            }
+            return escapeHtml(item.supervisor_comments || item.comments || 'Ready for HR finalization');
+        }
+
+        function renderActions(row) {
+            const id = escapeHtml(row.id);
+            const viewButton = `<button class="approval-action-btn primary" data-approval-action="view" data-row-id="${id}">View</button>`;
+            if (row.kind === 'deposit') {
+                return `
+                    <button class="approval-action-btn success" data-approval-action="deposit-approve" data-row-id="${id}">Approve</button>
+                    <button class="approval-action-btn danger" data-approval-action="deposit-reject" data-row-id="${id}">Reject</button>
+                    ${viewButton}
+                `;
+            }
+            if (row.kind === 'leave') {
+                return `
+                    <button class="approval-action-btn success" data-approval-action="leave-approve" data-row-id="${id}">Approve</button>
+                    <button class="approval-action-btn danger" data-approval-action="leave-reject" data-row-id="${id}">Reject</button>
+                    ${viewButton}
+                `;
+            }
+            if (row.kind === 'kpi') {
+                return `
+                    <button class="approval-action-btn success" data-approval-action="kpi-achieved" data-row-id="${id}">Approve</button>
+                    <button class="approval-action-btn danger" data-approval-action="kpi-return" data-row-id="${id}">Reject</button>
+                    ${viewButton}
+                `;
+            }
+            return `${viewButton}${modalActionButtons(row)}`;
+        }
+
+        function renderApprovals() {
+            const counts = approvalRows.reduce((acc, row) => {
+                acc.all += 1;
+                acc[row.kind] = (acc[row.kind] || 0) + 1;
+                return acc;
+            }, { all: 0, deposit: 0, leave: 0, kpi: 0, appraisal: 0 });
+
+            document.getElementById('statAll').textContent = counts.all;
+            document.getElementById('statDeposit').textContent = counts.deposit;
+            document.getElementById('statLeave').textContent = counts.leave;
+            document.getElementById('statOther').textContent = counts.kpi + counts.appraisal;
+            document.querySelectorAll('[data-count]').forEach(el => {
+                el.textContent = counts[el.dataset.count] || 0;
+            });
+
+            document.querySelectorAll('[data-approval-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.approvalTab === activeApprovalTab);
+            });
+
+            const rows = activeApprovalTab === 'all'
+                ? approvalRows
+                : approvalRows.filter(row => row.kind === activeApprovalTab);
+            const body = document.getElementById('approvalBody');
+            if (!rows.length) {
+                body.innerHTML = '<tr><td colspan="7"><div class="approval-empty">No approvals are waiting in this category.</div></td></tr>';
+                return;
+            }
+
+            body.innerHTML = rows.map(row => `
+                <tr>
+                    <td><span class="approval-pill ${escapeHtml(row.kind)}">${kindLabel(row.kind)}</span></td>
+                    <td>${escapeHtml(staffName(row.staff))}</td>
+                    <td>${escapeHtml(row.role?.name || row.staff?.role_name || (typeof row.staff?.role === 'string' ? row.staff.role : row.staff?.role?.name) || 'N/A')}</td>
+                    <td>${renderRequest(row)}</td>
+                    <td>${renderDetails(row)}</td>
+                    <td>${formatDate(row.createdAt)}</td>
+                    <td><div class="approval-actions">${renderActions(row)}</div></td>
+                </tr>
+            `).join('');
+        }
+
+        async function refreshApprovals() {
+            await loadApprovalRows();
+            renderApprovals();
+            window.loadHrPendingBadges?.();
+        }
+
+        function findApproval(rowId) {
+            return approvalRows.find(row => row.id === rowId);
+        }
+
+        function detailCell(label, value, full = false) {
+            return `
+                <div class="approval-detail-cell ${full ? 'full' : ''}">
+                    <small>${escapeHtml(label)}</small>
+                    <span>${escapeHtml(value || '-')}</span>
+                </div>
+            `;
+        }
+
+        function modalActionButtons(row) {
+            const id = escapeHtml(row.id);
+            if (row.kind === 'deposit') {
+                return `
+                    <button class="approval-action-btn success" data-approval-action="deposit-approve" data-row-id="${id}">Approve</button>
+                    <button class="approval-action-btn danger" data-approval-action="deposit-reject" data-row-id="${id}">Reject</button>
+                `;
+            }
+            if (row.kind === 'leave') {
+                return `
+                    <button class="approval-action-btn success" data-approval-action="leave-approve" data-row-id="${id}">Approve</button>
+                    <button class="approval-action-btn danger" data-approval-action="leave-reject" data-row-id="${id}">Reject</button>
+                `;
+            }
+            if (row.kind === 'kpi') {
+                return `
+                    <button class="approval-action-btn success" data-approval-action="kpi-achieved" data-row-id="${id}">Approve</button>
+                    <button class="approval-action-btn danger" data-approval-action="kpi-return" data-row-id="${id}">Reject</button>
+                `;
+            }
+            return `
+                <button class="approval-action-btn success" data-approval-action="appraisal-approve" data-row-id="${id}">Approve</button>
+                <button class="approval-action-btn danger" data-approval-action="appraisal-reject" data-row-id="${id}">Reject</button>
+            `;
+        }
+
+        function appraisalPerspectiveSummary(row) {
+            return window.HRAppraisalSummary.render(row);
+        }
+
+        function approvalDetailCells(row) {
+            const item = row.raw || {};
+            if (row.kind === 'deposit') {
+                return [
+                    detailCell('Staff', staffName(row.staff)),
+                    detailCell('Type', String(item.transaction_type || 'deposit')),
+                    detailCell('Amount', formatMoney(item.amount)),
+                    detailCell('Date', formatDate(item.transaction_date || item.created_at)),
+                    detailCell('Customer', row.customer?.customer_name || 'Customer'),
+                    detailCell('Account Number', row.customer?.account_number || '-'),
+                    detailCell('Phone', row.customer?.customer_phone || '-'),
+                    detailCell('KPI Target', row.target?.parameter_name || 'Unallocated'),
+                    detailCell('Transaction Details', item.details || '-', true),
+                    detailCell('Customer Details', row.customer?.customer_details || '-', true)
+                ].join('');
+            }
+            if (row.kind === 'leave') {
+                return [
+                    detailCell('Staff', staffName(row.staff)),
+                    detailCell('Leave Type', item.leave_type || 'Leave'),
+                    detailCell('Start Date', formatDate(item.start_date)),
+                    detailCell('End Date', formatDate(item.end_date)),
+                    detailCell('Working Days', `${workingDaysBetween(item.start_date, item.end_date)} day(s)`),
+                    detailCell('Status', item.status || 'pending_hr'),
+                    detailCell('Reason', item.reason || '-', true)
+                ].join('');
+            }
+            if (row.kind === 'kpi') {
+                return [
+                    detailCell('Staff', staffName(row.staff)),
+                    detailCell('KPI', item.parameter_name || 'KPI progress'),
+                    detailCell('Target', item.target_value || '-'),
+                    detailCell('Current', item.current_value || '-'),
+                    detailCell('Progress', `${calculateKpiAchievement(item)}%`),
+                    detailCell('Period', `${formatDate(item.period_start)} - ${formatDate(item.period_end)}`),
+                    detailCell('Evidence', item.evidence || '-', true)
+                ].join('');
+            }
+            const name = staffName(row.staff);
+            const role = row.role?.name || row.staff?.role || 'Role not assigned';
+            const supervisor = row.supervisor ? staffName(row.supervisor) : 'Not listed';
+            const cycle = item.cycle_name || item.appraisal_period || 'Appraisal';
+            return `
+                <section class="approval-appraisal-intro">
+                    <div class="approval-appraisal-person">
+                        <span class="approval-appraisal-avatar" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>
+                        <div><small>Staff information</small><h3>${escapeHtml(name)}</h3><p>${escapeHtml(role)}</p></div>
+                    </div>
+                    <div class="approval-appraisal-meta" aria-label="Appraisal information">
+                        <div><small>Appraisal</small><strong>${escapeHtml(cycle)}</strong></div>
+                        <div><small>Supervisor</small><strong>${escapeHtml(supervisor)}</strong></div>
+                        <div><small>Submitted</small><strong>${escapeHtml(formatDate(item.updated_at || item.created_at))}</strong></div>
+                        <div><small>Status</small><strong class="approval-appraisal-status">Awaiting HR approval</strong></div>
+                    </div>
+                </section>
+                ${appraisalPerspectiveSummary(row)}
+            `;
+        }
+
+        function openApprovalDetails(rowId) {
+            const row = findApproval(rowId);
+            if (!row) return;
+            const modal = document.getElementById('approvalDetailModal');
+            const title = document.getElementById('approvalDetailTitle');
+            const body = document.getElementById('approvalDetailBody');
+            if (!modal || !title || !body) return;
+            modal.classList.toggle('appraisal-detail-open', row.kind === 'appraisal');
+            title.textContent = `${kindLabel(row.kind)} Approval Details`;
+            body.innerHTML = `
+                <div class="approval-detail-grid">
+                    ${approvalDetailCells(row)}
+                </div>
+                ${row.kind !== 'appraisal' ? `<div class="approval-modal-actions">
+                    ${modalActionButtons(row)}
+                </div>` : ''}
+            `;
+            document.getElementById('approvalDetailActions').innerHTML = row.kind === 'appraisal' ? modalActionButtons(row) : '';
+            modal.style.display = row.kind === 'appraisal' ? 'flex' : 'block';
+        }
+
+        function closeApprovalDetails() {
+            const modal = document.getElementById('approvalDetailModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function refreshDepositTarget(targetId) {
+            if (!targetId) return;
+            const { data, error } = await supabaseClient
+                .from('deposit_transactions')
+                .select('amount, transaction_type')
+                .eq('kpi_progress_id', targetId)
+                .eq('status', 'approved');
+            if (error) throw error;
+            const net = (data || []).reduce((sum, row) => {
+                const amount = Number(row.amount || 0);
+                return String(row.transaction_type || '').toLowerCase() === 'withdrawal' ? sum - amount : sum + amount;
+            }, 0);
+            await updateWithFallback('staff_kpi_progress', targetId, {
+                current_value: net,
+                evidence: 'Auto-updated from HR-approved Deposit Mobilization transactions.',
+                updated_at: new Date().toISOString()
+            });
+        }
+
+        async function reviewDeposit(row, status) {
+            const isApprove = status === 'approved';
+            const confirmed = await confirmAction(isApprove ? 'Approve this deposit transaction?' : 'Reject this deposit transaction?', {
+                title: isApprove ? 'Approve Deposit' : 'Reject Deposit',
+                okText: isApprove ? 'Approve' : 'Reject',
+                tone: isApprove ? 'primary' : 'danger'
+            });
+            if (!confirmed) return;
+            const { error } = await supabaseClient.rpc('review_deposit_transaction', {
+                p_transaction_id: row.raw.id,
+                p_status: status,
+                p_review_notes: null
+            });
+            if (error) throw error;
+            showPageAlert('success', isApprove ? 'Deposit approved.' : 'Deposit rejected.');
+        }
+
+        async function reviewLeave(row, status) {
+            const isApprove = status === 'approved';
+            const confirmed = await confirmAction(isApprove ? 'Approve this leave request?' : 'Reject this leave request?', {
+                title: isApprove ? 'Approve Leave' : 'Reject Leave',
+                okText: isApprove ? 'Approve' : 'Reject',
+                tone: isApprove ? 'primary' : 'danger'
+            });
+            if (!confirmed) return;
+            await updateWithFallback('leave_requests', row.raw.id, {
+                status,
+                approved_by: currentHrStaff?.id || null,
+                approved_at: new Date().toISOString(),
+                hr_approved_at: new Date().toISOString()
+            });
+            if (isApprove) {
+                const days = workingDaysBetween(row.raw.start_date, row.raw.end_date);
+                try {
+                    const { error } = await supabaseClient.rpc('deduct_leave_balance_by_type', {
+                        p_staff_id: row.raw.staff_id,
+                        p_leave_type: row.raw.leave_type || 'Annual',
+                        p_days: days
+                    });
+                    if (error) throw error;
+                } catch {
+                    try {
+                        await supabaseClient.rpc('deduct_leave_balance', {
+                            p_staff_id: row.raw.staff_id,
+                            p_days: days
+                        });
+                    } catch {}
+                }
+            }
+            await window.HRNotify?.send({
+                supabaseClient,
+                organizationId: currentOrg,
+                recipientEmail: row.staff?.email,
+                recipientRole: 'staff',
+                templateKey: isApprove ? 'leave_approved' : 'leave_rejected',
+                payload: { leave_type: row.raw.leave_type || 'leave' }
+            });
+            showPageAlert('success', isApprove ? 'Leave approved.' : 'Leave rejected.');
+        }
+
+        async function reviewKpi(row, nextStatus) {
+            const label = nextStatus === 'achieved' ? 'accept' : (nextStatus === 'missed' ? 'mark as missed' : 'return to supervisor');
+            const confirmed = await confirmAction(`Do you want to ${label} this KPI?`, {
+                title: 'Update KPI',
+                okText: 'Update',
+                tone: nextStatus === 'missed' ? 'danger' : 'primary'
+            });
+            if (!confirmed) return;
+            const payload = {
+                status: nextStatus,
+                updated_at: new Date().toISOString()
+            };
+            if (nextStatus === 'achieved' || nextStatus === 'missed') {
+                payload.reviewed_by = currentHrStaff?.id || null;
+                payload.reviewed_at = new Date().toISOString();
+            }
+            await updateWithFallback('staff_kpi_progress', row.raw.id, payload);
+            showPageAlert('success', 'KPI updated.');
+        }
+
+        let perfWeights = { deposit: 20, kpi: 35, self: 15, supervisor: 20, training: 10 };
+
+        function getWeightStorageKey() {
+            return `hrhub_performance_weights_${currentOrg || 'default'}`;
+        }
+
+        function normalizePerfWeights(weights = {}) {
+            return {
+                deposit: Math.max(0, Number(weights.deposit ?? 20) || 0),
+                kpi: Math.max(0, Number(weights.kpi ?? 35) || 0),
+                self: Math.max(0, Number(weights.self ?? 15) || 0),
+                supervisor: Math.max(0, Number(weights.supervisor ?? 20) || 0)
+                ,training: Math.max(0, Number(weights.training ?? 10) || 0)
+            };
+        }
+
+        async function loadPerformanceConfig() {
+            try {
+                const saved = localStorage.getItem(getWeightStorageKey());
+                if (saved) perfWeights = normalizePerfWeights(JSON.parse(saved));
+            } catch (error) {
+                console.warn('Performance weight load warning:', error);
+                perfWeights = normalizePerfWeights(perfWeights);
+            }
+
+            if (currentOrg) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('organizations')
+                        .select('performance_score_weights')
+                        .eq('id', currentOrg)
+                        .maybeSingle();
+                    if (error) throw error;
+                    if (data?.performance_score_weights) {
+                        perfWeights = normalizePerfWeights(data.performance_score_weights);
+                        localStorage.setItem(getWeightStorageKey(), JSON.stringify(perfWeights));
+                    }
+                } catch (error) {
+                    console.warn('Organization performance weight load warning:', error);
+                }
+            }
+        }
+
+        function quarterPeriodForYear(year, quarter) {
+            const safeYear = Number.parseInt(year, 10) || new Date().getFullYear();
+            const safeQuarter = Math.min(Math.max(Number.parseInt(quarter, 10) || 1, 1), 4);
+            const pad = (value) => String(value).padStart(2, '0');
+            const startMonth = ((safeQuarter - 1) * 3) + 1;
+            const endMonth = safeQuarter * 3;
+            const endDay = new Date(safeYear, endMonth, 0).getDate();
+            return {
+                start: `${safeYear}-${pad(startMonth)}-01`,
+                end: `${safeYear}-${pad(endMonth)}-${pad(endDay)}`
+            };
+        }
+
+        function getQuarterFromDateValue(value) {
+            const date = value ? new Date(value) : new Date();
+            const safeDate = Number.isNaN(date.getTime()) ? new Date() : date;
+            const year = safeDate.getFullYear();
+            const quarter = Math.ceil((safeDate.getMonth() + 1) / 3);
+            return {
+                year,
+                quarter,
+                key: `${year}-Q${quarter}`
+            };
+        }
+
+        function appraisalScoreFromLabel(label) {
+            const value = String(label || '').toLowerCase().trim();
+            if (!value) return NaN;
+            if (value.includes('outstanding') || value.includes('excellent')) return 5;
+            if (value.includes('very good')) return 4;
+            if (value.includes('good')) return 4;
+        if (value.includes('average')) return 3;
+            if (value.includes('fair')) return 2;
+            if (value.includes('poor')) return 1;
+            const numeric = Number(value);
+            return Number.isFinite(numeric) ? numeric : NaN;
+        }
+
+        function appraisalScoreFromRow(row) {
+            if (!row) return NaN;
+            const direct = Number(row.rating);
+            if (Number.isFinite(direct)) return direct;
+            const score = Number(row.rating_score);
+            if (Number.isFinite(score)) return score;
+            if (row.rating_label) return appraisalScoreFromLabel(row.rating_label);
+            if (typeof row.rating === 'string') return appraisalScoreFromLabel(row.rating);
+            return NaN;
+        }
+
+        function averageScoreFromRows(rows) {
+            const items = (Array.isArray(rows) ? rows : []).map(row => ({
+                score: appraisalScoreFromRow(row),
+                weight: Number(row.weight)
+            })).filter(item => Number.isFinite(item.score) && item.score > 0);
+            if (!items.length) return null;
+            // Older appraisals without weights retain their original equal-weight average.
+            const hasWeights = items.every(item => Number.isFinite(item.weight) && item.weight > 0);
+            const totalWeight = hasWeights ? items.reduce((sum, item) => sum + item.weight, 0) : items.length;
+            return items.reduce((sum, item) => sum + item.score * (hasWeights ? item.weight : 1), 0) / totalWeight;
+        }
+
+        function calculateKpiScore(kpi) {
+            const measurement = String(kpi?.measurement_type || '').toLowerCase();
+            if (measurement === 'yesno') {
+                return ['yes', 'true', '1', 'done', 'completed', 'achieved'].includes(String(kpi?.current_value || '').toLowerCase()) ? 100 : 0;
+            }
+            if (measurement === 'date') {
+                const targetDate = new Date(kpi?.target_value);
+                if (Number.isNaN(targetDate.getTime())) return 0;
+                return targetDate >= new Date() ? 100 : 0;
+            }
+
+            const target = Number.parseFloat(kpi?.target_value);
+            const current = Number.parseFloat(kpi?.current_value);
+            if (!Number.isFinite(target) || target <= 0 || !Number.isFinite(current)) return 0;
+
+            const direction = String(kpi?.direction || '').toLowerCase();
+            const raw = direction === 'lower_better' ? (target / current) * 100 : (current / target) * 100;
+            return Math.round(Math.min(100, Math.max(0, raw)));
+        }
+
+        function calculateWeightedKpiScore(kpis) {
+            const rows = Array.isArray(kpis) ? kpis : [];
+            if (!rows.length) return null;
+
+            const totals = rows.reduce((acc, kpi) => {
+                const score = calculateKpiScore(kpi);
+                const weight = Number(kpi?.weight ?? kpi?.default_weight ?? 0);
+                if (Number.isFinite(weight) && weight > 0) {
+                    acc.weighted += score * weight;
+                    acc.weight += weight;
+                } else {
+                    acc.unweighted += score;
+                    acc.count += 1;
+                }
+                return acc;
+            }, { weighted: 0, weight: 0, unweighted: 0, count: 0 });
+
+            if (totals.weight > 0) return Math.round(totals.weighted / totals.weight);
+            if (totals.count > 0) return Math.round(totals.unweighted / totals.count);
+            return null;
+        }
+
+        function isDepositKpiRow(row) {
+            const measurementType = String(row?.measurement_type || '').toLowerCase();
+            if (measurementType) return measurementType === 'deposits';
+            const name = String(row?.parameter_name || row?.kpi_name || row?.name || '').toLowerCase();
+            return /(deposit|mobiliz|mobilis|savings|liability)/.test(name);
+        }
+
+        function splitKpiRows(kpis) {
+            return (Array.isArray(kpis) ? kpis : []).reduce((acc, row) => {
+                if (isDepositKpiRow(row)) acc.deposit.push(row);
+                else acc.regular.push(row);
+                return acc;
+            }, { regular: [], deposit: [] });
+        }
+
+        function getComponentScores(kpis, selfRating, supervisorRating) {
+            const split = splitKpiRows(kpis);
+            return {
+                regularKpis: split.regular,
+                depositKpis: split.deposit,
+                depositScore: calculateWeightedKpiScore(split.deposit),
+                kpiScore: calculateWeightedKpiScore(split.regular),
+                selfAvg: Number.isFinite(Number(selfRating)) ? Number(selfRating) : null,
+                supervisorAvg: Number.isFinite(Number(supervisorRating)) ? Number(supervisorRating) : null
+            };
+        }
+
+        function calculateTrainingScore(trainings) {
+            const approved = (Array.isArray(trainings) ? trainings : []).filter(row => String(row?.status || '').toLowerCase() === 'approved');
+            if (!approved.length) return null;
+            const total = approved.reduce((sum, row) => sum + Math.max(0, Number(row.applied_performance_points || 0)), 0);
+            return Math.round(Math.min(100, total));
+        }
+
+        function calculateAppraisalScore(kpiScore, selfRating, supervisorRating, depositScore = null, trainingScore = null) {
+            if (selfRating === null || selfRating === undefined || selfRating === '' || supervisorRating === null || supervisorRating === undefined || supervisorRating === '') return null;
+            const self = Number(selfRating), supervisor = Number(supervisorRating);
+            if (!Number.isFinite(self) || !Number.isFinite(supervisor) || self < 1 || self > 5 || supervisor < 1 || supervisor > 5) return null;
+            return Number((((self + supervisor) / 2) * 20).toFixed(2));
+        }
+
+        async function loadStaffKpisForAppraisal(staffId, quarterKey) {
+            if (!staffId) return [];
+            const match = String(quarterKey || '').match(/^(\d{4})-Q([1-4])$/);
+            const period = match ? quarterPeriodForYear(Number(match[1]), Number(match[2])) : null;
+
+            let query = supabaseClient
+                .from('staff_kpi_progress')
+                .select('*')
+                .eq('staff_id', staffId);
+
+            if (period) {
+                query = query.gte('period_start', period.start).lte('period_end', period.end);
+            }
+            query = query.order('parameter_name', { ascending: true });
+
+            let { data, error } = await query;
+            if (error && /period_start|period_end|schema cache/i.test(error.message || '')) {
+                ({ data, error } = await supabaseClient
+                    .from('staff_kpi_progress')
+                    .select('*')
+                    .eq('staff_id', staffId)
+                    .order('parameter_name', { ascending: true }));
+            }
+            if (error) throw error;
+            return data || [];
+        }
+
+        async function loadStaffTrainingsForAppraisal(staffId, quarterKey) {
+            if (!staffId) return [];
+            const match = String(quarterKey || '').match(/^(\d{4})-Q([1-4])$/);
+            const period = match ? quarterPeriodForYear(Number(match[1]), Number(match[2])) : null;
+            let query = supabaseClient.from('employee_trainings').select('*').eq('staff_id', staffId);
+            if (period) query = query.lte('start_date', period.end).gte('end_date', period.start);
+            const { data, error } = await query;
+            if (error && /employee_trainings|schema cache/i.test(error.message || '')) return [];
+            if (error) throw error;
+            return data || [];
+        }
+
+        async function reviewAppraisal(row, approve) {
+            let approvalComment = null;
+            if (approve) {
+                approvalComment = await window.requestHrApprovalComment(row.raw.hr_comments || '');
+                if (approvalComment === null) return false;
+            } else {
+                const confirmed = await confirmAction('Reject this review and return it to the supervisor for correction?', {
+                    title: 'Reject Appraisal', okText: 'Reject', tone: 'danger'
+                });
+                if (!confirmed) return false;
+            }
+            const payload = { status: approve ? 'completed' : 'submitted', hr_id: currentHrStaff?.id || null };
+            if (approve) {
+                payload.hr_comments = approvalComment || null;
+                await loadPerformanceConfig();
+                const quarter = getQuarterFromDateValue(row.raw.created_at);
+                const [kpis, trainings] = await Promise.all([
+                    loadStaffKpisForAppraisal(row.raw.staff_id, quarter.key),
+                    loadStaffTrainingsForAppraisal(row.raw.staff_id, quarter.key)
+                ]);
+                const self = averageScoreFromRows(row.raw.self_rating);
+                const supervisor = averageScoreFromRows(row.raw.supervisor_rating);
+                const components = getComponentScores(kpis, self, supervisor);
+                const score = calculateAppraisalScore(components.kpiScore, self, supervisor, components.depositScore, calculateTrainingScore(trainings));
+                payload.final_rating = score === null ? null : Number((score / 20).toFixed(4));
+                payload.completed_at = new Date().toISOString();
+            } else {
+                payload.hr_comments = 'HR rejected this review. Please correct and resubmit the supervisor assessment.';
+                payload.completed_at = null;
+                payload.final_rating = null;
+            }
+            const { data, error } = await supabaseClient.from('appraisals').update(payload)
+                .eq('id', row.raw.id).eq('status', 'supervisor_completed').select('id');
+            if (error) throw error;
+            if (!data?.length) throw new Error('This appraisal has already been reviewed. Refresh the approval list.');
+            showPageAlert('success', approve ? 'Appraisal approved and finalized.' : 'Appraisal rejected and returned to the supervisor.');
+            return true;
+        }
+
+        async function handleApprovalAction(action, rowId, button) {
+            const row = findApproval(rowId);
+            if (!row) return;
+            if (action === 'view') {
+                openApprovalDetails(rowId);
+                return;
+            }
+            button.disabled = true;
+            const originalText = button.textContent;
+            button.textContent = 'Saving...';
+            try {
+                if (action === 'appraisal-approve' && !await reviewAppraisal(row, true)) return;
+                if (action === 'appraisal-reject' && !await reviewAppraisal(row, false)) return;
+                if (action === 'deposit-approve') await reviewDeposit(row, 'approved');
+                if (action === 'deposit-reject') await reviewDeposit(row, 'rejected');
+                if (action === 'leave-approve') await reviewLeave(row, 'approved');
+                if (action === 'leave-reject') await reviewLeave(row, 'rejected');
+                if (action === 'kpi-achieved') await reviewKpi(row, 'achieved');
+                if (action === 'kpi-return') await reviewKpi(row, 'pending_supervisor');
+                await refreshApprovals();
+                closeApprovalDetails();
+            } catch (error) {
+                console.error('Approval action error:', error);
+                showPageAlert('error', error?.message || 'Unable to complete approval.');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        function bindEvents() {
+            document.querySelectorAll('[data-approval-tab]').forEach(button => {
+                button.addEventListener('click', () => {
+                    activeApprovalTab = button.dataset.approvalTab || 'all';
+                    history.replaceState(null, '', activeApprovalTab === 'all' ? location.pathname : `#${activeApprovalTab}`);
+                    renderApprovals();
+                });
+            });
+            document.addEventListener('click', event => {
+                const button = event.target.closest('[data-approval-action]');
+                if (!button) return;
+                event.preventDefault();
+                handleApprovalAction(button.dataset.approvalAction, button.dataset.rowId, button);
+            });
+            document.addEventListener('click', event => {
+                if (event.target.closest('[data-close-approval-modal]')) {
+                    closeApprovalDetails();
+                    return;
+                }
+                const modal = document.getElementById('approvalDetailModal');
+                if (event.target === modal) closeApprovalDetails();
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') closeApprovalDetails();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const hashTab = String(location.hash || '').replace('#', '');
+            if (['deposit', 'leave', 'kpi', 'appraisal'].includes(hashTab)) activeApprovalTab = hashTab;
+            uiPageSpinner?.show('Loading approvals...');
+            try {
+                if (!(await checkAuth())) return;
+                await loadHrContext();
+                await refreshApprovals();
+                bindEvents();
+            } catch (error) {
+                console.error('Approvals init error:', error);
+                showPageAlert('error', error?.message || 'Unable to load approvals.', 0);
+            } finally {
+                uiPageSpinner?.hide();
+            }
+        });
+    </script>
+    <script src="../js/chat-widget.js"></script>
+    <script src="hr-profile.js?v=20260930-shared-access"></script>
+    <script src="hr-sidebar.js?v=20261020-cmbank-hris"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>

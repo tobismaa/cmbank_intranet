@@ -1,0 +1,28 @@
+.payroll-level-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.payroll-import-modal { display: none; position: fixed; inset: 0; z-index: 7200; align-items: center; justify-content: center; padding: 18px; background: rgba(8, 28, 16, .6); backdrop-filter: blur(4px); }
+.payroll-import-box { display: flex; flex-direction: column; width: min(1050px, 96vw); max-height: 90dvh; border: 1px solid #d4e5d9; border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 25px 80px #081c1040; }
+.payroll-import-box header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; background: #14532d; }
+.payroll-import-box header h2 { margin: 0; color: #fff; font-size: 18px; }
+.payroll-import-box header p { margin: 4px 0 0; color: #d2e8d9; font-size: 12px; }
+.payroll-import-box button { padding: 8px 13px; border: 1px solid #bfd5c5; border-radius: 8px; background: #fff; color: #14532d; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.payroll-import-box header button { width: 32px; height: 32px; padding: 0; border-color: #ffffff40; background: #ffffff14; color: #fff; font-size: 23px; }
+.payroll-import-box button:disabled { opacity: .5; cursor: default; }
+.payroll-import-box button:focus-visible, .payroll-import-box input:focus-visible { outline: 2px solid #419b5c; outline-offset: 3px; }
+.payroll-import-body { min-height: 0; padding: 18px 20px; overflow: auto; color: #203c2a; font-size: 12px; }
+.payroll-import-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #d6e7db; border-radius: 9px; background: #f1f8f3; }
+.payroll-import-help p { flex: 1 1 300px; margin: 0; line-height: 1.5; }
+.payroll-import-file { display: grid; gap: 8px; margin-top: 16px; font-weight: 700; }
+.payroll-import-file input { max-width: 100%; padding: 10px; border: 1px solid #cadfd0; border-radius: 8px; font: inherit; background: #fff; }
+.payroll-import-body [data-import-message] { line-height: 1.5; }
+.payroll-import-body [data-import-errors] { max-height: 170px; overflow: auto; margin: 12px 0; padding: 12px 12px 12px 30px; border: 1px solid #efc8c2; border-radius: 8px; background: #fff6f4; color: #a02b1e; line-height: 1.6; }
+.payroll-import-table { max-height: 45dvh; overflow: auto; border: 1px solid #dce7df; border-radius: 8px; }
+.payroll-import-table table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 11px; }
+.payroll-import-table th { position: sticky; top: 0; padding: 10px; background: #eaf4ed; color: #14532d; text-align: left; }
+.payroll-import-table td { padding: 10px; border-top: 1px solid #e5eee8; vertical-align: top; }
+.payroll-import-box footer { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 8px; padding: 13px 20px; border-top: 1px solid #dce7df; background: #f9fcfa; }
+.payroll-import-box [data-import-save] { border-color: #15803d; background: #15803d; color: #fff; }
+@media (max-width: 760px) {
+    .payroll-import-modal { padding: 8px; }
+    .payroll-import-box { max-height: 95dvh; }
+    .payroll-import-body { padding: 12px; }
+}

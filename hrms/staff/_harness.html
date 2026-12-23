@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="staff-style.css"><link rel="stylesheet" href="../css/app-scale.css"><link rel="stylesheet" href="../brand.css">
+<style>:root{--org-primary:#0f6b4f}</style><script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head><body data-app-zoom="85"><h1>Harness</h1>
+    <div id="reviewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div class="review-head">
+                    <span class="review-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6.5A1.5 1.5 0 0 0 5 7.5v11A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 17.5 6H16"/><path d="M9 13.2l2.1 2.1L15.2 11"/></svg></span>
+                    <div class="review-head-text"><h2 id="reviewModalTitle">Appraisal Review</h2><p>Supervisor assessment &middot; rate each item, then submit to HR</p></div>
+                </div>
+                <button type="button" class="close-modal" data-close="reviewModal" aria-label="Close review">&times;</button>
+            </div>
+            <div class="modal-body">
+                <section class="review-summary" aria-label="Employee summary"><div id="reviewEmployeeInfo" class="muted">Loading...</div></section>
+                <form id="supervisorReviewForm">
+                    <input type="hidden" id="reviewAppraisalId">
+                    <div id="supervisorReviewLayout"><p class="muted">Loading...</p></div>
+                    <section class="review-overall">
+                        <div class="review-overall-head"><span class="review-overall-title" id="reviewOverallLabel">Overall comments</span><span class="review-optional">Optional</span></div>
+                        <p class="review-overall-hint">Summarise the employee's performance for this cycle. Your comments are included when you submit to HR.</p>
+                        <textarea id="supervisorOverallComments" class="form-control" rows="4" aria-labelledby="reviewOverallLabel" placeholder="Add overall feedback, strengths and areas for development."></textarea>
+                    </section>
+                </form>
+            </div>
+            <div class="review-footer">
+                <div class="review-progress" aria-live="polite">
+                    <div class="review-progress-text"><strong id="reviewProgressCount">0 / 0</strong><span>ratings completed</span></div>
+                    <div class="review-progress-track"><i id="reviewProgressBar"></i></div>
+                </div>
+                <div class="review-actions">
+                    <button type="button" class="btn review-btn-ghost" data-close="reviewModal">Cancel</button>
+                    <button type="submit" form="supervisorReviewForm" class="btn btn-primary" id="submitSupervisorReviewBtn">Submit to HR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+window.__deferSupervisorApprovalsInit=true;
+window.staffToast=function(m){console.log('toast',m)};
+window.supabaseClient={from(){return {select(){return this},eq(){return this},async maybeSingle(){return {data:window.__appr,error:null}}}}};
+window.__appr={id:'1',status:'pending_supervisor',staff_id:'u1',staff:{name:'Adaeze Okonkwo-Bello',email:'a@x.com'},role:{name:'Senior Product Designer',parameters:[],appraisal_sections:[{name:'Customer Perspective',description:'How we serve customers'},{name:'Internal Process',description:'Quality of delivery'},{name:'Learning & Growth',description:''}]},
+self_comments:'It was a busy year, I delivered the redesign and mentored two juniors.',
+self_rating:[{parameter:'Quality of work',weight:20,rating:4,rating_label:'Exceeds expectations',comments:'Shipped on time with zero regressions.'},{parameter:'Teamwork',weight:15,rating:3,rating_label:'Meets expectations'}],
+kpi_self_rating:[{kpi_id:'k1',parameter:'Customer NPS',weight:25,rating:5,rating_label:'Outstanding',comments:'NPS rose 12 points.'}]};
+</script>
+<script src="staff-common.js?v=20261017-five-point-ratings"></script>
+<script src="staff-approvals.js?v=20261020-submission-dates"></script>
+</body></html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appraisal - CMBank HRIS</title>
+    <link rel="stylesheet" href="staff-style.css?v=20261021-form-padding">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/notifications.js?v=20261020-closing-date"></script>
+    <script src="../js/org-theme.js?v=20260710b"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <style>
+        body.staff-page-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .staff-ref-page {
+            width: min(100%, 1080px);
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+
+        .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .ref-top-brand {
+            color: #c5c5c5;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ref-top-links {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 3px solid transparent;
+            color: #000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .ref-top-links a.active {
+            border-bottom-color: #ffbd17;
+        }
+
+        .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ref-icon-circle {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.16);
+        }
+
+        .ref-icon-circle.blue { background: #16a34a; }
+        .ref-icon-circle.green { background: #338d18; }
+        .ref-icon-circle.yellow { background: #ffbd17; color: #16a34a; }
+
+        .dashboard-container.modern {
+            display: block;
+            min-height: auto;
+            background: transparent;
+        }
+
+        .dashboard-container.modern .sidebar {
+            display: none;
+        }
+
+        .dashboard-container.modern .main-content {
+            margin: 0;
+            padding: 22px 46px 42px;
+            background: #ffffff;
+        }
+
+        .dashboard-container.modern .content-header {
+            display: none;
+        }
+
+        @media (max-width: 840px) {
+            .ref-top-nav {
+                height: auto;
+                grid-template-columns: 1fr;
+                padding: 18px 24px;
+            }
+
+            .ref-top-links {
+                justify-content: flex-start;
+                overflow-x: auto;
+                height: 40px;
+            }
+        }
+
+        #appraisalModal.modal {
+            padding: 0;
+        }
+
+        #appraisalModal .modal-content.modal-lg {
+            width: min(96vw, 1320px);
+            max-width: 1320px;
+            height: 100dvh;
+            min-height: 100dvh;
+            max-height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #f4f8f6;
+        }
+
+        #appraisalModal .modal-header {
+            flex: 0 0 auto;
+            min-height: 44px;
+            padding: 8px 16px;
+            border-bottom: 1px solid #dce9e3;
+        }
+
+        #appraisalModal .modal-header h2 { font-size: 17px; color: #155e42; }
+        #appraisalModal .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px; background: #f4f8f6; }
+        #appraisalModal .appraisal-modal-panel { display: grid; gap: 7px; padding: 0 !important; background: transparent !important; }
+        #appraisalModal .appraisal-modal-section { padding: 9px; border: 1px solid #dce9e3; border-radius: 10px; background: #fff; }
+        #appraisalModal .appraisal-overview-section { background: linear-gradient(135deg, #155e42, #22865f); color: #fff; }
+        #appraisalModal .appraisal-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+        #appraisalModal .appraisal-section-heading > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        #appraisalModal .appraisal-section-heading h2,
+        #appraisalModal .appraisal-section-heading h3,
+        #appraisalModal .appraisal-section-heading p { margin: 0; }
+        #appraisalModal .appraisal-overview-section h2,
+        #appraisalModal .appraisal-overview-section p { color: #fff; }
+        #appraisalModal .appraisal-section-kicker { width: 100%; color: #cceade; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        #appraisalModal .appraisal-section-number { width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 50%; background: #e7f6ef; color: #15704e; font-size: 11px; font-weight: 900; }
+        #appraisalModal .appraisal-assessment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+        #appraisalModal .appraisal-metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        #appraisalModal .appraisal-metric-card { padding: 8px; border: 1px solid #e2ebe7; border-radius: 8px; background: #f9fbfa; }
+        #appraisalModal .appraisal-overall-comments { margin-top: 7px; }
+        #appraisalModal :is(.form-group, .appraisal-metric-card) label { margin-bottom: 3px; font-size: 11px; }
+        #appraisalModal :is(input, select, textarea).form-control { min-height: 32px; padding: 5px 8px; font-size: 11px; }
+        #appraisalModal textarea.form-control { min-height: 38px; }
+        #appraisalModal .appraisal-comments { margin-top: 14px; padding: 13px 15px; border-radius: 9px; background: #f3f8f5; }
+        #appraisalModal .appraisal-comments p { margin: 5px 0 0; }
+        #appraisalModal .appraisal-empty-state { min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px; border: 1px dashed #b9d5c8; border-radius: 10px; background: #f7fbf9; color: #577066; text-align: center; }
+        #appraisalModal .appraisal-empty-state strong { color: #254b3c; }
+        #appraisalModal .appraisal-final-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+        #appraisalModal .appraisal-final-grid > div { padding: 14px; border-radius: 9px; background: #f3f8f5; }
+        #appraisalModal .appraisal-final-grid p { margin: 6px 0 0; }
+
+        #appraisalModal .performance-perspective { margin-top: 8px; padding: 10px; border-left: 4px solid #22865f; background: #fff; }
+        #appraisalModal .performance-perspective-head { padding-bottom: 8px; border-bottom: 1px solid #e2ebe7; }
+        #appraisalModal .performance-perspective .table-container { overflow-x: auto; }
+        #appraisalModal .perspective-empty { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px dashed #c9d9d1; border-radius: 8px; background: #f7fbf9; color: #577066; font-size: 12px; }
+        #appraisalModal .perspective-empty strong { color: #254b3c; }
+        #appraisalModal .appraisal-state-note { margin: 0 0 6px; font-size: 12px; }
+        #appraisalModal .appraisal-metric-grid { grid-template-columns: 1fr; }
+        #appraisalModal .appraisal-metric-card { border-left: 3px solid #9fd3bb; }
+
+        #appraisalModal .persp-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 8px; }
+        #appraisalModal .persp-nav { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; }
+        #appraisalModal .persp-nav-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 11px; border: 1px solid #dce9e3; border-left: 4px solid #c9d9d1; border-radius: 8px; background: #fff; color: #254b3c; text-align: left; cursor: pointer; font: inherit; }
+        #appraisalModal .persp-nav-item span { font-size: 12.5px; font-weight: 700; }
+        #appraisalModal .persp-nav-item small { font-size: 10.5px; color: #657a71; }
+        #appraisalModal .persp-nav-item:hover { background: #f1f8f4; }
+        #appraisalModal .persp-nav-item.active { border-left-color: #16a34a; background: #e7f6ef; box-shadow: 0 1px 4px rgba(22,101,52,.12); }
+        #appraisalModal .persp-nav-item.complete { border-left-color: #16a34a; }
+        #appraisalModal .persp-nav-item.complete small { color: #15803d; font-weight: 700; }
+        #appraisalModal .persp-panes > .persp-pane { display: none; margin-top: 0; }
+        #appraisalModal .persp-panes > .persp-pane.active { display: block; }
+        @media (max-width: 860px) {
+            #appraisalModal .persp-layout { grid-template-columns: 1fr; }
+            #appraisalModal .persp-nav { flex-direction: row; overflow-x: auto; position: static; }
+            #appraisalModal .persp-nav-item { min-width: 150px; width: auto; }
+        }
+
+        @media (max-width: 860px) {
+            #appraisalModal.modal { padding: 0; }
+            #appraisalModal .modal-content.modal-lg { width: 100%; height: 100dvh; min-height: 100dvh; max-height: 100dvh; margin: 0 auto; border-radius: 0; }
+            #appraisalModal .modal-body { padding: 7px; }
+            #appraisalModal .appraisal-assessment-grid,
+            #appraisalModal .appraisal-metric-grid,
+            #appraisalModal .appraisal-final-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<script src="../js/kpi-core.js?v=20261017-five-point-ratings"></script>
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<link rel="stylesheet" href="../css/self-assessment-polish.css?v=20261223-self-assessment-compact-11">
+<link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+<script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="staff-page-reference">
+    <div class="staff-ref-page">
+        <header class="ref-top-nav">
+            <div class="ref-top-brand">Appraisal</div>
+            <nav class="ref-top-links nav-menu" aria-label="Staff navigation">
+                <a href="staff-dashboard.html">Dashboard</a>
+                <a href="#" data-profile-trigger>My Profile</a>
+                <a href="staff-leave.html" data-leave-overview-trigger>Leave</a>
+                <a href="staff-payslips.html">Payslip</a>
+                <a class="active" href="staff-appraisal.html">Performance</a>
+                <a href="staff-deposits.html" data-deposit-trigger>Deposit Mobilization</a>
+                <a href="staff-approvals.html" data-supervisor-nav hidden style="display:none;">Approvals</a>
+            </nav>
+            <div class="ref-top-icons">
+                <a class="ref-icon-circle green" href="#" data-staff-notifications-trigger aria-label="Notifications" title="Notifications">&#9993;<span class="ref-icon-badge notification-badge is-hidden" data-staff-notification-badge style="display:none;">0</span></a>
+                <a class="ref-icon-circle yellow" href="#" id="viewProfileMobile">&#128100;</a>
+                <a class="ref-icon-circle blue logout-button" href="#" id="logout" title="Logout" aria-label="Logout">Logout</a>
+            </div>
+        </header>
+    <div class="dashboard-container modern">
+        <main class="main-content appraisal-page">
+            <header class="content-header">
+                <h1 class="page-title">My Performance</h1>
+                <div class="header-actions">
+                    <span class="date-display" id="currentDate"></span>
+                </div>
+            </header>
+
+            <div class="card appraisal-card" id="appraisalCard"><div class="loading-message">Loading performance form...</div></div>
+        </main>
+    </div>
+    </div>
+
+    <div id="appraisalModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="appraisalModalTitle">Appraisal</h2>
+                <span class="close-modal" data-close="appraisalModal">&times;</span>
+            </div>
+            <div class="modal-body" id="appraisalModalBody">
+                <div class="loading-message">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/staff-performance-summary.js?v=20261019-decimal-aggregate"></script>
+    <script src="../js/employee-development.js?v=20260910b"></script>
+    <script src="staff-sidebar.js?v=20261021-form-padding-20"></script>
+    <script src="staff-common.js?v=20261017-five-point-ratings"></script>
+    <script src="staff-appraisal.js?v=20261021-form-padding-20"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>
+
+
+
+
+
+
+

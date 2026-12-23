@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvals - CMBank HRIS</title>
+    <link rel="stylesheet" href="staff-style.css?v=20261021-form-padding">
+    <script>
+        if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+            document.documentElement.classList.add('embedded-approvals');
+        }
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/notifications.js?v=20261020-closing-date"></script>
+    <script src="../js/org-theme.js?v=20260710b"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <style>
+        body.staff-page-reference {
+            margin: 0;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        .staff-ref-page {
+            width: min(100%, 1080px);
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+
+        .ref-top-nav {
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: #ffffff;
+        }
+
+        .ref-top-brand {
+            color: #c5c5c5;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ref-top-links {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 3px solid transparent;
+            color: #000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .ref-top-links a.active {
+            border-bottom-color: var(--org-accent, #ffbd17);
+        }
+
+        .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ref-icon-circle {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.16);
+        }
+
+        .ref-icon-circle.blue { background: var(--org-primary, #16a34a); }
+        .ref-icon-circle.green { background: var(--org-secondary, #338d18); }
+        .ref-icon-circle.yellow { background: var(--org-accent, #ffbd17); color: var(--org-primary, #16a34a); }
+
+        .dashboard-container.modern {
+            display: block;
+            min-height: auto;
+            background: transparent;
+        }
+
+        .dashboard-container.modern .sidebar {
+            display: none;
+        }
+
+        .dashboard-container.modern .main-content {
+            margin: 0;
+            padding: 22px 46px 42px;
+            background: #ffffff;
+        }
+
+        .dashboard-container.modern .content-header {
+            display: none;
+        }
+
+        .approvals-page-shell {
+            display: grid;
+            gap: 18px;
+        }
+
+        .approvals-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            padding: 22px 26px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--org-primary, #16a34a), var(--org-secondary, #15803d));
+            color: #ffffff;
+            box-shadow: 0 20px 42px rgba(36, 63, 152, 0.18);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .approvals-hero::after {
+            content: '';
+            position: absolute;
+            right: -42px;
+            top: 18px;
+            width: 190px;
+            height: 80px;
+            border-top: 2px dashed rgba(255,255,255,0.42);
+            border-radius: 50%;
+            transform: rotate(-12deg);
+        }
+
+        .approvals-hero h1 {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .approvals-hero p {
+            position: relative;
+            z-index: 1;
+            margin: 6px 0 0;
+            color: rgba(255,255,255,0.86);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .approvals-hero .btn {
+            position: relative;
+            z-index: 1;
+            border-radius: 999px;
+            background: var(--org-accent, #ffbd17);
+            color: var(--org-primary, #152a6c);
+            box-shadow: 0 12px 24px rgba(255, 189, 23, 0.24);
+            font-weight: 900;
+        }
+
+        body.staff-page-reference .approvals-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0;
+            padding: 8px;
+            border: 1px solid rgba(36, 63, 152, 0.10);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.82);
+            box-shadow: 0 14px 30px rgba(36, 64, 129, 0.08);
+        }
+
+        body.staff-page-reference .approvals-tabs .tab-btn {
+            flex: 0 0 auto;
+            min-height: 38px;
+            border: 0;
+            border-radius: 11px;
+            padding: 9px 14px;
+            background: transparent;
+            color: #52647a;
+            font-size: 12px;
+            font-weight: 900;
+            transition: transform 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+        }
+
+        body.staff-page-reference .approvals-tabs .tab-btn:hover {
+            background: #eef5ff;
+            color: var(--org-primary, #16a34a);
+            transform: translateY(-1px);
+        }
+
+        body.staff-page-reference .approvals-tabs .tab-btn.active {
+            background: var(--org-primary, #16a34a);
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(36, 63, 152, 0.18);
+        }
+
+        .approval-panel.card {
+            border-radius: 18px;
+            border: 1px solid rgba(216, 228, 246, 0.95);
+            background: rgba(255,255,255,0.96);
+            box-shadow: 0 18px 42px rgba(22, 42, 90, 0.10);
+            padding: 18px;
+        }
+
+        .approval-panel .section-header {
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e7eef9;
+        }
+
+        .approval-panel .section-header h2 {
+            margin: 0;
+            color: #14532d;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .approval-panel .table-container {
+            border: 1px solid #e2ebf8;
+            border-radius: 14px;
+            overflow: auto;
+            background: #ffffff;
+        }
+
+        .approval-panel .data-table {
+            min-width: 780px;
+        }
+
+        .approval-panel .data-table th {
+            background: #f4f7fc;
+            color: #6a7890;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .approval-panel .data-table td {
+            color: #14532d;
+            font-size: 11px;
+        }
+
+        .approval-note {
+            margin: 12px 0 0;
+            color: #607089;
+            font-size: 12px;
+        }
+
+        /* Compact approvals workspace. */
+        .approvals-page-shell {
+            gap: 8px;
+        }
+
+        .dashboard-container.modern .main-content {
+            padding: 10px 18px 18px;
+        }
+
+        .approvals-hero {
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 9px;
+        }
+
+        .approvals-hero h1 {
+            font-size: 15px;
+        }
+
+        .approvals-hero p {
+            margin-top: 2px;
+            font-size: 9px;
+        }
+
+        .approvals-hero .btn {
+            min-height: 27px;
+            padding: 5px 9px;
+            font-size: 9px;
+        }
+
+        body.staff-page-reference .approvals-tabs {
+            gap: 3px;
+            padding: 3px;
+            border-radius: 7px;
+        }
+
+        body.staff-page-reference .approvals-tabs .tab-btn {
+            min-height: 27px;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 9px;
+        }
+
+        .approval-panel.card {
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .approval-panel .section-header {
+            margin-bottom: 6px;
+            padding-bottom: 5px;
+        }
+
+        .approval-panel .section-header h2 {
+            font-size: 11px;
+        }
+
+        .approval-panel .table-container {
+            border-radius: 6px;
+        }
+
+        .approval-panel .data-table {
+            min-width: 560px;
+            font-size: 9px;
+        }
+
+        .approval-panel .data-table th,
+        .approval-panel .data-table td {
+            padding: 5px 6px;
+            font-size: 9px;
+            line-height: 1.15;
+        }
+
+        .approval-note {
+            margin-top: 5px;
+            font-size: 9px;
+        }
+
+        @media (max-width: 840px) {
+            .ref-top-nav {
+                height: auto;
+                grid-template-columns: 1fr;
+                padding: 18px 24px;
+            }
+
+            .ref-top-links {
+                justify-content: flex-start;
+                overflow-x: auto;
+                height: 40px;
+            }
+
+            .approvals-hero {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+
+            .approvals-hero .btn {
+                width: fit-content;
+            }
+        }
+
+        html.embedded-approvals,
+        html.embedded-approvals body.staff-page-reference {
+            min-height: 0;
+            background: transparent;
+        }
+
+        html.embedded-approvals .staff-ref-page {
+            width: 100%;
+            min-height: 0;
+            margin: 0;
+            background: #ffffff;
+        }
+
+        html.embedded-approvals .ref-top-nav {
+            display: none;
+        }
+
+        html.embedded-approvals .dashboard-container.modern .main-content {
+            padding: 16px;
+        }
+
+        html.embedded-approvals .approvals-page-shell {
+            gap: 12px;
+        }
+
+        html.embedded-approvals .approvals-hero {
+            padding: 16px 18px;
+            border-radius: 14px;
+        }
+
+        html.embedded-approvals .approvals-hero h1 {
+            font-size: 18px;
+        }
+
+        html.embedded-approvals .approvals-hero p {
+            font-size: 11px;
+        }
+
+        html.embedded-approvals .approval-panel.card {
+            padding: 14px;
+            border-radius: 14px;
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<link rel="stylesheet" href="../css/self-assessment-polish.css?v=20261018-shared-record-view">
+<link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+<script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="staff-page-reference">
+    <div class="staff-ref-page">
+        <header class="ref-top-nav">
+            <div class="ref-top-brand">Approvals</div>
+            <nav class="ref-top-links nav-menu" aria-label="Staff navigation">
+                <a href="staff-dashboard.html">Dashboard</a>
+                <a href="#" data-profile-trigger>My Profile</a>
+                <a href="staff-leave.html" data-leave-overview-trigger>Leave</a>
+                <a href="staff-payslips.html">Payslip</a>
+                <a href="staff-appraisal.html">Performance</a>
+                <a href="staff-deposits.html" data-deposit-trigger>Deposit Mobilization</a>
+                <a class="active" href="staff-approvals.html" data-supervisor-nav hidden style="display:none;">Approvals</a>
+            </nav>
+            <div class="ref-top-icons">
+                <a class="ref-icon-circle green" href="#" data-staff-notifications-trigger aria-label="Notifications" title="Notifications">&#9993;<span class="ref-icon-badge notification-badge is-hidden" data-staff-notification-badge style="display:none;">0</span></a>
+                <a class="ref-icon-circle yellow" href="#" id="viewProfileMobile">&#128100;</a>
+                <a class="ref-icon-circle blue logout-button" href="#" id="logout" title="Logout" aria-label="Logout">Logout</a>
+            </div>
+        </header>
+
+    <div class="dashboard-container modern">
+        <main class="main-content staff-zoom-out approvals-page-shell">
+            <section class="approvals-hero">
+                <div>
+                    <h1>Approvals</h1>
+                    <p>Review leave requests, appraisal submissions, and KPI progress from your direct reports.</p>
+                </div>
+
+                <button class="btn btn-secondary" id="refreshBtn">Refresh</button>
+            </section>
+
+            <div class="approvals-table-anchor" hidden></div>
+
+            <div id="leaveTab" class="tab-content active">
+                <div class="card approval-panel">
+                    <div class="section-header">
+                        <h2>Leave Requests Awaiting Your Approval</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Type</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Days</th>
+                                    <th>Relieving Officer</th>
+                                    <th>Reason</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveApprovalsBody">
+                                <tr><td colspan="8" class="loading-message">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="approval-note">Approved requests are sent to HR for final approval.</p>
+                </div>
+            </div>
+
+            <div id="appraisalTab" class="tab-content">
+                <div class="card approval-panel">
+                    <div class="section-header">
+                        <h2>Appraisals Awaiting Your Review</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Role</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appraisalApprovalsBody">
+                                <tr><td colspan="5" class="loading-message">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="approval-note">After you submit your review, it goes to HR for finalization.</p>
+                </div>
+            </div>
+
+            <div id="kpiTab" class="tab-content">
+                <div class="card approval-panel">
+                    <div class="section-header">
+                        <h2>KPI Progress Awaiting Your Review</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>KPI</th>
+                                    <th>Target</th>
+                                    <th>Approved + Tranche</th>
+                                    <th>Progress</th>
+                                    <th>Period</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kpiApprovalsBody">
+                                <tr><td colspan="7" class="loading-message">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="approval-note">Approve KPI tranches here. Final HR approval starts only after the KPI is closed or expired.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    </div>
+
+    <!-- KPI Review Modal -->
+    <div id="kpiProgressReviewModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="kpiProgressReviewTitle">KPI Progress Review</h2>
+                <span class="close-modal" data-close="kpiProgressReviewModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="kpiProgressReviewBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appraisal Review Modal -->
+    <div id="reviewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div class="review-head">
+                    <span class="review-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6.5A1.5 1.5 0 0 0 5 7.5v11A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 17.5 6H16"/><path d="M9 13.2l2.1 2.1L15.2 11"/></svg></span>
+                    <div class="review-head-text"><h2 id="reviewModalTitle">Appraisal Review</h2><p>Supervisor assessment &middot; rate each item, then submit to HR</p></div>
+                </div>
+                <button type="button" class="close-modal" data-close="reviewModal" aria-label="Close review">&times;</button>
+            </div>
+            <div class="modal-body">
+                <section class="review-summary" aria-label="Employee summary"><div id="reviewEmployeeInfo" class="muted">Loading...</div></section>
+                <form id="supervisorReviewForm">
+                    <input type="hidden" id="reviewAppraisalId">
+                    <div id="supervisorReviewLayout"><p class="muted">Loading...</p></div>
+                    <section class="review-overall">
+                        <div class="review-overall-head"><span class="review-overall-title" id="reviewOverallLabel">Overall comments</span><span class="review-optional">Optional</span></div>
+                        <p class="review-overall-hint">Summarise the employee's performance for this cycle. Your comments are included when you submit to HR.</p>
+                        <textarea id="supervisorOverallComments" class="form-control" rows="4" aria-labelledby="reviewOverallLabel" placeholder="Add overall feedback, strengths and areas for development."></textarea>
+                    </section>
+                </form>
+            </div>
+            <div class="review-footer">
+                <div class="review-progress" aria-live="polite">
+                    <div class="review-progress-text"><strong id="reviewProgressCount">0 / 0</strong><span>ratings completed</span></div>
+                    <div class="review-progress-track"><i id="reviewProgressBar"></i></div>
+                </div>
+                <div class="review-actions">
+                    <button type="button" class="btn review-btn-ghost" data-close="reviewModal">Cancel</button>
+                    <button type="submit" form="supervisorReviewForm" class="btn btn-primary" id="submitSupervisorReviewBtn">Submit to HR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/staff-performance-summary.js?v=20261019-decimal-aggregate"></script>
+    <script src="staff-sidebar.js?v=20261021-form-padding-20"></script>
+    <script src="staff-common.js?v=20261017-five-point-ratings"></script>
+    <script src="../js/kpi-core.js?v=20261017-five-point-ratings"></script>
+ <script src="staff-approvals.js?v=20261020-submission-dates"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+

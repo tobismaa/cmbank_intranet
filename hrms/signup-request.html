@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started - CMBank HRIS</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261016-hr-badge">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-client.js?v=20261019-end-cycle"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #0f5c3b;
+            --primary-dark: #0a462c;
+            --primary-light: #2c8f5e;
+            --accent: #10b981;
+            --text: #0a1f17;
+            --muted: #5a6e64;
+            --line: #bdd7ca;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #ffffff;
+            color: #111827;
+            font-family: 'Inter', -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 34px 22px;
+        }
+
+        .signup-shell {
+            width: min(90vw, 940px);
+            max-width: 940px;
+            min-height: 640px;
+            display: grid;
+            grid-template-columns: 44% 56%;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 26px 70px rgba(15, 92, 59, 0.18);
+        }
+
+        .brand-panel {
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+            padding: 30px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                linear-gradient(rgba(15, 92, 59, 0.86), rgba(10, 70, 44, 0.88)),
+                url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80') center / cover;
+        }
+
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.16), transparent 28%),
+                repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 16px);
+            pointer-events: none;
+        }
+
+        .brand-logo,
+        .brand-copy {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .brand-copy {
+            max-width: 430px;
+            padding-bottom: 56px;
+        }
+
+        .brand-copy h2 {
+            font-size: clamp(28px, 3.1vw, 38px);
+            line-height: 1.16;
+            margin-bottom: 14px;
+            font-weight: 800;
+        }
+
+        .brand-copy .underline {
+            width: 96px;
+            height: 9px;
+            border-radius: 999px;
+            background: var(--accent);
+            margin-bottom: 28px;
+        }
+
+        .brand-copy p {
+            max-width: 390px;
+            font-size: 19px;
+            line-height: 1.35;
+            margin-bottom: 22px;
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .panel-actions a {
+            min-width: 170px;
+            border-radius: 7px;
+            padding: 14px 20px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 800;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .panel-actions a:hover {
+            transform: translateY(-2px);
+        }
+
+        .learn-btn {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 14px 26px rgba(16, 185, 129, 0.24);
+        }
+
+        .features-btn {
+            border: 3px solid #ffffff;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 34px 44px;
+            background: #ffffff;
+        }
+
+        .form-card {
+            width: min(100%, 590px);
+        }
+
+        h1 {
+            color: var(--text);
+            font-size: clamp(28px, 3vw, 36px);
+            line-height: 1.12;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 17px;
+            margin-bottom: 22px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 16px;
+            row-gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            height: 36px;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            font-size: 14px;
+            background: #ffffff;
+            box-shadow: 0 4px 11px rgba(15, 92, 59, 0.1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        textarea {
+            min-height: 56px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 92, 59, 0.11), 0 6px 16px rgba(15, 92, 59, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .checkboxes {
+            display: grid;
+            gap: 10px;
+            margin: 4px 0 18px;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #8d8d8d;
+            font-size: 13px;
+        }
+
+        .check-row input {
+            width: 18px;
+            height: 18px;
+            box-shadow: none;
+            accent-color: var(--primary);
+        }
+
+        .check-row a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .btn {
+            width: 245px;
+            border: none;
+            border-radius: 5px;
+            padding: 11px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 12px 25px rgba(15, 92, 59, 0.2);
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(15, 92, 59, 0.28);
+        }
+
+        .btn:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            display: none;
+            margin-bottom: 18px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .ok {
+            background: #ecfdf3;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .err {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .links {
+            margin-top: 20px;
+            color: #000000;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                background: linear-gradient(145deg, #eef5f1 0%, #e0ece6 100%);
+            }
+
+            .signup-shell {
+                width: min(100%, 460px);
+                max-width: 460px;
+                min-height: auto;
+                grid-template-columns: 1fr;
+                box-shadow: 0 22px 54px rgba(15, 92, 59, 0.2);
+            }
+
+            .brand-panel {
+                min-height: 300px;
+                background:
+                    linear-gradient(rgba(15, 92, 59, 0.9), rgba(10, 70, 44, 0.9)),
+                    url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80') center / cover;
+            }
+
+            .brand-copy {
+                padding-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .brand-panel,
+            .form-panel {
+                padding: 28px 22px;
+            }
+
+            .brand-panel {
+                min-height: 260px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn,
+            .panel-actions a {
+                width: 100%;
+            }
+
+            .btn,
+            .learn-btn {
+                background: var(--primary);
+                box-shadow: 0 12px 25px rgba(15, 92, 59, 0.22);
+            }
+
+            .btn:hover,
+            .learn-btn:hover {
+                background: var(--primary-dark);
+            }
+        }
+
+        @media (max-width: 768px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
+    </style>
+    <script src="js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="css/app-scale.css?v=20260923-compact-responsive">
+<link rel="stylesheet" href="brand.css?v=20261020-cmbank-hris">
+<script src="js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85">
+    <div class="signup-shell">
+        <aside class="brand-panel">
+            <div class="brand-logo"><span class="hr-brand-identity"><span class="hr-brand-monogram" aria-hidden="true">HR</span><span class="hr-brand-label">CMBank HRIS</span></span>
+            </div>
+
+            <div class="brand-copy">
+                <h2>CMBank HRIS</h2>
+                <div class="underline"></div>
+                <p>Manage all employees, payrolls, and other human resource operations.</p>
+                <div class="panel-actions">
+                    <a class="learn-btn" href="index.html#pricing">Learn More</a>
+                    <a class="features-btn" href="index.html#features">Our Features</a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="form-panel">
+            <div class="form-card">
+                <h1>Welcome to CMBank HRIS</h1>
+                <p class="sub">Register your organization account</p>
+
+                <div id="alert" class="alert"></div>
+
+                <form id="requestForm" autocomplete="off">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="orgName">Organization Name</label>
+                            <input id="orgName" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="orgEmail">Organization Email</label>
+                            <input id="orgEmail" type="email" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactName">Contact Person</label>
+                            <input id="contactName" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail">Contact Email</label>
+                            <input id="contactEmail" type="email" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input id="phone" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="plan">Plan</label>
+                            <select id="plan" required>
+                                <option value="basic">Basic</option>
+                                <option value="professional">Professional</option>
+                                <option value="enterprise">Enterprise</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label for="address">Address</label>
+                            <textarea id="address" autocomplete="off"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="checkboxes">
+                        <label class="check-row">
+                            <input type="checkbox">
+                            <span>Yes, I want to receive HR newsletters</span>
+                        </label>
+                        <label class="check-row">
+                            <input type="checkbox" required>
+                            <span>I agree to all the <a href="#">Terms</a>, <a href="#">Privacy Policy</a></span>
+                        </label>
+                    </div>
+
+                    <button class="btn" id="submitBtn" type="submit">Create Account</button>
+                </form>
+
+                <div class="links">
+                    Already have an account? <a href="login.html">Log In</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const supabaseClient = supabase.createClient(
+            'https://lvzlsofjypgwzutnmkuz.supabase.co',
+            'sb_publishable_OC5chP_d-XC-xHYbXE5Svg_EK2vVpyp'
+        );
+
+        window.addEventListener('pageshow', () => {
+            document.getElementById('requestForm')?.reset();
+        });
+
+        function showAlert(msg, type='ok') {
+            const el = document.getElementById('alert');
+            el.className = `alert ${type === 'ok' ? 'ok' : 'err'}`;
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        document.getElementById('requestForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+            try {
+                const payload = {
+                    organization_name: document.getElementById('orgName').value.trim(),
+                    organization_email: document.getElementById('orgEmail').value.trim(),
+                    contact_name: document.getElementById('contactName').value.trim(),
+                    contact_email: document.getElementById('contactEmail').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    plan: document.getElementById('plan').value,
+                    address: document.getElementById('address').value.trim(),
+                    request_type: 'signup',
+                    status: 'pending',
+                    created_at: new Date().toISOString()
+                };
+                const { error } = await supabaseClient.from('signup_requests').insert([payload]);
+                if (error) throw error;
+                showAlert('Request submitted successfully. Super admin will review shortly.', 'ok');
+                e.target.reset();
+            } catch (err) {
+                const msg = String(err?.message || err);
+                if (/does not exist|schema cache|PGRST/i.test(msg)) {
+                    showAlert('Signup requests are unavailable. Please contact your administrator.', 'err');
+                } else {
+                    showAlert('Failed to submit request. Please try again.', 'err');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        });
+    </script>
+</body>
+</html>
+
+

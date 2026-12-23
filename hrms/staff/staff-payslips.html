@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../tab-session.js?v=20261016-idle-logout"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Payslips - CMBank HRIS</title>
+    <link rel="stylesheet" href="staff-style.css?v=20261021-form-padding">
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-functions-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/appraisal-submission-window.js?v=20261020-deadline"></script>
+<script src="../js/firebase-client.js?v=20261020-submission-window"></script>
+    <script src="../js/ui.js?v=20261016-hr-brand"></script>
+    <script src="../js/org-theme.js?v=20260710b"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=20261016-hr-badge">
+    <script src="../js/brand-patch.js?v=20261020-cmbank-hris"></script>
+    <script>
+        if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+            document.documentElement.classList.add('embedded-payslip-page');
+        }
+    </script>
+    <style>
+        body.staff-page-reference {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(255, 189, 23, 0.12), transparent 30%),
+                linear-gradient(180deg, #eef6ff 0%, #f8fbff 52%, #eef5ff 100%);
+        }
+
+        .staff-ref-page {
+            width: min(100%, 1080px);
+            min-height: 100vh;
+            margin: 0 auto;
+            background: transparent;
+        }
+
+        .ref-top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            height: 60px;
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 0 46px;
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid rgba(36, 63, 152, 0.10);
+            box-shadow: 0 10px 26px rgba(36, 63, 152, 0.10);
+        }
+
+        .ref-top-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .ref-top-brand::before {
+            content: 'HR';
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #16a34a, #338d18);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 8px 18px rgba(36, 63, 152, 0.18);
+        }
+
+        .ref-top-brand span {
+            color: #16a34a;
+        }
+
+        .ref-top-links {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .ref-top-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ref-top-links a {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            border-bottom: 3px solid transparent;
+            color: #000;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .ref-top-links a.active {
+            border-bottom-color: #ffbd17;
+        }
+
+        .ref-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ref-icon-circle {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.16);
+        }
+
+        .ref-icon-circle.blue { background: #16a34a; }
+        .ref-icon-circle.green { background: #338d18; }
+        .ref-icon-circle.yellow { background: #ffbd17; color: #16a34a; }
+
+        .dashboard-container.modern {
+            display: block;
+            min-height: auto;
+            background: transparent;
+        }
+
+        .dashboard-container.modern .sidebar {
+            display: none;
+        }
+
+        .dashboard-container.modern .main-content {
+            margin: 0;
+            padding: 28px 46px 42px;
+            background: transparent;
+        }
+
+        .dashboard-container.modern .content-header {
+            display: none;
+        }
+
+        .embedded-payslip-page body.staff-page-reference {
+            background: #eef6ff;
+        }
+
+        .embedded-payslip-page .staff-ref-page {
+            min-height: auto;
+        }
+
+        .embedded-payslip-page .ref-top-nav {
+            display: none;
+        }
+
+        .embedded-payslip-page .dashboard-container.modern .main-content {
+            padding: 18px 24px 28px;
+        }
+
+        @media (max-width: 840px) {
+            .ref-top-nav {
+                height: auto;
+                grid-template-columns: 1fr;
+                padding: 18px 24px;
+            }
+
+            .ref-top-links {
+                justify-content: flex-start;
+                overflow-x: auto;
+                height: 40px;
+            }
+        }
+
+        body.staff-page-reference .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        body.staff-page-reference .stat-card,
+        body.staff-page-reference .card {
+            border: 1px solid rgba(218, 228, 244, 0.92);
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 251, 255, 0.96));
+            box-shadow: 0 18px 44px rgba(36, 63, 152, 0.12);
+        }
+
+        body.staff-page-reference .table-container {
+            max-height: none;
+            overflow-x: auto;
+            border-radius: 14px;
+            border-color: #dbe6f6;
+            background: #ffffff;
+        }
+
+        body.staff-page-reference .data-table {
+            min-width: 860px;
+        }
+
+        body.staff-page-reference .data-table th {
+            background: #eef5ff;
+            color: #16a34a;
+            font-size: 10px;
+        }
+
+        body.staff-page-reference .data-table td {
+            color: #16a34a;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        body.staff-page-reference .status {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 680px) {
+            .ref-top-nav {
+                grid-template-columns: 1fr auto;
+                gap: 10px;
+                padding: 10px 12px;
+            }
+
+            .ref-top-links {
+                grid-column: 1 / -1;
+            }
+
+            .dashboard-container.modern .main-content {
+                padding: 18px 12px 28px;
+            }
+        }
+    </style>
+    <script src="../js/app-dialogs.js?v=20260917h"></script>
+<link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
+<script src="../js/kpi-core.js?v=20261017-five-point-ratings"></script>
+<link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
+<script src="../js/staff-display-name.js?v=20261016-staff-name"></script>
+<script src="../js/leave-dates.js?v=20261019-leave-eligibility-balance"></script>
+<link rel="stylesheet" href="../css/staff-mobile.css?v=20261017-mobile-layout">
+<link rel="stylesheet" href="../css/self-assessment-polish.css?v=20261018-shared-record-view">
+<link rel="stylesheet" href="../css/appraisal-review-summary.css?v=20261021-feedback-100">
+<script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
+<script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
+<link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
+</head>
+<body data-app-zoom="85" class="staff-page-reference">
+    <div class="staff-ref-page">
+        <header class="ref-top-nav">
+            <div class="ref-top-brand">CMBank <span>HRIS</span></div>
+            <nav class="ref-top-links nav-menu" aria-label="Staff navigation">
+                <a href="staff-dashboard.html">Dashboard</a>
+                <a href="#" data-profile-trigger>My Profile</a>
+                <a href="staff-leave.html" data-leave-overview-trigger>Leave</a>
+                <a class="active" href="staff-payslips.html">Payslip</a>
+                <a href="staff-appraisal.html">Performance</a>
+                <a href="staff-deposits.html" data-deposit-trigger>Deposit Mobilization</a>
+                <a href="staff-approvals.html" data-supervisor-nav hidden style="display:none;">Approvals</a>
+            </nav>
+            <div class="ref-top-icons">
+                <a class="ref-icon-circle green" href="#" data-staff-notifications-trigger aria-label="Notifications" title="Notifications">&#9993;<span class="ref-icon-badge notification-badge is-hidden" data-staff-notification-badge style="display:none;">0</span></a>
+                <a class="ref-icon-circle yellow" href="#" id="viewProfileMobile">&#128100;</a>
+                <a class="ref-icon-circle blue logout-button" href="#" id="logout" title="Logout" aria-label="Logout">Logout</a>
+            </div>
+        </header>
+    <div class="dashboard-container modern">
+        <main class="main-content staff-zoom-out">
+            <header class="content-header">
+                <h1 class="page-title">My Payslip</h1>
+                <div class="header-actions">
+                    <span class="date-display" id="currentDate"></span>
+                    <input type="number" id="payslipYear" class="form-control" style="width: 110px;" min="2000" max="2100">
+                    <button class="btn btn-secondary" id="refreshPayslipBtn">Refresh</button>
+                </div>
+            </header>
+
+            <div class="card" id="payslipNotice" style="display:none;"></div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">&#128181;</div>
+                    <div class="stat-details">
+                        <h3>Basic Salary</h3>
+                        <p class="stat-value" id="basicSalary">-</p>
+                        <p class="stat-label">current</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">&#10133;</div>
+                    <div class="stat-details">
+                        <h3>Allowances</h3>
+                        <p class="stat-value" id="totalAllowances">-</p>
+                        <p class="stat-label">current</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">&#10134;</div>
+                    <div class="stat-details">
+                        <h3>Deductions</h3>
+                        <p class="stat-value" id="totalDeductions">-</p>
+                        <p class="stat-label">current</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">&#129534;</div>
+                    <div class="stat-details">
+                        <h3>Net Pay</h3>
+                        <p class="stat-value" id="netPay">-</p>
+                        <p class="stat-label">estimate</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h2>Payslips by Month</h2>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Basic</th>
+                                <th>Allowances</th>
+                                <th>Deductions</th>
+                                <th>Net Pay</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payslipMonthsBody">
+                            <tr><td colspan="7" class="loading-message">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="muted" style="margin-top: 10px;">
+                    If HR has run payroll for a month, you'll see an <strong>Official</strong> stored payslip. Otherwise an <strong>Estimate</strong> is shown.
+                </p>
+            </div>
+
+            <!-- View Payslip Modal -->
+            <div id="payslipModal" class="modal">
+                <div class="modal-content modal-lg">
+                    <div class="modal-header">
+                        <h2 id="payslipModalTitle">Payslip</h2>
+                        <span class="close-modal" data-close="payslipModal">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="display:flex; justify-content:space-between; gap: 10px; flex-wrap:wrap; margin-bottom: 12px;">
+                            <div class="muted" id="payslipModalStatus">-</div>
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn btn-secondary" id="modalDownloadPdfBtn">Download PDF</button>
+                            </div>
+                        </div>
+
+                        <div id="payslipPreview" style="border:1px solid #e2e8f0; border-radius:12px; background:#fff; overflow:auto; max-height:70vh; padding:10px;">
+                            <div class="loading-message">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Template -->
+            <div id="payslipPdf" class="pdf-template">
+                <div style="font-family:'Inter', Arial, sans-serif; color:#111827; width:720px; max-width:720px; min-height:1018px; margin:0 auto; box-sizing:border-box; background:#ffffff; font-size:10.5px; line-height:1.42; border:1px solid #e6edf7; overflow:hidden;">
+                    <div style="height:10px; background:linear-gradient(90deg,#16a34a,#338d18,#ffbd17);"></div>
+                    <div style="padding:26px 28px 24px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; padding-bottom:22px; border-bottom:1px solid #e7eef8;">
+                            <div style="display:flex; align-items:center; gap:14px;">
+                                <div style="width:52px; height:52px; border-radius:15px; background:linear-gradient(135deg,#16a34a,#338d18); color:#ffffff; display:grid; place-items:center; font-size:18px; font-weight:900;">HR</div>
+                                <div>
+                                    <h2 style="margin:0; font-size:21px; color:#111827; font-weight:900;" id="pdfCompanyName">Company</h2>
+                                    <p style="margin:4px 0 0; color:#64748b; font-size:12px;">Official Employee Payslip</p>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <p style="margin:0; color:#64748b; font-size:10px; text-transform:uppercase; letter-spacing:.08em;">Pay Period</p>
+                                <p style="margin:5px 0 12px; color:#16a34a; font-size:18px; font-weight:900;" id="pdfPeriod">-</p>
+                                <p style="margin:0; color:#64748b; font-size:10px;">Generated: <span id="pdfGeneratedAt">-</span></p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:22px; display:grid; grid-template-columns:1.2fr .8fr; gap:14px;">
+                            <div style="padding:16px; background:#f8fbff; border:1px solid #dce7f5; border-radius:14px;">
+                                <p style="margin:0 0 8px; color:#64748b; font-size:10px; text-transform:uppercase; letter-spacing:.08em;">Employee Details</p>
+                                <p style="margin:0; font-size:18px; font-weight:900; color:#0f172a;" id="pdfName">-</p>
+                                <p style="margin:4px 0 0; color:#475569; font-size:12px;" id="pdfEmail">-</p>
+                                <p style="margin:10px 0 0; color:#475569; font-size:12px;">Role: <strong id="pdfRole" style="color:#0f172a;">-</strong></p>
+                            </div>
+                            <div style="padding:16px; background:#fffdf5; border:1px solid #f4df9e; border-radius:14px;">
+                                <p style="margin:0 0 8px; color:#8a6d1d; font-size:10px; text-transform:uppercase; letter-spacing:.08em;">Staff Records</p>
+                                <p style="margin:0; color:#475569;">Employee ID</p>
+                                <p style="margin:3px 0 10px; font-size:14px; font-weight:900; color:#0f172a;" id="pdfEmployeeId">-</p>
+                                <p style="margin:0; color:#475569;">Account Number</p>
+                                <p style="margin:3px 0 0; font-size:14px; font-weight:900; color:#0f172a;" id="pdfAccountNumber">-</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:16px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;">
+                            <div style="min-width:0; padding:11px; border:1px solid #e2e8f0; border-radius:12px;"><p style="margin:0; color:#64748b; font-size:9.5px;">Basic Salary</p><p style="margin:7px 0 0; color:#0f172a; font-size:12px; font-weight:900; overflow-wrap:anywhere;" id="pdfBasic">-</p></div>
+                            <div style="min-width:0; padding:11px; border:1px solid #d8f1e2; border-radius:12px; background:#f7fff9;"><p style="margin:0; color:#166534; font-size:9.5px;">Allowances</p><p style="margin:7px 0 0; color:#166534; font-size:12px; font-weight:900; overflow-wrap:anywhere;" id="pdfAllow">-</p></div>
+                            <div style="min-width:0; padding:11px; border:1px solid #fee2e2; border-radius:12px; background:#fff8f8;"><p style="margin:0; color:#991b1b; font-size:9.5px;">Deductions</p><p style="margin:7px 0 0; color:#991b1b; font-size:12px; font-weight:900; overflow-wrap:anywhere;" id="pdfDeduct">-</p></div>
+                            <div style="min-width:0; padding:11px; border-radius:12px; background:#16a34a; color:#ffffff;"><p style="margin:0; font-size:9.5px; opacity:.82;">Net Pay</p><p style="margin:7px 0 0; font-size:12.5px; font-weight:900; overflow-wrap:anywhere;" id="pdfNet">-</p></div>
+                        </div>
+
+                        <div style="margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;">
+                            <div style="border:1px solid #dce7f5; border-radius:14px; overflow:hidden;">
+                                <div style="padding:12px 14px; background:#f3f8ff; border-bottom:1px solid #dce7f5;"><strong style="font-size:13px; color:#16a34a;">Earnings</strong></div>
+                                <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="text-align:left; padding:10px 12px; color:#64748b; font-size:10px;">Description</th><th style="text-align:right; padding:10px 12px; color:#64748b; font-size:10px;">Amount</th></tr></thead><tbody id="pdfEarningsBody"></tbody></table>
+                            </div>
+                            <div style="border:1px solid #f1d4d4; border-radius:14px; overflow:hidden;">
+                                <div style="padding:12px 14px; background:#fff7f7; border-bottom:1px solid #f1d4d4;"><strong style="font-size:13px; color:#991b1b;">Deductions</strong></div>
+                                <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><thead><tr><th style="text-align:left; padding:10px 12px; color:#64748b; font-size:10px;">Description</th><th style="text-align:right; padding:10px 12px; color:#64748b; font-size:10px;">Amount</th></tr></thead><tbody id="pdfDeductionsBody"></tbody></table>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:20px; padding:16px 18px; border-radius:15px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:18px;">
+                            <div>
+                                <strong style="display:block; color:#0f172a; font-size:13px;">Net Payable</strong>
+                                <span style="display:block; margin-top:3px; color:#64748b; font-size:10px;">Total earnings less all deductions</span>
+                            </div>
+                            <strong style="font-size:20px; color:#16a34a; overflow-wrap:anywhere; text-align:right;" id="pdfNetLarge">-</strong>
+                        </div>
+
+                        <p style="margin:18px 0 0; padding-top:14px; border-top:1px solid #e7eef8; color:#64748b; font-size:10px;">This is a system-generated payslip. Please contact HR or Payroll for any correction request.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    </div>
+
+    <script src="../js/staff-performance-summary.js?v=20261019-decimal-aggregate"></script>
+    <script src="staff-sidebar.js?v=20261021-form-padding-20"></script>
+    <script src="staff-common.js?v=20261017-five-point-ratings"></script>
+    <script src="staff-payslips.js?v=20260710b"></script>
+<script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
+<script src="../js/appraisal-cycle-watch.js?v=20261019-end-cycle"></script>
+</body>
+</html>
+
+
+
+
+
+
+
