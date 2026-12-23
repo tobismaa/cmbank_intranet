@@ -193,7 +193,7 @@
         }
         if (record.sendLoginEmail) {
             // Retain the same temporary password in memory if delivery needs a retry.
-            record.temporaryPassword ||= context.uuid().replaceAll('-','').slice(0,12) + 'Aa1!';
+            record.temporaryPassword ||= context.uuid().replaceAll('-','').slice(0,6);
             const delivery = await client.functions.invoke('send-staff-welcome-email', {body:{staffId:record.staffId,temporaryPassword:record.temporaryPassword,actionUrl:'https://app.cmbankrsa.com/'}});
             if (delivery.error) throw delivery.error;
             if (!delivery.data?.ok) throw new Error(delivery.data?.error || 'The staff record was saved, but the login email could not be sent. Retry this row.');

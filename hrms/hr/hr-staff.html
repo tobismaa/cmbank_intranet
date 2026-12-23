@@ -1829,7 +1829,7 @@
 <link rel="stylesheet" href="../css/app-scale.css?v=20260923-compact-responsive">
 <link rel="stylesheet" href="../brand.css?v=20261020-cmbank-hris">
 <script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
-<script src="../js/staff-basic-import.js?v=20261209-header-detection"></script>
+<script src="../js/staff-basic-import.js?v=20261223-password-6"></script>
 <link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
 <style>#hrWorkspacePage .ref-upload-btn,.ref-profile-banner .ref-upload-btn,#uploadModal{display:none!important}</style>
 <style>
@@ -2711,7 +2711,7 @@
                     {
                         title: 'Send Login Details', okText: 'Send Login Details', tone: 'primary',
                         onConfirm: async () => {
-                            const temporaryPassword = `${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}Aa1!`;
+                            const temporaryPassword = crypto.randomUUID().replaceAll('-', '').slice(0, 6);
                             const { data, error } = await supabaseClient.functions.invoke('send-staff-welcome-email', {
                                 body: {
                                     staffId: staff.id,
@@ -4979,7 +4979,7 @@
                     result = await supabaseClient.from('staff').insert([staffData]);
                     if (result.error) throw result.error;
                     if (hasEmail && document.getElementById('sendLoginOnCreate').checked) {
-                        const temporaryPassword = `${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}Aa1!`;
+                        const temporaryPassword = crypto.randomUUID().replaceAll('-', '').slice(0, 6);
                         const account = await supabaseClient.functions.invoke('create-managed-user', { body: {
                             email, password: temporaryPassword, name: `${staffData.surname} ${staffData.other_names || ''}`.trim(),
                             userType: dashboard, staffId: staffData.id, organizationId: currentOrg,
