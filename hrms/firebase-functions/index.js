@@ -549,6 +549,12 @@ exports.sendStaffWelcomeEmail = onCall({ secrets: [resendApiKey, resendFromEmail
   await db.collection('user_profiles').doc(user.uid).set(resetProfile, { merge: true });
   await getAuth().setCustomUserClaims(user.uid, { ...user.customClaims, organization_id: organizationId, user_type: resetProfile.user_type, staff_id: staffId, support_enabled: resetProfile.support_enabled });
 
+  // Give new HR-sent logins a default HR app entry as Staff, without overwriting an existing assignment.
+  const accessRef = db.collection('app_access').doc(staffId);
+  if (!(await accessRef.get()).exists) {
+    await accessRef.set({ email, staff_id: staffId, status: 'active', apps: ['hr'], roles: { hr: 'staff' }, updated_at: new Date().toISOString(), updated_by: request.auth.uid });
+  }
+
   return sendWithResend({
     recipients: [email],
     templateKey: request.data?.welcomeType === 'intranet' ? 'intranet_welcome' : 'staff_welcome',

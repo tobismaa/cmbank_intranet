@@ -73,7 +73,7 @@
       choices.replaceChildren();
       for(const [key,config] of Object.entries(catalog)){
         if(['voucher','assets','fms'].includes(key))continue;
-        const role=row?.roles?.[key],route=config.routes[role];
+        const role=row?.roles?.[key]||(key==='hr'?'staff':undefined),route=config.routes[role];
         if(row?.apps?.includes(key)&&route)link(key,config,role,route);
       }
       if(profile?.user_type==='support')link('support',{name:'Support Desk',icon:'SD'},'support','support/dashboard.html');
