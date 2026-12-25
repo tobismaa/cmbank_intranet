@@ -226,12 +226,11 @@
         }
 
         async getDocuments(filters, applyWindow) {
-            // Appraisals created by transactions may have no stored id field.
-            // Their Firestore document key is the authoritative record ID.
-            const appraisalId = this.collectionName === 'appraisals'
+            // These collections use the Firestore document key as their ID.
+            const documentId = ['appraisals', 'user_profiles'].includes(this.collectionName)
                 && filters.find(([field, operator]) => field === 'id' && operator === '==');
-            if (appraisalId) {
-                const snapshot = await db.collection(this.collectionName).doc(String(appraisalId[2])).get();
+            if (documentId) {
+                const snapshot = await db.collection(this.collectionName).doc(String(documentId[2])).get();
                 return snapshot.exists ? [snapshot] : [];
             }
             try {
@@ -262,7 +261,7 @@
                 }));
                 documents = [...new Map(batches.flat().map(doc => [doc.id, doc])).values()];
             }
-            const rows = documents.map(doc => this.collectionName === 'appraisals'
+            const rows = documents.map(doc => ['appraisals', 'user_profiles'].includes(this.collectionName)
                 ? { ...plain(doc.data()), id: doc.id }
                 : { id: doc.id, ...plain(doc.data()) });
             if (this.orders.length) {

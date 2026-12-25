@@ -145,6 +145,35 @@ test('permission errors are surfaced without retrying a broader query', async ()
     assert.equal(queries.length, 1);
 });
 
+test('reads an authenticated user profile by document ID without a restricted collection query', async () => {
+    const { client, queries } = loadClient({ records: { user_profiles: [
+        { __docId: 'uid', organization_id: 'org1', email: 'person@example.com' }
+    ] } });
+    const result = await client.from('user_profiles').select('*').eq('id', 'uid').maybeSingle();
+    assert.equal(result.error, null);
+    assert.equal(result.data.organization_id, 'org1');
+    assert.equal(result.data.id, 'uid');
+    assert.equal(queries.length, 0);
+    const filtered = await client.from('user_profiles').select('*').eq('id', 'uid').eq('email', 'other@example.com').maybeSingle();
+    assert.equal(filtered.error, null);
+    assert.equal(filtered.data, null);
+});
+
+test('HR dashboard loads a Support-assigned user whose organisation is in their profile', async () => {
+    const { resolveHRProfile } = require('../hr/hr-profile.js');
+    const email = 'person@example.com';
+    const { client, queries } = loadClient({ records: {
+        staff: [{ id: 's1', email, user_type: 'staff' }],
+        app_access: [{ id: 's1', email, status: 'active', apps: ['hr'], roles: { hr: 'hr' } }],
+        user_profiles: [{ __docId: 'uid', organization_id: 'org1' }],
+        organizations: [{ id: 'org1', name: 'Company' }]
+    } });
+    const result = await resolveHRProfile(client, { user: { id: 'uid', email } });
+    assert.equal(result.organization_id, 'org1');
+    assert.equal(result.organizations.name, 'Company');
+    assert.equal(queries.some(query => query.name === 'user_profiles'), false);
+});
+
 test('does not apply pagination before local wildcard filtering', async () => {
     const { client, queries } = loadClient();
     await client.from('staff').select('*').ilike('name', '%person%').range(0, 9);
