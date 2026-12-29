@@ -424,9 +424,7 @@
             || staff?.reporting_to
             || (staff?.supervisor_id ? 'Assigned reporting manager' : '-');
 
-        const fullName = [staff?.other_names, staff?.surname, staff?.name]
-            .filter(Boolean)
-            .join(' ') || staff?.name || '-';
+        const fullName = [staff?.other_names, staff?.surname].filter(Boolean).join(' ').trim() || staff?.name || '-';
 
         const groups = {
             'Employment': {

@@ -24,9 +24,16 @@ async function requireProfile(request) {
   // Platform Support access and HR access are independent assignments.
   // Resolve the current app assignment rather than replacing the platform role.
   if (profile.staff_id && !['admin', 'super_admin'].includes(String(profile.user_type || '').trim().toLowerCase())) {
-    const access = await db.collection('app_access').doc(String(profile.staff_id)).get();
-    if (access.exists) {
-      const assignment = access.data();
+    // HR access may live on a record keyed by another ID (for example an existing Mandate record), so match by email too.
+    const records = [];
+    const direct = await db.collection('app_access').doc(String(profile.staff_id)).get();
+    if (direct.exists) records.push(direct.data());
+    if (profile.email) {
+      const matches = await db.collection('app_access').where('email', '==', String(profile.email).trim()).get();
+      matches.docs.forEach(doc => records.push(doc.data()));
+    }
+    if (records.length) {
+      const assignment = records.find(item => item.status === 'active' && item.apps?.includes('hr') && item.roles?.hr === 'hr') || records[0];
       profile.user_type = assignment.status === 'active'
         && assignment.apps?.includes('hr') && assignment.roles?.hr === 'hr'
         ? 'hr' : 'staff';
