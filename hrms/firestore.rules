@@ -10,6 +10,9 @@ service cloud.firestore {
     function profileData() {
       return get(profilePath()).data;
     }
+    function ownProfileWritableKeys() {
+      return ['id', 'must_complete_profile', 'profile_completion_due_at', 'profile_completed_at', 'must_change_password', 'password_changed_at'];
+    }
     function supportOrSuperAdmin() {
       return signedIn() && (
         request.auth.token.get('email', '') == 'naniadezz@gmail.com' ||
@@ -177,7 +180,9 @@ service cloud.firestore {
     match /user_profiles/{userId} {
       allow get: if signedIn() && (request.auth.uid == userId || supportOrSuperAdmin());
       allow list: if supportOrSuperAdmin() || (signedIn() && resource.data.get('email', '') == request.auth.token.get('email', ''));
-      allow create, update, delete: if false;
+      allow create: if signedIn() && request.auth.uid == userId && request.resource.data.keys().hasOnly(ownProfileWritableKeys());
+      allow update: if signedIn() && request.auth.uid == userId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownProfileWritableKeys());
+      allow delete: if false;
     }
     match /loan_applications/{applicationId} {
       allow create: if validApplicantCreate() || validStaffCreate();

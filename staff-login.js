@@ -98,15 +98,9 @@
     const isSupport = authProfile?.support_enabled === true
       || String(authProfile?.user_type || profile?.user_type || '').toLowerCase() === 'support';
     const snapshot = await db.collection('app_access').where('email', '==', email).get();
-    let accessDocs = snapshot.docs;
-    const ids = [...new Set([staff.docs[0]?.id, loginAccount?.docs[0]?.id, authProfile?.staff_id, user.uid].filter(Boolean))];
-    if (accessDocs.length !== 1) {
-      const byId = (await Promise.all(ids.map(id => db.collection('app_access').doc(id).get()))).filter(doc => doc.exists);
-      if (byId.length) accessDocs = [byId[0]];
-    }
-    if (accessDocs.length > 1 || (!isSupport && !accessDocs.length)) {
-      throw new Error('Contact Support to confirm your application access.');
-    }
+    const accessDocs = snapshot.docs;
+    if (accessDocs.length > 1) throw new Error('More than one application access record matches your email. Contact Support to resolve the duplicate records.');
+    if (!isSupport && !accessDocs.length) throw new Error('No application access record matches your login email. Contact Support to check your email and assign access.');
     const access = accessDocs[0]?.data() || { status: 'active', apps: [], roles: {} };
     if (access.status && String(access.status).toLowerCase() !== 'active') {
       throw new Error('Your application access is inactive. Please contact Support.');

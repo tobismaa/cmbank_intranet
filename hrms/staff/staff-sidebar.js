@@ -718,7 +718,7 @@
 
         } catch (err) {
             console.warn('Profile modal load warning:', err);
-            body.innerHTML = '<div class="loading-message" style="color:#b42318;">Unable to load profile details right now.</div>';
+            body.innerHTML = `<div class="loading-message" style="color:#b42318;">Unable to load profile details right now. ${escapeHtml(err?.message || '')}</div>`;
         } finally {
             try { window.uiModalSpinner?.hide?.(modal); } catch {}
         }
@@ -1572,15 +1572,20 @@
         return modal;
     }
 
-    function payslipDetailRows(items, type, fallback) {
-        const filtered = Array.isArray(items) ? items.filter((item) => item.type === type) : [];
-        const rows = filtered.length ? filtered : fallback;
-        return rows.map((item) => `
+    function payslipDetailRows(rows, totalLabel, totalAmount) {
+        const body = rows.length
+            ? rows.map((item) => `
             <tr>
-                <td style="padding:9px 10px; border-bottom:1px solid #e7eef8; font-size:10.5px; color:#1f2937; overflow-wrap:anywhere;"><strong>${escapeHtml(item.name || '-')}</strong></td>
+                <td style="padding:9px 10px; border-bottom:1px solid #e7eef8; font-size:10.5px; color:#1f2937; overflow-wrap:anywhere;"><strong>${escapeHtml(item.name || '-')}</strong>${item.calculation && item.calculation !== 'Fixed' ? `<br><span style="color:#64748b; font-size:9.5px; font-weight:500;">${escapeHtml(item.calculation)}</span>` : ''}</td>
                 <td style="padding:9px 10px; border-bottom:1px solid #e7eef8; text-align:right; font-size:10.5px; color:#0f172a; font-weight:800; overflow-wrap:anywhere;">${payslipModalCurrency(item.amount || 0)}</td>
             </tr>
-        `).join('');
+        `).join('')
+            : '<tr><td colspan="2" style="padding:9px 10px; color:#64748b; font-size:10.5px;">No items</td></tr>';
+        return `${body}
+            <tr style="background:#f8fafc;">
+                <td style="padding:9px 10px; font-size:10.5px; font-weight:900; color:#0f172a;">${escapeHtml(totalLabel)}</td>
+                <td style="padding:9px 10px; text-align:right; font-size:10.5px; font-weight:900; color:#0f172a; overflow-wrap:anywhere;">${payslipModalCurrency(totalAmount)}</td>
+            </tr>`;
     }
 
     function renderPayslipDetailHtml({ staff, slip, companyName, periodText }) {
@@ -1589,6 +1594,9 @@
         const allowances = Number(slip?.allowances_total ?? 0);
         const deductions = Number(slip?.deductions_total ?? 0);
         const netPay = Number(slip?.net_pay ?? 0);
+        const grossPay = basic + allowances;
+        const earningItems = [{ name: 'Basic Salary', amount: basic, calculation: 'Fixed' }, ...items.filter((item) => item.type === 'allowance')];
+        const deductionItems = items.filter((item) => item.type === 'deduction');
         const generatedAt = slip?.generated_at ? new Date(slip.generated_at).toLocaleString() : new Date().toLocaleString();
         const employeeId = staff?.employee_id || staff?.staff_number || 'N/A';
 
@@ -1636,11 +1644,11 @@
                 <div style="margin-top:18px; display:grid; grid-template-columns:1fr 1fr; justify-content:center; gap:14px;">
                     <div style="border:1px solid #e8eef7; border-radius:8px; overflow:hidden; background:#ffffff;">
                         <div style="padding:8px 10px; background:#f8fafc; border-bottom:1px solid #e8eef7;"><strong style="font-size:13px;">Earnings</strong></div>
-                        <table style="width:100%; border-collapse:collapse; font-size:10.5px; table-layout:fixed;"><colgroup><col style="width:62%;"><col style="width:38%;"></colgroup><thead><tr><th style="text-align:left; padding:8px 10px; color:#64748b;">Item</th><th style="text-align:right; padding:8px 10px; color:#64748b;">Amount</th></tr></thead><tbody>${payslipDetailRows(items, 'allowance', [{ name: 'Basic Salary', amount: basic }])}</tbody></table>
+                        <table style="width:100%; border-collapse:collapse; font-size:10.5px; table-layout:fixed;"><colgroup><col style="width:62%;"><col style="width:38%;"></colgroup><thead><tr><th style="text-align:left; padding:8px 10px; color:#64748b;">Item</th><th style="text-align:right; padding:8px 10px; color:#64748b;">Amount</th></tr></thead><tbody>${payslipDetailRows(earningItems, 'Gross Pay', grossPay)}</tbody></table>
                     </div>
                     <div style="border:1px solid #e8eef7; border-radius:8px; overflow:hidden; background:#ffffff;">
                         <div style="padding:8px 10px; background:#f8fafc; border-bottom:1px solid #e8eef7;"><strong style="font-size:13px;">Deductions</strong></div>
-                        <table style="width:100%; border-collapse:collapse; font-size:10.5px; table-layout:fixed;"><colgroup><col style="width:62%;"><col style="width:38%;"></colgroup><thead><tr><th style="text-align:left; padding:8px 10px; color:#64748b;">Item</th><th style="text-align:right; padding:8px 10px; color:#64748b;">Amount</th></tr></thead><tbody>${payslipDetailRows(items, 'deduction', [{ name: '-', amount: 0 }])}</tbody></table>
+                        <table style="width:100%; border-collapse:collapse; font-size:10.5px; table-layout:fixed;"><colgroup><col style="width:62%;"><col style="width:38%;"></colgroup><thead><tr><th style="text-align:left; padding:8px 10px; color:#64748b;">Item</th><th style="text-align:right; padding:8px 10px; color:#64748b;">Amount</th></tr></thead><tbody>${payslipDetailRows(deductionItems, 'Total Deductions', deductions)}</tbody></table>
                     </div>
                 </div>
 
@@ -2099,6 +2107,8 @@
             draft: 'Self Assessment',
             pending: 'Self Assessment',
             submitted: 'With Supervisor',
+            returned: 'Returned to You',
+            pending_staff_final: 'Final Comments',
             supervisor_completed: 'With HR',
             completed: 'Completed'
         };
@@ -2108,7 +2118,7 @@
     }
 
     function performanceIsPending(status) {
-        return ['draft', 'pending', 'submitted'].includes(String(status || '').toLowerCase());
+        return ['draft', 'pending', 'submitted', 'returned', 'pending_staff_final'].includes(String(status || '').toLowerCase());
     }
 
     function performanceIsCompleted(status) {
@@ -2135,6 +2145,7 @@
 
     function performanceCanSelfAssess(appraisal) {
         const status = String(appraisal?.status || 'draft').trim().toLowerCase();
+        if (status === 'returned') return true;
         const hasSelf = [appraisal?.self_rating, appraisal?.kpi_self_rating].some(rows => Array.isArray(rows) && rows.length > 0);
         return (status === 'draft' || status === 'pending') && !hasSelf && !appraisal?.submitted_at;
     }
@@ -4359,7 +4370,8 @@
                     </div>
                     <div class="review-actions">
                         <button type="button" class="btn review-btn-ghost" data-close="reviewModal">Cancel</button>
-                        <button type="submit" form="supervisorReviewForm" class="btn btn-primary" id="submitSupervisorReviewBtn">Submit to HR</button>
+                        <button type="button" class="btn review-btn-ghost" id="returnSupervisorReviewBtn">Return to Staff</button>
+                        <button type="submit" form="supervisorReviewForm" class="btn btn-primary" id="submitSupervisorReviewBtn">Submit to Staff</button>
                     </div>
                 </div>
             </div>
@@ -4854,7 +4866,7 @@
                     .from('appraisals')
                     .select('id, updated_at, created_at')
                     .eq('staff_id', myId)
-                    .in('status', ['pending', 'submitted', 'supervisor_completed', 'draft']),
+                    .in('status', ['pending', 'submitted', 'returned', 'pending_staff_final', 'supervisor_completed', 'draft']),
                 client
                     .from('leave_requests')
                     .select('id, approved_at, updated_at, created_at, start_date')

@@ -222,6 +222,14 @@
             title: 'Appraisal Awaiting HR',
             message: ({ staff_name }) => `${staff_name || 'A staff member'} appraisal has been reviewed by the supervisor and is awaiting HR finalization.`
         },
+        appraisal_pending_staff_final: {
+            title: 'Appraisal Awaiting Your Final Comments',
+            message: ({ supervisor_name }) => `${supervisor_name || 'Your supervisor'} has submitted their review. Please add your final comments and submit to HR.`
+        },
+        appraisal_returned_to_staff: {
+            title: 'Appraisal Returned for Revision',
+            message: ({ supervisor_name }) => `${supervisor_name || 'Your supervisor'} returned your appraisal. Please revise your self-assessment and resubmit.`
+        },
         appraisal_finalized: {
             title: 'Appraisal Finalized',
             message: ({ cycle_label }) => `Your appraisal${cycle_label ? ` for ${cycle_label}` : ''} has been finalized by HR.`

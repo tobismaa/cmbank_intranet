@@ -43,6 +43,10 @@ function requireRole(profile, ...roles) {
   }
 }
 
+exports.manageIndividualAppraisal = onCall(require('./appraisal-individual').createIndividualAppraisalHandler({
+  db, HttpsError, requireProfile, requireRole
+}));
+
 exports.reviewDepositTransaction = onCall(async request => {
   const profile = await requireProfile(request);
   requireRole(profile, 'hr', 'admin');
@@ -287,6 +291,8 @@ function notificationTemplate(key, payload = {}) {
     appraisal_cycle_started: [`Appraisal${cycle ? ` for ${cycle}` : ''} is now open`, `HR has opened the appraisal cycle${cycle ? ` for ${cycle}` : ''}. Please sign in to complete your assessment.`],
     appraisal_submitted_to_supervisor: ['New appraisal awaiting review', `${staff} submitted an appraisal for your review.`],
     appraisal_sent_to_hr: ['Appraisal awaiting HR finalization', `${staff}'s appraisal is awaiting HR finalization.`],
+    appraisal_pending_staff_final: ['Appraisal awaiting your final comments', `${payload.supervisor_name || 'Your supervisor'} has submitted their review. Please add your final comments and submit to HR.`],
+    appraisal_returned_to_staff: ['Appraisal returned for revision', `${payload.supervisor_name || 'Your supervisor'} returned your appraisal. Please revise your self-assessment and resubmit.`],
     appraisal_finalized: ['Your appraisal has been finalized', `Your appraisal${cycle ? ` for ${cycle}` : ''} has been finalized by HR.`],
     leave_submitted_to_supervisor: ['New leave request awaiting approval', `${staff} submitted a ${leave} request for approval.`],
     leave_relieving_officer_notice: ['You were selected as relieving officer', `${staff} selected you as relieving officer for ${leave}.`],

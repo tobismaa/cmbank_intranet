@@ -1682,8 +1682,8 @@
     <script src="../js/appraisal-review-summary.js?v=20261020-feedback-columns"></script>
     <link rel="stylesheet" href="../css/hr-appraisal-details.css?v=20261016-taller-parameters">
 <style>.cycle-row-actions{display:flex;gap:6px;flex-wrap:wrap}.cycle-cancel-btn{color:#a3392b!important;border:1px solid #eccbc5!important;background:#fff4f1!important}.cycle-cancel-btn:disabled{opacity:.6;cursor:wait}</style>
-<script src="../js/appraisal-cycle-cancel.js?v=20261020-selected-quarter"></script>
-<script src="../js/appraisal-cycle-history.js?v=20261019-equal-average"></script>
+<script src="../js/appraisal-cycle-cancel.js?v=20261225-individual"></script>
+<script src="../js/appraisal-cycle-history.js?v=20261225-individual"></script>
 <script src="../js/appraisal-scoring.js?v=20261019-equal-average"></script>
 <script src="../js/hr-appraisal-approval.js?v=20261020-comment"></script>
 <link rel="stylesheet" href="../../app-font.css?v=20261021-aptos">
@@ -2465,7 +2465,13 @@
                 const staff=staffIndex.byId.get(String(row.staff_id));
                 return [staff?.name,staff?.surname,staff?.other_names,staff?.staff_number,staff?.employee_id,row.staff_id].some(value=>String(value||'').toLowerCase().includes(search));
             });
-            return window.HRAppraisalCycleHistory.group(rows,staffIndex.byId,getAppraisalQuarter,quarterPeriodForYear);
+            const groups = window.HRAppraisalCycleHistory.group(rows,staffIndex.byId,getAppraisalQuarter,quarterPeriodForYear);
+            if (groups.some(group => group.isIndividual)) {
+                const markers = await window.firebaseDb.collection('appraisal_cycle_cancellations').where('organization_id', '==', currentOrg).get();
+                const active = new Set(markers.docs.filter(doc => doc.data().status === 'active').map(doc => doc.data().cycle_key));
+                groups.forEach(group => { group.individualActive = group.isIndividual && active.has(group.cycleKey); });
+            }
+            return groups;
         }
         function renderCyclePage(cycles) {
             cycles.sort((a,b)=>b.year-a.year || Number(String(b.quarter).replace('Q',''))-Number(String(a.quarter).replace('Q','')) || Number(!!a.isCancelled)-Number(!!b.isCancelled));
@@ -2559,7 +2565,11 @@
                     return Number(String(b.quarter).replace('Q', '')) - Number(String(a.quarter).replace('Q', ''));
                 });
 
-                if(!status)cycles.push(...await cancelledAppraisalCycles(staffIndex));
+                if(!status) {
+                    const cancelled = await cancelledAppraisalCycles(staffIndex);
+                    cycles.forEach(cycle => { cycle.individualActive = cancelled.some(group => group.individualActive && group.cycleKey === cycle.key); });
+                    cycles.push(...cancelled);
+                }
                 renderCyclePage(cycles.filter(cycle => !status || (status === 'completed' ? cycle.completed === cycle.rows.length : status === 'in_progress' ? cycle.completed < cycle.rows.length : true)));
             } catch (error) {
                 console.error('Error loading appraisals:', error);
@@ -2583,10 +2593,10 @@
                         <td><strong>${cycle.quarter}</strong></td>
                         <td>${formatDateShort(cycle.periodStart)} - ${formatDateShort(cycle.periodEnd)}${cycle.isCancelled ? `<br><small>Canceled ${escapeHtml(formatDateShort(cycle.cancelledAt))}</small>` : ''}</td>
                         <td>${cycle.rows.length}</td>
-                        <td><span class="status ${cycle.isCancelled ? 'rejected' : cycle.completed === cycle.rows.length ? 'completed' : 'pending'}">${cycle.isCancelled ? 'Canceled' : cycle.completed === cycle.rows.length ? 'Completed' : 'In Progress'}</span></td>
+                        <td><span class="status ${cycle.isCancelled ? 'rejected' : cycle.completed === cycle.rows.length ? 'completed' : 'pending'}">${cycle.isIndividual ? 'Individual cancellations' : cycle.isCancelled ? 'Canceled' : cycle.completed === cycle.rows.length ? 'Completed' : 'In Progress'}</span></td>
                         <td><span class="badge">Self 50% / Supervisor 50%</span></td>
                         <td><strong>${avg}</strong></td>
-                        <td><div class="cycle-row-actions"><button class="action-btn" onclick="openQuarterModal('${cycle.key}')">View Employees</button>${!cycle.isCancelled && cycle.completed < cycle.rows.length ? `<button type="button" class="action-btn" onclick="endAppraisalCycle('${cycle.key}', this)">End Cycle</button>` : ''}${cycle.isCancelled ? '' : `<button type="button" class="action-btn cycle-cancel-btn" data-cancel-cycle="${cycle.key}" onclick="cancelAppraisalCycle('${cycle.key}', this)">Cancel Cycle</button>`}</div></td>
+                        <td><div class="cycle-row-actions"><button class="action-btn" onclick="openQuarterModal('${cycle.key}')">View Employees</button>${(!cycle.isCancelled && cycle.completed < cycle.rows.length) || cycle.individualActive ? `<button type="button" class="action-btn" onclick="endAppraisalCycle('${cycle.cycleKey || cycle.key}', this)">End Cycle</button>` : ''}${!cycle.isCancelled || cycle.individualActive ? `<button type="button" class="action-btn cycle-cancel-btn" data-cancel-cycle="${cycle.cycleKey || cycle.key}" onclick="cancelAppraisalCycle('${cycle.cycleKey || cycle.key}', this)">Cancel Cycle</button>` : ''}</div></td>
                     </tr>
                 `;
             }).join('');
@@ -2930,6 +2940,8 @@
                             <td class="appraisal-score-column"><strong>${finalDisplay}</strong></td>
                             <td style="white-space:nowrap;">
                                 <button class="action-btn" onclick="viewAppraisal('${a.id}', ${!!cycle.isCancelled})">View</button>
+                                ${!cycle.isCancelled && (cycle.individualActive || cycle.completed < cycle.rows.length) ? `<button type="button" class="action-btn cycle-cancel-btn" onclick="cancelIndividualAppraisal(${escapeHtml(JSON.stringify(String(a.id)))}, this)">Cancel appraisal</button>` : ''}
+                                ${cycle.isIndividual && !a.reinitiated_at ? `<button type="button" class="action-btn success" onclick="reinitiateIndividualAppraisal(${escapeHtml(JSON.stringify(String(a.id)))}, this)">Re-initiate</button>` : ''}
                                 ${!cycle.isCancelled && normalizeAppraisalStatus(a.status) === 'supervisor_completed' ? `
                                     <button class="action-btn success" onclick="finalizeAppraisal('${a.id}')">Approve</button>
                                     <button class="action-btn danger" onclick="returnAppraisal('${a.id}')">Return</button>
@@ -2945,6 +2957,63 @@
             });
 
             document.getElementById('quarterModal').style.display = 'flex';
+        }
+
+        function archivedIndividual(id) {
+            for (const cycle of quarterRowsMap.values()) {
+                if (!cycle.isIndividual) continue;
+                const row = cycle.rows.find(item => String(item.id) === String(id));
+                if (row) return row;
+            }
+            throw new Error('The cancelled appraisal is no longer available. Refresh and try again.');
+        }
+
+        async function cancelIndividualAppraisal(id, button) {
+            const confirmed = await AppDialog.confirm('Cancel this person’s appraisal? Their answers will be archived. Other staff and the rest of the cycle will not be affected.', {
+                title: 'Cancel individual appraisal', okText: 'Cancel appraisal', cancelText: 'Keep appraisal', tone: 'danger'
+            });
+            if (!confirmed) return;
+            button.disabled = true;
+            button.textContent = 'Cancelling...';
+            try {
+                await firebase.functions().httpsCallable('manageIndividualAppraisal')({ action: 'cancel', appraisalId: id });
+                document.getElementById('quarterModal').style.display = 'none';
+                await Promise.all([loadAppraisals(), loadStats()]);
+                showNotification('Appraisal cancelled and archived. Find it under Individual cancellations to re-initiate.');
+            } catch (error) {
+                alert(error.message || 'Unable to cancel this appraisal.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Cancel appraisal';
+            }
+        }
+
+        async function reinitiateIndividualAppraisal(id, button) {
+            try {
+                const row = archivedIndividual(id);
+                let deadline = row.submission_deadline || '';
+                if (!deadline || deadline < window.HRSubmissionWindow.today()) {
+                    deadline = window.prompt('Enter a new submission deadline for this person (YYYY-MM-DD):', window.HRSubmissionWindow.today());
+                    if (deadline === null) return;
+                    window.HRSubmissionWindow.create(row.submission_start || window.HRSubmissionWindow.today(), deadline);
+                    if (deadline < window.HRSubmissionWindow.today()) throw new Error('The deadline cannot be in the past.');
+                }
+                const confirmed = await AppDialog.confirm('Re-initiate this person’s appraisal with blank answers? The cancelled appraisal will remain in the archive.', {
+                    title: 'Re-initiate appraisal', okText: 'Re-initiate', cancelText: 'Go back'
+                });
+                if (!confirmed) return;
+                button.disabled = true;
+                button.textContent = 'Re-initiating...';
+                await firebase.functions().httpsCallable('manageIndividualAppraisal')({ action: 'restart', appraisalId: id, deadline });
+                document.getElementById('quarterModal').style.display = 'none';
+                await Promise.all([loadAppraisals(), loadStats()]);
+                showNotification('A fresh appraisal has been re-initiated for this staff member.');
+            } catch (error) {
+                alert(error.message || 'Unable to re-initiate this appraisal.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Re-initiate';
+            }
         }
 
         async function viewAppraisal(id, archived = false) {

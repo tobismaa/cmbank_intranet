@@ -422,7 +422,7 @@ async function loadDashboardQuickActionCounts(staffRow) {
             .from('appraisals')
             .select('id', { count: 'exact', head: true })
             .eq('staff_id', staffRow.id)
-            .in('status', ['pending', 'submitted', 'supervisor_completed', 'draft']);
+            .in('status', ['pending', 'submitted', 'returned', 'pending_staff_final', 'supervisor_completed', 'draft']);
 
         const now = new Date();
         const year = now.getFullYear();
@@ -2789,6 +2789,12 @@ async function loadDashboardAppraisalStatus(staffRow) {
         if (status === 'pending_supervisor') {
             statusEl.textContent = 'Pending';
             if (labelEl) labelEl.textContent = 'supervisor review';
+        } else if (status === 'returned') {
+            statusEl.textContent = 'Returned';
+            if (labelEl) labelEl.textContent = 'revise and resubmit';
+        } else if (status === 'pending_staff_final') {
+            statusEl.textContent = 'Pending';
+            if (labelEl) labelEl.textContent = 'your final comments';
         } else if (status === 'supervisor_completed' || status === 'pending_hr') {
             statusEl.textContent = 'Pending';
             if (labelEl) labelEl.textContent = 'HR final approval';

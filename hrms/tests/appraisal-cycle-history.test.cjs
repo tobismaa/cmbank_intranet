@@ -10,3 +10,9 @@ test('groups cancelled employee appraisals by assigned quarter and keeps the lat
  const groups=group([{id:'a',cycle_key:'2026-Q3',cancelled_at:'2026-10-18'},{id:'b',cycle_key:'2026-Q3',cancelled_at:'2026-10-19'},{id:'c',cycle_key:'2026-Q4',cancelled_at:'2026-10-18'}],new Map(),quarterOf,periodOf);
  assert.equal(groups.length,2);assert.equal(groups[0].rows.length,2);assert.equal(groups[0].cancelledAt,'2026-10-19');
 });
+test('individual cancellations are grouped separately from whole-cycle cancellations',()=>{
+ const groups=group([{id:'a',cycle_key:'2026-Q4'},{id:'b',cycle_key:'2026-Q4',cancellation_scope:'individual'}],new Map(),quarterOf,periodOf);
+ assert.equal(groups.length,2);
+ assert.equal(groups.find(group=>group.isIndividual).key,'individual-cancelled:2026-Q4');
+ assert.equal(groups.find(group=>!group.isIndividual).key,'cancelled:2026-Q4');
+});

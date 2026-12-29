@@ -37,6 +37,12 @@ npm.cmd --prefix firebase-functions run lint
 
 See [Firebase operations](docs/FIREBASE_OPERATIONS.md) for deployment and maintenance. Email buttons use the public application URL, including when requests originate on localhost. Password reset emails use Firebase's hosted action handler.
 
+## Individual appraisal cancellation
+
+In HR Performance Report, open an active cycle with **View Employees** and choose **Cancel appraisal** for the person. The old appraisal, including any completed answers, is archived; the rest of the cycle is unchanged. Open **Individual cancellations** under the cancelled records and choose **Re-initiate** to create a fresh appraisal for that person. HR supplies a new deadline if the original deadline has passed. The staff member must still be active and have a reporting officer. Re-initiation is unavailable after the cycle is ended or cancelled.
+
+Deploy `functions:manageIndividualAppraisal` and publish `hr/hr-appraisal.html`, `js/appraisal-cycle-cancel.js`, and `js/appraisal-cycle-history.js` through the website hosting process.
+
 ## Staff communications
 
 The intranet home page displays published birthday shoutouts and staff announcements in a side column. Authorized managers open the editor directly from the index; it supports optional photos, captions, drafts, editing, and deletion. Only signed-in staff in the same organization can read posts; users with `hr`, `admin`, or `super_admin` profiles can manage them.

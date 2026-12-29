@@ -45,6 +45,10 @@ test('a cancelled cycle can be started again with new appraisal records',async()
  await createCycle({db,organizationId:'org',cycleKey:'2026-Q4',rows:[{staff_id:'s1'}]});
  assert.equal(writes.length,1);
 });
+test('a cycle with individually cancelled appraisals cannot be started a second time',async()=>{
+ const db={collection(){return {doc:()=>({id:'new'})}},runTransaction:async fn=>fn({get:async()=>({data:()=>({status:'active'})}),set:()=>{throw Error('Unexpected write')}})};
+ await assert.rejects(createCycle({db,organizationId:'org',cycleKey:'2026-Q4',rows:[{staff_id:'s1'}]}),/already active/);
+});
 
 test('open staff workspaces refresh only after a new cancellation completes',async()=>{
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');

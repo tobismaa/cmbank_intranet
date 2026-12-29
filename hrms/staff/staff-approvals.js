@@ -27,7 +27,8 @@ function fmtStatus(status) {
     if (s === 'closed') return '<span class="status approved">Closed</span>';
     if (s === 'expired') return '<span class="status pending">Expired</span>';
     if (s === 'approved') return '<span class="status approved">Approved</span>';
-    if (s === 'returned') return '<span class="status rejected">Returned</span>';
+    if (s === 'returned') return '<span class="status rejected">Returned to You</span>';
+    if (s === 'pending_staff_final') return '<span class="status pending">Final Comments</span>';
     if (s === 'rejected') return '<span class="status rejected">Rejected</span>';
     return `<span class="status ${s || 'pending'}">${status || 'pending'}</span>`;
 }
@@ -2063,6 +2064,7 @@ async function openReviewModal(supervisor, appraisalId, readOnly = false, ownRec
         document.getElementById('supervisorOverallComments').value = String(appraisal.supervisor_comments || '').trim() || 'N/A';
         document.getElementById('supervisorOverallComments').readOnly = true;
         document.getElementById('submitSupervisorReviewBtn').style.display = 'none';
+        document.getElementById('returnSupervisorReviewBtn').style.display = 'none';
         layout.innerHTML = window.HRAppraisalSummary.renderRecord(appraisal, appraisal.role);
         modal.querySelector('.review-overall').hidden = true;
         const closeButton = modal.querySelector('.review-btn-ghost');
@@ -2073,6 +2075,7 @@ async function openReviewModal(supervisor, appraisalId, readOnly = false, ownRec
         if (closeButton) closeButton.textContent = 'Cancel';
         document.getElementById('supervisorOverallComments').readOnly = false;
         document.getElementById('submitSupervisorReviewBtn').style.display = '';
+        document.getElementById('returnSupervisorReviewBtn').style.display = '';
     }
 }
 
@@ -2132,7 +2135,7 @@ async function submitSupervisorReview(supervisor) {
             kpi_supervisor_rating: kpiRows,
             supervisor_feedback: window.HRAppraisalSummary.readFeedback(document.getElementById('reviewModal'), 'supervisor'),
             supervisor_comments: document.getElementById('supervisorOverallComments').value || null,
-            status: 'supervisor_completed',
+            status: 'pending_staff_final',
             supervisor_id: supervisor.id,
             updated_at: new Date().toISOString()
         };
@@ -2149,18 +2152,13 @@ async function submitSupervisorReview(supervisor) {
             .eq('id', appraisalId)
             .maybeSingle();
 
-        const hrRecipients = await window.HRNotify?.resolveRecipientsByOrgRole({
+        await window.HRNotify?.send({
             supabaseClient,
             organizationId: supervisor.organization_id,
-            role: 'hr'
-        }) || [];
-        await window.HRNotify?.sendBulk({
-            supabaseClient,
-            recipients: hrRecipients,
-            organizationId: supervisor.organization_id,
-            recipientRole: 'hr',
-            templateKey: 'appraisal_sent_to_hr',
-            payload: { staff_name: appraisalMeta?.staff?.name || appraisalMeta?.staff?.email || 'A staff member' },
+            recipientEmail: appraisalMeta?.staff?.email || null,
+            recipientRole: 'staff',
+            templateKey: 'appraisal_pending_staff_final',
+            payload: { supervisor_name: supervisor.name || supervisor.email || 'Your supervisor' },
             sendEmail: true
         });
 
@@ -2169,14 +2167,79 @@ async function submitSupervisorReview(supervisor) {
             reviewModal.style.display = 'none';
             reviewModal.classList.remove('is-open');
         }
-        staffToast('Review submitted. Sent to HR for final approval.', 'success');
+        staffToast('Review submitted. Sent to staff for final comments.', 'success');
     } catch (err) {
         console.error('Submit supervisor review error:', err);
         staffToast(`Failed to submit: ${err.message || err}`, 'error');
     } finally {
         uiModalSpinner?.hide('reviewModal');
         btn.disabled = false;
-        btn.textContent = 'Submit to HR';
+        btn.textContent = 'Submit to Staff';
+    }
+}
+
+async function returnSupervisorReviewToStaff(supervisor) {
+    if (document.getElementById('reviewModal')?.dataset.readOnly === 'true') return;
+    const appraisalId = document.getElementById('reviewAppraisalId').value;
+    if (!appraisalId) return;
+
+    const returnComments = document.getElementById('supervisorOverallComments').value.trim();
+    if (!returnComments) {
+        document.getElementById('supervisorOverallComments').focus();
+        staffToast('Add a comment explaining what the staff member should revise.', 'error');
+        return;
+    }
+
+    const btn = document.getElementById('returnSupervisorReviewBtn');
+    const submitBtn = document.getElementById('submitSupervisorReviewBtn');
+    btn.disabled = true;
+    submitBtn.disabled = true;
+    btn.textContent = 'Returning...';
+    uiModalSpinner?.show('reviewModal', 'Returning appraisal...');
+
+    try {
+        const update = {
+            status: 'returned',
+            return_comments: returnComments,
+            supervisor_id: supervisor.id,
+            updated_at: new Date().toISOString()
+        };
+        const { error } = await supabaseClient
+            .from('appraisals')
+            .update(update)
+            .eq('id', appraisalId);
+        if (error) throw error;
+
+        const { data: appraisalMeta } = await supabaseClient
+            .from('appraisals')
+            .select('staff:staff_id(name, email)')
+            .eq('id', appraisalId)
+            .maybeSingle();
+
+        await window.HRNotify?.send({
+            supabaseClient,
+            organizationId: supervisor.organization_id,
+            recipientEmail: appraisalMeta?.staff?.email || null,
+            recipientRole: 'staff',
+            templateKey: 'appraisal_returned_to_staff',
+            payload: { supervisor_name: supervisor.name || supervisor.email || 'Your supervisor' },
+            sendEmail: true
+        });
+
+        const reviewModal = document.getElementById('reviewModal');
+        if (reviewModal) {
+            reviewModal.style.display = 'none';
+            reviewModal.classList.remove('is-open');
+        }
+        staffToast('Appraisal returned to staff for revision.', 'success');
+    } catch (err) {
+        console.error('Return supervisor review error:', err);
+        staffToast(`Failed to return: ${err.message || err}`, 'error');
+    } finally {
+        uiModalSpinner?.hide('reviewModal');
+        btn.disabled = false;
+        submitBtn.disabled = false;
+        btn.textContent = 'Return to Staff';
     }
 }
 
@@ -2213,10 +2276,10 @@ async function loadSupervisorApprovalHistory(supervisor, root = document) {
         const names = new Map(reports.map(row => [String(row.id), row.name || row.email || row.id]));
         const columns = '*, staff:staff_id(name, email)';
         const tasks = [
-            supabaseClient.from('appraisals').select(columns).eq('supervisor_id', supervisor.id).in('status', ['supervisor_completed', 'completed', 'approved']).order('updated_at', { ascending: false }),
+            supabaseClient.from('appraisals').select(columns).eq('supervisor_id', supervisor.id).in('status', ['pending_staff_final', 'returned', 'supervisor_completed', 'completed', 'approved']).order('updated_at', { ascending: false }),
             supabaseClient.from('leave_requests').select('*, staff:staff_id(name, email)').eq('supervisor_id', supervisor.id).in('status', ['pending_hr', 'approved', 'rejected']).order('updated_at', { ascending: false }),
             reportIds.length ? supabaseClient.from('staff_kpi_progress').select('*').in('staff_id', reportIds).in('status', ['reviewed', 'pending_hr', 'approved', 'returned']).order('updated_at', { ascending: false }) : Promise.resolve({ data: [] }),
-            reportIds.length ? supabaseClient.from('appraisals').select(columns).in('staff_id', reportIds).in('status', ['supervisor_completed', 'completed', 'approved']).order('updated_at', { ascending: false }) : Promise.resolve({ data: [] })
+            reportIds.length ? supabaseClient.from('appraisals').select(columns).in('staff_id', reportIds).in('status', ['pending_staff_final', 'returned', 'supervisor_completed', 'completed', 'approved']).order('updated_at', { ascending: false }) : Promise.resolve({ data: [] })
         ];
         const results = await Promise.allSettled(tasks);
         const rows = results.map(result => result.status === 'fulfilled' && !result.value.error ? (result.value.data || []) : []);
@@ -2388,6 +2451,16 @@ async function initSupervisorApprovals(options = {}) {
             reviewForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 await submitSupervisorReview(staff);
+                await loadAppraisalApprovals(staff);
+                await loadSupervisorApprovalHistory(staff, root);
+            });
+        }
+
+        const returnReviewBtn = document.getElementById('returnSupervisorReviewBtn');
+        if (returnReviewBtn && returnReviewBtn.dataset.approvalsReturnBound !== 'true') {
+            returnReviewBtn.dataset.approvalsReturnBound = 'true';
+            returnReviewBtn.addEventListener('click', async () => {
+                await returnSupervisorReviewToStaff(staff);
                 await loadAppraisalApprovals(staff);
                 await loadSupervisorApprovalHistory(staff, root);
             });

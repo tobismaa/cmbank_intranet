@@ -1219,6 +1219,7 @@
                             <option value="12">December</option>
                         </select>
                         <input type="number" id="payrollYear" value="2026" class="filter-select" style="width: 100px;">
+                        <input type="search" id="payrollSearch" class="search-input" placeholder="Search name, staff no., account..." oninput="renderPayrollList(staffList || [])" aria-label="Search payroll">
                         <button class="btn btn-primary" id="runPayrollBtn" onclick="runPayroll()">&#9889; Run Payroll</button>
                         <button class="btn btn-success" onclick="exportPayroll()">&#128229; Export Excel</button>
                         <button class="btn btn-secondary" onclick="calculateAll()">&#128260; Calculate All</button>
@@ -2028,13 +2029,24 @@
         function renderPayrollList(staff) {
             const tbody = document.getElementById('payrollList');
             renderStaffHeader();
-            
+
             if (staff.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="100" class="loading-message">No staff found</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = staff.map(s => {
+            const query = String(document.getElementById('payrollSearch')?.value || '').trim().toLowerCase();
+            const visibleStaff = query
+                ? staff.filter(s => [s.name, s.surname, s.other_names, s.staff_number, s.employee_id, s.account_number]
+                    .some(value => String(value || '').toLowerCase().includes(query)))
+                : staff;
+
+            if (visibleStaff.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="100" class="loading-message">No staff match your search</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = visibleStaff.map((s, index) => {
                 const p = computePayrollForStaff(s);
                 const parts = String(s.name || '').trim().split(/\s+/).filter(Boolean);
                 const surname = s.surname || (parts.length > 1 ? parts[parts.length - 1] : (parts[0] || ''));
@@ -2044,7 +2056,7 @@
 
                 return `
                     <tr>
-                        <td>${(staff.indexOf(s) + 1)}</td>
+                        <td>${(index + 1)}</td>
                         <td>${staffNumber || '—'}</td>
                         <td>${fullName || '—'}</td>
                         <td>${p.paygroup}</td>

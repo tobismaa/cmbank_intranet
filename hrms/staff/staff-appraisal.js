@@ -39,7 +39,7 @@ function periodLabel(appraisal) {
 
 function isPendingStatus(status) {
     const normalized = String(status || '').toLowerCase();
-    return ['draft', 'pending', 'submitted'].includes(normalized);
+    return ['draft', 'pending', 'submitted', 'returned', 'pending_staff_final'].includes(normalized);
 }
 
 function statusBadge(status) {
@@ -48,6 +48,8 @@ function statusBadge(status) {
         draft: 'Self Assessment',
         pending: 'Self Assessment',
         submitted: 'With Supervisor',
+        returned: 'Returned to You',
+        pending_staff_final: 'Final Comments',
         supervisor_completed: 'With HR',
         completed: 'Completed'
     };
@@ -369,6 +371,28 @@ function renderSelfAssessmentForm(appraisal, roleName, parameters, sections, sta
     `;
 }
 
+function escapeAppraisalText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+}
+
+function renderStaffFinalForm(appraisal) {
+    return `
+        <form id="staffFinalForm" class="self-reference-block">
+            <h3>Final Comments</h3>
+            <p class="muted">Your supervisor has submitted their review. Add your final comments and submit to send the appraisal to HR.</p>
+            <div class="form-group">
+                <label for="staffFinalComments">Final comments</label>
+                <textarea id="staffFinalComments" class="form-control" rows="4" placeholder="Optional">${escapeAppraisalText(appraisal?.staff_final_comments || '')}</textarea>
+            </div>
+            <div class="self-assessment-actions"><p>This will be sent to HR for final approval.</p><button type="submit" class="btn btn-primary" id="submitStaffFinalBtn">Submit Final Comments</button></div>
+        </form>
+    `;
+}
+
+function renderSupervisorReturnNote(appraisal) {
+    return `<div class="appraisal-empty-state"><strong>Returned by your supervisor</strong><span>${escapeAppraisalText(appraisal?.return_comments || 'Please revise your self assessment and resubmit.')}</span></div>`;
+}
+
 function renderAppraisalShell(summary) {
     return `
         <div class="card" style="box-shadow:none; border:1px solid #d1fae5; background:#ecfdf5; margin-bottom:12px;">
@@ -608,26 +632,93 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                         const status = String(appraisal.status || 'draft').trim().toLowerCase();
                         const hasSelf = [appraisal.self_rating, appraisal.kpi_self_rating].some(rows => Array.isArray(rows) && rows.length > 0);
-                        const canSubmitSelf = (status === 'draft' || status === 'pending') && !hasSelf && !appraisal.submitted_at;
+                        const canResubmitSelf = status === 'returned';
+                        const canSubmitSelf = canResubmitSelf || ((status === 'draft' || status === 'pending') && !hasSelf && !appraisal.submitted_at);
+                        const canSubmitFinal = status === 'pending_staff_final';
                         const modal = document.getElementById('appraisalModal');
                         const modalTitle = document.getElementById('appraisalModalTitle');
                         const modalBody = document.getElementById('appraisalModalBody');
                         if (!modal || !modalBody) return;
 
-                        if (modalTitle) modalTitle.textContent = canSubmitSelf ? 'Self Assessment' : 'Appraisal Details';
-                        modalBody.innerHTML = `
-                            <div class="appraisal-modal-panel">
-                                ${canSubmitSelf
-                            ?                             renderSelfAssessmentForm(appraisal, reviewRole.roleName, reviewRole.parameters, reviewRole.sections, staff)
-                                                        : renderAppraisalReadOnly(appraisal, reviewRole.roleName, reviewRole.parameters, reviewRole.sections)}
-                            </div>
-                        `;
+                        if (modalTitle) modalTitle.textContent = canSubmitSelf ? 'Self Assessment' : (canSubmitFinal ? 'Final Comments' : 'Appraisal Details');
+                        const selfSection = canSubmitSelf
+                            ? `${canResubmitSelf ? renderSupervisorReturnNote(appraisal) : ''}${renderSelfAssessmentForm(appraisal, reviewRole.roleName, reviewRole.parameters, reviewRole.sections, staff)}`
+                            : `${renderAppraisalReadOnly(appraisal, reviewRole.roleName, reviewRole.parameters, reviewRole.sections)}${canSubmitFinal ? renderStaffFinalForm(appraisal) : ''}`;
+                        modalBody.innerHTML = `<div class="appraisal-modal-panel">${selfSection}</div>`;
                         modal.style.display = 'block';
                         modal.classList.add('is-open');
                         modal.dataset.appraisalId = String(appraisal.id);
 
+                        const finalForm = modalBody.querySelector('#staffFinalForm');
+                        if (finalForm) {
+                            finalForm.addEventListener('submit', async (event) => {
+                                event.preventDefault();
+                                const finalButton = modalBody.querySelector('#submitStaffFinalBtn');
+                                finalButton.disabled = true;
+                                finalButton.textContent = 'Submitting...';
+                                uiPageSpinner?.show('Submitting final comments...');
+                                try {
+                                    const update = {
+                                        staff_final_comments: modalBody.querySelector('#staffFinalComments').value || null,
+                                        status: 'supervisor_completed',
+                                        updated_at: new Date().toISOString()
+                                    };
+                                    await safeUpdateAppraisal(appraisal.id, update);
+                                    Object.assign(appraisal, update);
+                                    const hrRecipients = await window.HRNotify?.resolveRecipientsByOrgRole({
+                                        supabaseClient,
+                                        organizationId: staff.organization_id,
+                                        role: 'hr'
+                                    }) || [];
+                                    await window.HRNotify?.sendBulk({
+                                        supabaseClient,
+                                        recipients: hrRecipients,
+                                        organizationId: staff.organization_id,
+                                        recipientRole: 'hr',
+                                        templateKey: 'appraisal_sent_to_hr',
+                                        payload: { staff_name: staff.name || staff.email || 'A staff member' },
+                                        sendEmail: true
+                                    });
+                                    staffToast('Final comments submitted. Sent to HR for final approval.', 'success');
+                                    clearAppraisalModalDraft();
+                                    modal.style.display = 'none';
+                                    modal.classList.remove('is-open');
+                                    await renderState(appraisal.id);
+                                } catch (err) {
+                                    console.error('Staff final comments submit error:', err);
+                                    staffShowError(`Error: ${err.message || err}`);
+                                } finally {
+                                    uiPageSpinner?.hide();
+                                    finalButton.disabled = false;
+                                    finalButton.textContent = 'Submit Final Comments';
+                                }
+                            });
+                        }
+
                         const form = modalBody.querySelector('#selfAppraisalForm');
                         if (!form) return;
+                        if (canResubmitSelf) {
+                            const savedSelf = Array.isArray(appraisal.self_rating) ? appraisal.self_rating : [];
+                            const savedKpi = Array.isArray(appraisal.kpi_self_rating) ? appraisal.kpi_self_rating : [];
+                            form.querySelectorAll('.rating-input').forEach(select => {
+                                const saved = savedSelf.find(row => String(row.parameter || '').toLowerCase() === String(select.dataset.parameter || '').toLowerCase());
+                                if (saved) select.value = appraisalLabelFromRow(saved) || '';
+                            });
+                            form.querySelectorAll('.comment-input').forEach(field => {
+                                const saved = savedSelf.find(row => String(row.parameter || '').toLowerCase() === String(field.dataset.parameter || '').toLowerCase());
+                                if (saved) field.value = saved.comments || '';
+                            });
+                            form.querySelectorAll('.kpi-rating-input').forEach(select => {
+                                const saved = savedKpi.find(row => String(row.kpi_id || row.parameter) === String(select.dataset.kpiId || select.dataset.parameter));
+                                if (saved) select.value = appraisalLabelFromRow(saved) || '';
+                            });
+                            form.querySelectorAll('.kpi-comment-input').forEach(field => {
+                                const saved = savedKpi.find(row => String(row.kpi_id || row.parameter) === String(field.dataset.kpiId));
+                                if (saved) field.value = saved.comments || '';
+                            });
+                            const overall = form.querySelector('#selfComments');
+                            if (overall) overall.value = appraisal.self_comments || '';
+                        }
                         bindPerspectiveNav(form);
                         restoreAppraisalModalDraft(appraisal.id, modal);
                         form.addEventListener('input', () => saveAppraisalModalDraft(appraisal.id, modal));

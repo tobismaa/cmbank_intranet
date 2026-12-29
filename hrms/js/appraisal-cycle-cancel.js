@@ -106,6 +106,7 @@
         return {closed};
     }
     function startBlockReason(status, cycleKey) {
+        if (status === 'active') return `${cycleKey} is already active. Re-initiate individual appraisals from the cancelled appraisal list.`;
         if (status === 'cancelling') return `${cycleKey} is still being cancelled. Finish cancellation before starting it again.`;
         if (status === 'ending') return `${cycleKey} is still closing. Finish End Cycle and choose a different quarter.`;
         if (status === 'ended') return `${cycleKey} has already ended. Select an available quarter or a different year for the new cycle.`;
