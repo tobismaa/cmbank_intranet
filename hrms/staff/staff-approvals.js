@@ -2174,7 +2174,7 @@ async function submitSupervisorReview(supervisor) {
     } finally {
         uiModalSpinner?.hide('reviewModal');
         btn.disabled = false;
-        btn.textContent = 'Submit to Staff';
+        btn.textContent = 'Submit';
     }
 }
 
@@ -2239,7 +2239,7 @@ async function returnSupervisorReviewToStaff(supervisor) {
         uiModalSpinner?.hide('reviewModal');
         btn.disabled = false;
         submitBtn.disabled = false;
-        btn.textContent = 'Return to Staff';
+        btn.textContent = 'Return to Staff for Modification';
     }
 }
 
@@ -2481,8 +2481,89 @@ window.HRHubSupervisorApprovals = {
         const staff = await staffBootstrap();
         if (!staff?.id) throw new Error('Staff profile not found.');
         await openReviewModal(staff, appraisalId, true, true);
+        const { data: appraisal, error } = await supabaseClient
+            .from('appraisals')
+            .select('id, status, staff_final_comments')
+            .eq('id', appraisalId)
+            .eq('staff_id', staff.id)
+            .maybeSingle();
+        if (error) throw error;
+        if (appraisal?.status === 'pending_staff_final') renderOwnFinalCommentsForm(staff, appraisal);
     }
 };
+
+function renderOwnFinalCommentsForm(staff, appraisal) {
+    const layout = document.getElementById('supervisorReviewLayout');
+    if (!layout) return;
+    layout.parentElement.querySelector('#staffFinalCommentsPanel')?.remove();
+    const panel = document.createElement('form');
+    panel.id = 'staffFinalCommentsPanel';
+    panel.style.cssText = 'margin:16px 0;padding:16px 18px;border:1px solid #d9e4dd;border-radius:12px;background:#fff;';
+    panel.innerHTML = `
+        <h3 style="margin:0 0 6px;">Final Comments</h3>
+        <p class="muted" style="margin:0 0 12px;">Your supervisor has submitted their review. Add your final comments and submit to send the appraisal to HR.</p>
+        <div class="form-group">
+            <label for="staffFinalComments">Final comments</label>
+            <textarea id="staffFinalComments" class="form-control" rows="4" placeholder="Optional">${reviewEscape(appraisal.staff_final_comments || '')}</textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" id="submitStaffFinalBtn">Submit Final Comments</button>
+        </div>`;
+    layout.insertAdjacentElement('afterend', panel);
+
+    panel.addEventListener('submit', async event => {
+        event.preventDefault();
+        const btn = panel.querySelector('#submitStaffFinalBtn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+        uiModalSpinner?.show('reviewModal', 'Submitting final comments...');
+        try {
+            const update = {
+                staff_final_comments: panel.querySelector('#staffFinalComments').value.trim() || null,
+                status: 'supervisor_completed',
+                updated_at: new Date().toISOString()
+            };
+            const { data, error } = await supabaseClient
+                .from('appraisals')
+                .update(update)
+                .eq('id', appraisal.id)
+                .eq('staff_id', staff.id)
+                .select('id, status')
+                .single();
+            if (error) throw error;
+            if (data?.status !== update.status) throw new Error('The appraisal was not saved. Refresh the page and try again.');
+
+            const hrRecipients = await window.HRNotify?.resolveRecipientsByOrgRole({
+                supabaseClient,
+                organizationId: staff.organization_id,
+                role: 'hr'
+            }) || [];
+            await window.HRNotify?.sendBulk({
+                supabaseClient,
+                recipients: hrRecipients,
+                organizationId: staff.organization_id,
+                recipientRole: 'hr',
+                templateKey: 'appraisal_sent_to_hr',
+                payload: { staff_name: staff.name || staff.email || 'A staff member' },
+                sendEmail: true
+            });
+
+            const reviewModal = document.getElementById('reviewModal');
+            if (reviewModal) {
+                reviewModal.style.display = 'none';
+                reviewModal.classList.remove('is-open');
+            }
+            staffToast('Final comments submitted. Sent to HR for final approval.', 'success');
+        } catch (err) {
+            console.error('Staff final comments submit error:', err);
+            staffToast(`Failed to submit: ${err.message || err}`, 'error');
+            btn.disabled = false;
+            btn.textContent = 'Submit Final Comments';
+        } finally {
+            uiModalSpinner?.hide('reviewModal');
+        }
+    });
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
     if (window.__deferSupervisorApprovalsInit) return;

@@ -4368,8 +4368,8 @@
                     </div>
                     <div class="review-actions">
                         <button type="button" class="btn review-btn-ghost" data-close="reviewModal">Cancel</button>
-                        <button type="button" class="btn review-btn-ghost" id="returnSupervisorReviewBtn">Return to Staff</button>
-                        <button type="submit" form="supervisorReviewForm" class="btn btn-primary" id="submitSupervisorReviewBtn">Submit to Staff</button>
+                        <button type="button" class="btn review-btn-ghost"                         id="returnSupervisorReviewBtn">Return to Staff for Modification</button>
+                                                <button type="submit" form="supervisorReviewForm" class="btn btn-primary" id="submitSupervisorReviewBtn">Submit</button>
                     </div>
                 </div>
             </div>
@@ -4466,7 +4466,7 @@
         if (!window.HRNotify) tasks.push(loadScriptOnce('../js/notifications.js?v=20261017-central-login', 'notifications-20260723a'));
         if (!window.HRHubKpi) tasks.push(loadScriptOnce('../js/kpi-core.js?v=20261017-five-point-ratings', 'kpi-core'));
         await Promise.all(tasks);
-        if (!window.HRHubSupervisorApprovals) await loadScriptOnce('staff-approvals.js?v=20261019-decimal-aggregate', 'staff-approvals-20261016f');
+        if (!window.HRHubSupervisorApprovals) await loadScriptOnce('staff-approvals.js?v=20261229-staff-final-comments', 'staff-approvals-20261016f');
     }
 
     async function openSupervisorApprovalsModal(event) {

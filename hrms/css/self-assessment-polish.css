@@ -352,7 +352,7 @@ html body #reviewModal.modal .review-staff-comment { font-size:11px; line-height
 html body #reviewModal.modal .review-footer { padding:9px 12px; }
 html body #reviewModal.modal .review-footer .btn { min-height:34px !important; padding:6px 14px !important; font-size:11px !important; }
 @media(min-width:769px) {
- html body #reviewModal.modal .modal-content.modal-lg { zoom:1; width:min(940px,88vw) !important; max-width:940px !important; height:94dvh !important; margin:auto !important; }
+ html body #reviewModal.modal .modal-content.modal-lg { zoom:1; width:min(1200px,94vw) !important; max-width:1200px !important; height:94dvh !important; margin:auto !important; }
  html body#staffDashboardPage[data-app-zoom="90"] #reviewModal.modal .modal-content.modal-lg { height:calc(94dvh / .9) !important; margin:auto !important; }
  html body #reviewModal.modal .modal-body { zoom:.95; }
  html body #reviewModal.modal .persp-layout { grid-template-columns:180px minmax(0,1fr); }
@@ -444,6 +444,7 @@ html body #reviewModal.modal[data-read-only="true"] :is(select:disabled,textarea
  html body #reviewModal.modal #supervisorReviewForm #supervisorOverallComments { width:80% !important; max-width:80% !important; min-height:30px !important; height:30px !important; }
  html body #reviewModal.modal[data-read-only="true"] .review-progress { display:none; }
  html body #reviewModal.modal[data-read-only="true"] .review-footer { justify-content:flex-end; padding:7px 10px !important; }
+ html body #reviewModal.modal .modal-content.modal-lg { width:min(1200px,94vw) !important; max-width:1200px !important; }
 }
 
 @media(max-width:768px) {

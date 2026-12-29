@@ -495,12 +495,25 @@ exports.notifyAppraisalCycle = onCall({ secrets: [resendApiKey, resendFromEmail]
     : profile.organization_id;
   if (!organizationId) throw new HttpsError('failed-precondition', 'Organization details are missing.');
   const staffSnapshot = await db.collection('staff').where('organization_id', '==', organizationId).get();
-  const recipients = staffSnapshot.docs
-    .map(doc => doc.data())
-    .filter(row => String(row.status || '').toLowerCase() === 'active')
-    .filter(row => row.email)
-    .map(row => ({email:row.email, name:String(row.first_name || row.other_names || row.name || '').trim().split(/\s+/)[0] || 'Colleague'}));
-  if (!recipients.length) throw new HttpsError('failed-precondition', 'No active users with email addresses were found.');
+  const orgStaff = staffSnapshot.docs
+    .map(doc => ({ id: doc.id, ...doc.data() }))
+    .filter(row => String(row.status || '').toLowerCase() === 'active');
+  const staffById = new Map(orgStaff.map(row => [String(row.id), row]));
+  const staffByEmail = new Map(orgStaff.filter(row => row.email).map(row => [String(row.email).trim().toLowerCase(), row]));
+  // Only people with active HR app access receive the cycle email.
+  const accessSnapshot = await db.collection('app_access').where('apps', 'array-contains', 'hr').get();
+  const seenEmails = new Set();
+  const recipients = [];
+  accessSnapshot.docs.forEach(doc => {
+    const access = doc.data();
+    if (String(access.status || '').toLowerCase() !== 'active') return;
+    const staff = staffById.get(String(access.staff_id || doc.id)) || staffByEmail.get(String(access.email || '').trim().toLowerCase());
+    const email = String(staff?.email || '').trim();
+    if (!staff || !email || seenEmails.has(email.toLowerCase())) return;
+    seenEmails.add(email.toLowerCase());
+    recipients.push({email, name:String(staff.first_name || staff.other_names || staff.name || '').trim().split(/\s+/)[0] || 'Colleague'});
+  });
+  if (!recipients.length) throw new HttpsError('failed-precondition', 'No active HR app users with email addresses were found.');
   let submissionStart = request.data?.submissionStart, submissionDeadline = request.data?.submissionDeadline;
   let openingLabel = String(request.data?.startDate || ''), closingLabel = String(request.data?.endDate || '');
   if (submissionStart || submissionDeadline) {

@@ -38,7 +38,7 @@
     @media(max-width:700px){#appraisalReport{width:100vw;height:100vh;max-height:100vh;border-radius:0}#appraisalReport .report-tools #reportRefresh{margin-left:0}#appraisalReport input,#appraisalReport select{min-width:0;width:100%}#appraisalReport .report-tools label{flex:1 1 100%}}
   </style><header><h2 id="reportTitle">Performance report</h2><button type="button" id="reportClose" aria-label="Close">&times;</button></header>
   <p class="report-note">Only in-progress staff appraisals are shown. Completed appraisals are available in the quarterly overview. Scores are out of 100. Aggregate = (self assessment + supervisor assessment) / 2. It is pending until both scores are available. Exports include all rows matching these filters.</p>
-  <div class="report-tools"><label>Staff name or ID<input id="reportSearch" type="search" placeholder="Search staff"></label><label>Cycle<select id="reportCycle"><option value="">All cycles</option></select></label><label>Status<select id="reportStatus"><option value="">All in-progress statuses</option></select></label><button id="reportRefresh" class="btn btn-secondary">Refresh</button><button id="reportPdf" class="btn btn-secondary" disabled>Export PDF</button><button id="reportXls" class="btn btn-secondary" disabled>Export XLS</button></div>
+  <div class="report-tools"><label>Staff name or ID<input id="reportSearch" type="search" placeholder="Search staff"></label><label>Cycle<select id="reportCycle"><option value="">All cycles</option></select></label><label>Status<select id="reportStatus"><option value="">All in-progress statuses</option></select></label><button id="reportRefresh" class="btn btn-secondary">Refresh</button><button id="reportPdf" class="btn btn-secondary" disabled>Export PDF</button><button id="reportXls" class="btn btn-secondary" disabled>Export Excel</button></div>
   <p id="reportMessage" role="status"></p><div class="report-scroll"><table><thead><tr></tr></thead><tbody id="reportRows"></tbody></table></div>`;
   if (!inline) { document.body.append(dialog); dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); } else dialog.classList.add('report-inline');
   const $ = id => dialog.querySelector('#' + id);
@@ -129,14 +129,52 @@
     try {
       if (!window.XLSX) throw new Error('Excel export could not load. Check your connection and reload the page.');
       const workbook = XLSX.utils.book_new();
-      // Split at the legacy XLS row limit. Strings stay text (IDs and comments
+      const cycle = $('reportCycle').value || 'All cycles', status = $('reportStatus').value || 'All in-progress statuses';
+      const generated = new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+      const widths = [16, 28, 16, 20, 16, 55, 20, 55, 16], headerRow = 4, lastCol = headings.length - 1;
+      workbook.Props = { Title: 'Performance report', Author: 'Human Resources' };
+      // Split to stay under the per-sheet row limit. Strings stay text (IDs and comments
       // beginning with = are never converted to spreadsheet formulas).
-      for (let offset = 0; offset < visible.length; offset += 65535) {
-        const sheet = XLSX.utils.aoa_to_sheet([headings, ...visible.slice(offset, offset + 65535)]);
-        sheet['!cols'] = [18, 28, 14, 24, 18, 55, 22, 55, 18].map(wch => ({ wch }));
-        XLSX.utils.book_append_sheet(workbook, sheet, 'Appraisals ' + (Math.floor(offset / 65535) + 1));
+      for (let offset = 0; offset < visible.length; offset += 65530) {
+        const data = [
+          ['HUMAN RESOURCES | PERFORMANCE REPORT'],
+          [`Cycle: ${cycle} | Status: ${status} | Generated ${generated}`],
+          [`${visible.length} appraisals | Scores out of 100 | Aggregate = (self + supervisor) / 2`],
+          [],
+          headings,
+          ...visible.slice(offset, offset + 65530)
+        ];
+        const sheet = XLSX.utils.aoa_to_sheet(data);
+        sheet['!cols'] = widths.map(wch => ({ wch }));
+        sheet['!merges'] = [0, 1, 2].map(r => ({ s: { r, c: 0 }, e: { r, c: lastCol } }));
+        sheet['!autofilter'] = { ref: `A${headerRow + 1}:I${data.length}` };
+        sheet['!rows'] = data.map((row, r) => {
+          if (r === 0) return { hpt: 34 };
+          if (r < 3) return { hpt: 20 };
+          if (r === 3) return { hpt: 8 };
+          if (r === headerRow) return { hpt: 30 };
+          const lines = Math.max(1, ...row.map((value, c) => String(value).split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / (widths[c] * 1.1))), 0)));
+          return { hpt: Math.min(300, Math.max(22, lines * 14 + 8)) };
+        });
+        for (let r = 0; r < data.length; r++) {
+          for (let c = 0; c <= lastCol; c++) {
+            const key = XLSX.utils.encode_cell({ r, c });
+            const cell = sheet[key] || (sheet[key] = { t: 's', v: '' });
+            const isTitle = r === 0, isHeader = r === headerRow, isBody = r > headerRow;
+            const centered = isHeader || (isBody && [4, 6, 8].includes(c));
+            cell.s = {
+              font: { name: 'Calibri', sz: isTitle ? 16 : 10, bold: isTitle || isHeader || (isBody && c === 8), color: { rgb: isHeader ? 'FFFFFF' : isBody && c === 8 ? '14643C' : '243C30' } },
+              fill: { fgColor: { rgb: isHeader ? '14643C' : r < 3 ? 'EAF4ED' : r % 2 === 0 ? 'F4F8F5' : 'FFFFFF' } },
+              alignment: { vertical: 'center', horizontal: centered ? 'center' : 'left', wrapText: true },
+              border: isBody ? { bottom: { style: 'thin', color: { rgb: 'DBE6DF' } } } : {}
+            };
+            if (isBody && typeof cell.v === 'number') cell.z = '0.##';
+          }
+        }
+        XLSX.utils.book_append_sheet(workbook, sheet, 'Appraisals ' + (Math.floor(offset / 65530) + 1));
       }
-      XLSX.writeFile(workbook, 'Appraisal-report.xls', { bookType: 'biff8' });
+      const slug = $('reportCycle').value ? '-' + $('reportCycle').value.replace(/[^\w]+/g, '-') : '';
+      XLSX.writeFile(workbook, `Performance-report${slug}.xlsx`, { bookType: 'xlsx' });
     } catch (error) { $('reportMessage').textContent = error.message; }
   }
   function exportPdf() {

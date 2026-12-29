@@ -2268,7 +2268,22 @@
             if (selfRating === null || selfRating === undefined || selfRating === '' || supervisorRating === null || supervisorRating === undefined || supervisorRating === '') return null;
             const self = Number(selfRating), supervisor = Number(supervisorRating);
             if (!Number.isFinite(self) || !Number.isFinite(supervisor) || self < 1 || self > 5 || supervisor < 1 || supervisor > 5) return null;
-            return Number((((self + supervisor) / 2) * 20).toFixed(2));
+            // Components without data are dropped and the remaining configured weights are rescaled to 100.
+            const components = [
+                [perfWeights.self, self * 20],
+                [perfWeights.supervisor, supervisor * 20],
+                [perfWeights.kpi, kpiScore],
+                [perfWeights.deposit, depositScore],
+                [perfWeights.training, trainingScore]
+            ];
+            let points = 0, totalWeight = 0;
+            components.forEach(([weight, value]) => {
+                const w = Number(weight) || 0;
+                if (w <= 0 || !Number.isFinite(Number(value))) return;
+                points += w * Number(value);
+                totalWeight += w;
+            });
+            return totalWeight ? Number((points / totalWeight).toFixed(2)) : null;
         }
 
         function getScoreClass(score) {
@@ -2594,7 +2609,7 @@
                         <td>${formatDateShort(cycle.periodStart)} - ${formatDateShort(cycle.periodEnd)}${cycle.isCancelled ? `<br><small>Canceled ${escapeHtml(formatDateShort(cycle.cancelledAt))}</small>` : ''}</td>
                         <td>${cycle.rows.length}</td>
                         <td><span class="status ${cycle.isCancelled ? 'rejected' : cycle.completed === cycle.rows.length ? 'completed' : 'pending'}">${cycle.isIndividual ? 'Individual cancellations' : cycle.isCancelled ? 'Canceled' : cycle.completed === cycle.rows.length ? 'Completed' : 'In Progress'}</span></td>
-                        <td><span class="badge">Self 50% / Supervisor 50%</span></td>
+                        <td><span class="badge">Deposit ${perfWeights.deposit}% · KPI ${perfWeights.kpi}% · Self ${perfWeights.self}% · Supervisor ${perfWeights.supervisor}% · Development ${perfWeights.training}%</span></td>
                         <td><strong>${avg}</strong></td>
                         <td><div class="cycle-row-actions"><button class="action-btn" onclick="openQuarterModal('${cycle.key}')">View Employees</button>${(!cycle.isCancelled && cycle.completed < cycle.rows.length) || cycle.individualActive ? `<button type="button" class="action-btn" onclick="endAppraisalCycle('${cycle.cycleKey || cycle.key}', this)">End Cycle</button>` : ''}${!cycle.isCancelled || cycle.individualActive ? `<button type="button" class="action-btn cycle-cancel-btn" data-cancel-cycle="${cycle.cycleKey || cycle.key}" onclick="cancelAppraisalCycle('${cycle.cycleKey || cycle.key}', this)">Cancel Cycle</button>` : ''}</div></td>
                     </tr>
@@ -2900,14 +2915,22 @@
 
             (async () => {
                 const rowsWithKpis = [];
-                for (const a of cycleRows) {
-                    const kpis = await loadStaffKpisForAppraisal(a.staff_id, cycleKey);
-                    const trainings = await loadStaffTrainingsForAppraisal(a.staff_id, cycleKey);
-                    const selfAvg = averageScoreFromRows(a.self_rating);
-                    const supervisorAvg = averageScoreFromRows(a.supervisor_rating);
-                    const componentScores = getComponentScores(kpis, selfAvg, supervisorAvg);
-                    componentScores.kpiScore = appraisalKpiScore(a, componentScores.kpiScore);
-                    rowsWithKpis.push({ ...a, kpis, trainings, trainingScore: calculateTrainingScore(trainings), ...componentScores });
+                const batchSize = 10;
+                for (let i = 0; i < cycleRows.length; i += batchSize) {
+                    const batch = cycleRows.slice(i, i + batchSize);
+                    const batchResults = await Promise.all(batch.map(async a => {
+                        const [kpis, trainings] = await Promise.all([
+                            loadStaffKpisForAppraisal(a.staff_id, cycleKey),
+                            loadStaffTrainingsForAppraisal(a.staff_id, cycleKey)
+                        ]);
+                        const selfAvg = averageScoreFromRows(a.self_rating);
+                        const supervisorAvg = averageScoreFromRows(a.supervisor_rating);
+                        const componentScores = getComponentScores(kpis, selfAvg, supervisorAvg);
+                        componentScores.kpiScore = appraisalKpiScore(a, componentScores.kpiScore);
+                        return { ...a, kpis, trainings, trainingScore: calculateTrainingScore(trainings), ...componentScores };
+                    }));
+                    rowsWithKpis.push(...batchResults);
+                    if (loadId !== quarterModalLoadId) return;
                 }
 
                 if (loadId !== quarterModalLoadId) return;
@@ -3700,7 +3723,7 @@
     </script>
 <script src="../js/vendor/jspdf-4.2.1.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-<script src="hr-appraisal-report.js?v=20261019-in-progress"></script>
+<script src="hr-appraisal-report.js?v=20261229-styled-excel"></script>
 <script defer src="../../app-switcher.js?v=20261016-hr-brand"></script>
 <script src="hr-appraisal-overview.js?v=20261019-appraiser"></script>
 </body>

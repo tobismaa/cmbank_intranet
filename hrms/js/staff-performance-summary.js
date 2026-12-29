@@ -98,7 +98,23 @@
             if (selfRating === null || selfRating === undefined || selfRating === '' || supervisorRating === null || supervisorRating === undefined || supervisorRating === '') return null;
             const self = Number(selfRating), supervisor = Number(supervisorRating);
             if (!Number.isFinite(self) || !Number.isFinite(supervisor) || self < 1 || self > 5 || supervisor < 1 || supervisor > 5) return null;
-            return Number((((self + supervisor) / 2) * 20).toFixed(2));
+            const w = perfWeights || {};
+            // Components without data are dropped and the remaining configured weights are rescaled to 100.
+            const components = [
+                [w.self, self * 20],
+                [w.supervisor, supervisor * 20],
+                [w.kpi, kpiScore],
+                [w.deposit, depositScore],
+                [w.training, trainingScore]
+            ];
+            let points = 0, totalWeight = 0;
+            components.forEach(([weight, value]) => {
+                const weightValue = Number(weight) || 0;
+                if (weightValue <= 0 || !Number.isFinite(Number(value))) return;
+                points += weightValue * Number(value);
+                totalWeight += weightValue;
+            });
+            return totalWeight ? Number((points / totalWeight).toFixed(2)) : null;
     }
 
     function normalizeWeights(value) {
